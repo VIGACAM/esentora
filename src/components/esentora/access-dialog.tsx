@@ -62,7 +62,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     <AccessContext.Provider value={{ openAccess }}>
       {children}
       <Dialog open={mode !== null} onOpenChange={(o) => !o && setMode(null)}>
-        <DialogContent className="max-w-md overflow-hidden rounded-3xl border-border bg-card p-0">
+        <DialogContent className="max-w-md overflow-hidden rounded-3xl border-border bg-card p-0 [&>button:last-child]:text-deep-foreground">
           <div className="relative overflow-hidden bg-deep-gradient px-7 pb-8 pt-9 text-deep-foreground">
             <div className="orb absolute -right-6 -top-8 size-28 opacity-80" aria-hidden />
             <div className="orb-peach absolute right-16 top-14 size-5" aria-hidden />

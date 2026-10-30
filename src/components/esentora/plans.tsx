@@ -84,7 +84,7 @@ export function Plans() {
       </div>
 
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-h-[92svh] max-w-lg overflow-y-auto rounded-3xl border-border bg-card p-0">
+        <DialogContent className="max-h-[92svh] max-w-lg overflow-y-auto rounded-3xl border-border bg-card p-0 [&>button:last-child]:text-deep-foreground">
           {open && (
             <>
               <div className="bg-deep-gradient relative overflow-hidden px-7 pb-7 pt-9 text-deep-foreground">
