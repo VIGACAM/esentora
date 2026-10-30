@@ -68,6 +68,7 @@ export function Header() {
   }, [open]);
 
   return (
+    <>
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-all duration-500",
@@ -135,12 +136,13 @@ export function Header() {
           </button>
         </div>
       </div>
+    </header>
 
-      {/* Mobile menu */}
+      {/* Mobile menu — outside <header> because its backdrop-filter would trap fixed children */}
       <div
         id="mobile-menu"
         className={cn(
-          "fixed inset-x-0 bottom-0 top-18 overflow-hidden bg-background transition-[opacity,visibility] duration-500 lg:hidden",
+          "fixed inset-x-0 bottom-0 top-18 z-40 overflow-hidden bg-background transition-[opacity,visibility] duration-500 lg:hidden",
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
@@ -192,6 +194,6 @@ export function Header() {
           </div>
         </nav>
       </div>
-    </header>
+    </>
   );
 }
