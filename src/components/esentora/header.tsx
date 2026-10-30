@@ -1,0 +1,197 @@
+import { useEffect, useState } from "react";
+import { Menu, Moon, Sun, X } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { useTheme } from "@/lib/theme";
+import { NAV_ITEMS } from "./content";
+import { Logo } from "./logo";
+import { useAccess } from "./access-dialog";
+
+function ThemeToggle() {
+  const { theme, toggle } = useTheme();
+  const dark = theme === "dark";
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={dark ? "Ativar tema claro" : "Ativar tema escuro"}
+      className="relative grid size-10 place-items-center overflow-hidden rounded-full border border-border bg-surface/60 text-foreground transition-colors hover:border-aqua"
+    >
+      <Sun
+        className={cn(
+          "absolute size-[18px] transition-all duration-500",
+          dark ? "-translate-y-6 rotate-90 opacity-0" : "translate-y-0 opacity-100",
+        )}
+      />
+      <Moon
+        className={cn(
+          "absolute size-[18px] transition-all duration-500",
+          dark ? "translate-y-0 opacity-100" : "translate-y-6 -rotate-90 opacity-0",
+        )}
+      />
+    </button>
+  );
+}
+
+export function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("inicio");
+  const { openAccess } = useAccess();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    sections.forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-40 transition-all duration-500",
+        scrolled || open
+          ? "border-b border-border bg-background/75 backdrop-blur-md"
+          : "border-b border-transparent bg-transparent",
+      )}
+    >
+      <div className="mx-auto flex h-18 max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8">
+        <a href="#inicio" aria-label="ESENTORA — início" onClick={() => setOpen(false)}>
+          <Logo />
+        </a>
+
+        <nav aria-label="Principal" className="hidden lg:block">
+          <ul className="flex items-center gap-1">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  className={cn(
+                    "relative rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                    active === item.id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {item.label}
+                  <span
+                    className={cn(
+                      "absolute inset-x-4 -bottom-0.5 h-0.5 origin-left rounded-full bg-aqua transition-transform duration-500",
+                      active === item.id ? "scale-x-100" : "scale-x-0",
+                    )}
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Button
+            variant="quiet"
+            size="pill"
+            className="hidden md:inline-flex"
+            onClick={() => openAccess("login")}
+          >
+            Entrar
+          </Button>
+          <Button
+            variant="brand"
+            size="pill"
+            className="hidden sm:inline-flex"
+            onClick={() => openAccess("create")}
+          >
+            Criar minha presença
+          </Button>
+          <button
+            type="button"
+            className="grid size-10 place-items-center rounded-full border border-border lg:hidden"
+            aria-label={open ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      <div
+        id="mobile-menu"
+        className={cn(
+          "fixed inset-x-0 bottom-0 top-18 overflow-hidden bg-background transition-[opacity,visibility] duration-500 lg:hidden",
+          open ? "visible opacity-100" : "invisible opacity-0",
+        )}
+      >
+        <div className="orb animate-float-b absolute -right-16 bottom-24 size-56 opacity-40" aria-hidden />
+        <div className="blob animate-morph absolute -left-24 top-1/3 size-64 bg-aqua/15" aria-hidden />
+        <nav aria-label="Menu móvel" className="relative flex h-full flex-col px-6 pb-8 pt-6">
+          <ul className="flex flex-col">
+            {NAV_ITEMS.map((item, i) => (
+              <li
+                key={item.id}
+                className={cn(
+                  "border-b border-border transition-all duration-500",
+                  open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
+                )}
+                style={{ transitionDelay: open ? `${80 + i * 60}ms` : "0ms" }}
+              >
+                <a
+                  href={`#${item.id}`}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-between py-5 font-display text-3xl"
+                >
+                  {item.label}
+                  <span className="text-xs font-sans font-semibold text-muted-foreground">0{i + 1}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-auto flex flex-col gap-3">
+            <Button
+              variant="brand"
+              size="xl"
+              onClick={() => {
+                setOpen(false);
+                openAccess("create");
+              }}
+            >
+              Criar minha presença
+            </Button>
+            <Button
+              variant="soft"
+              size="xl"
+              onClick={() => {
+                setOpen(false);
+                openAccess("login");
+              }}
+            >
+              Entrar
+            </Button>
+          </div>
+        </nav>
+      </div>
+    </header>
+  );
+}
