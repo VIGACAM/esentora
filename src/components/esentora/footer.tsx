@@ -1,0 +1,98 @@
+import { useState } from "react";
+import { Mail } from "lucide-react";
+
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { CONTACT_EMAIL, NAV_ITEMS, SOLUTIONS } from "./content";
+import { Logo } from "./logo";
+
+type Legal = "termos" | "privacidade" | null;
+
+const LEGAL_COPY = {
+  termos: {
+    title: "Termos de Uso",
+    body: "Os Termos de Uso da ESENTORA estão sendo finalizados e serão publicados aqui antes da abertura das contas.",
+  },
+  privacidade: {
+    title: "Política de Privacidade",
+    body: "Nossa Política de Privacidade será publicada antes da abertura das contas. Desde já, nosso compromisso é simples: você decide o que é público e pode excluir seus dados quando quiser.",
+  },
+};
+
+export function Footer() {
+  const [legal, setLegal] = useState<Legal>(null);
+
+  return (
+    <footer className="border-t border-border">
+      <div className="mx-auto grid max-w-[1320px] gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <Logo />
+          <p className="mt-5 max-w-xs font-display text-2xl leading-snug">Sua história merece uma presença.</p>
+          <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+            Biografias, portfólios e experiências profissionais em um só lugar.
+          </p>
+        </div>
+
+        <nav aria-label="Institucional">
+          <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Institucional</h3>
+          <ul className="mt-5 space-y-3 text-sm">
+            {NAV_ITEMS.map((n) => (
+              <li key={n.id}>
+                <a href={`#${n.id}`} className="transition-colors hover:text-aqua-ink dark:hover:text-aqua">
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Soluções">
+          <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Soluções</h3>
+          <ul className="mt-5 space-y-3 text-sm">
+            {SOLUTIONS.map((s) => (
+              <li key={s.id}>
+                <a href="#solucoes" className="transition-colors hover:text-aqua-ink dark:hover:text-aqua">
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Contato</h3>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="mt-5 inline-flex items-center gap-2 text-sm transition-colors hover:text-aqua-ink dark:hover:text-aqua"
+          >
+            <Mail className="size-4" /> {CONTACT_EMAIL}
+          </a>
+        </div>
+      </div>
+
+      <div className="border-t border-border">
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-3 px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p>© {new Date().getFullYear()} ESENTORA. Todos os direitos reservados.</p>
+          <div className="flex gap-5">
+            <button type="button" onClick={() => setLegal("termos")} className="transition-colors hover:text-foreground">
+              Termos de uso
+            </button>
+            <button type="button" onClick={() => setLegal("privacidade")} className="transition-colors hover:text-foreground">
+              Política de privacidade
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <Dialog open={legal !== null} onOpenChange={(o) => !o && setLegal(null)}>
+        <DialogContent className="max-w-md rounded-3xl border-border bg-card p-7">
+          {legal && (
+            <>
+              <DialogTitle className="font-display text-3xl">{LEGAL_COPY[legal].title}</DialogTitle>
+              <DialogDescription className="text-[0.95rem] leading-relaxed">{LEGAL_COPY[legal].body}</DialogDescription>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </footer>
+  );
+}
