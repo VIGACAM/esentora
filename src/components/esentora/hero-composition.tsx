@@ -49,7 +49,7 @@ function CardLabel({ icon, children, tone = "aqua" }: { icon: ReactNode; childre
     <div className="flex items-center gap-2">
       <span
         className={cn(
-          "grid size-7 place-items-center rounded-full [&_svg]:size-3.5",
+          "grid size-7 shrink-0 place-items-center rounded-full [&_svg]:size-3.5",
           tone === "aqua" ? "bg-aqua/20 text-aqua-ink" : "bg-peach/30 text-foreground",
         )}
       >
