@@ -68,7 +68,7 @@ export function About() {
             />
           </div>
           <div className="orb animate-float-a absolute -right-3 top-2 z-20 size-12" aria-hidden />
-          <ul className="relative z-20 mt-6 flex flex-wrap justify-center gap-2 md:mt-0 md:block">
+          <ul className="relative z-20 mt-6 flex flex-wrap justify-center gap-2 md:absolute md:inset-0 md:mt-0 md:block">
             {CHIPS.map((c, i) => (
               <li
                 key={c.label}

@@ -168,7 +168,7 @@ export function HeroComposition() {
                   className="size-full object-cover object-top"
                   fetchPriority="high"
                 />
-                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-background/85 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-foreground backdrop-blur">
+                <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-background/85 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-foreground backdrop-blur">
                   <Sparkles className="size-3 text-aqua-ink" /> Exemplo ilustrativo
                 </span>
               </div>
