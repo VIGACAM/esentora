@@ -1,4 +1,4 @@
-import { QrCode } from "lucide-react";
+import { Check, Headset, QrCode } from "lucide-react";
 
 import imgA from "@/assets/solution-portfolio.jpg";
 import imgB from "@/assets/solution-site.jpg";
@@ -140,7 +140,26 @@ function Business() {
   );
 }
 
-const MAP: Record<ProductId, () => React.JSX.Element> = {
+function Care() {
+  return (
+    <div className="relative mx-auto flex h-full w-[70%] items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-soft">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-aqua/20 text-aqua-ink dark:text-aqua">
+        <Headset className="size-5" />
+      </span>
+      <div className="flex-1 space-y-1.5">
+        {["80%", "65%", "72%"].map((w) => (
+          <div key={w} className="flex items-center gap-1.5">
+            <Check className="size-3 text-aqua-ink dark:text-aqua" />
+            <Line w={w} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const MAP: Record<ProductId | "care", () => React.JSX.Element> = {
+  care: Care,
   vita: Vita,
   perfil: Perfil,
   portfolio: Portfolio,
@@ -149,7 +168,7 @@ const MAP: Record<ProductId, () => React.JSX.Element> = {
   business: Business,
 };
 
-export function ProductVisual({ id, className }: { id: ProductId; className?: string }) {
+export function ProductVisual({ id, className }: { id: ProductId | "care"; className?: string }) {
   const V = MAP[id];
   return (
     <div className={cn("h-32", className)} aria-hidden>
