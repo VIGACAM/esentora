@@ -17,7 +17,7 @@ export function Logo({ className, tone = "default" }: { className?: string; tone
           fill="none"
           strokeWidth="1.7"
           strokeLinejoin="miter"
-          className="stroke-aqua-ink dark:stroke-aqua"
+          className={tone === "onDeep" ? "stroke-aqua" : "stroke-aqua-ink dark:stroke-aqua"}
         />
       </svg>
       <span className="sr-only">A</span>
