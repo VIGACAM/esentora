@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { Award, BookOpen, Briefcase, FolderKanban, GraduationCap, Heart, Sparkles, UserRound } from "lucide-react";
+import { Award, BookOpen, Briefcase, FolderKanban, GraduationCap, Sparkles, UserRound } from "lucide-react";
 
 import heroPortrait from "@/assets/hero-portrait.jpg";
 import { cn } from "@/lib/utils";
@@ -65,7 +65,7 @@ export function HeroComposition() {
         className="relative mx-auto aspect-[4/4.3] w-full max-w-[640px] sm:aspect-[15/14]"
       >
         {/* Orbit + connection lines */}
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 z-10 size-full" aria-hidden>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 z-0 size-full" aria-hidden>
           <ellipse cx={CX} cy={CY + 4} rx="44" ry="20" fill="none" className="stroke-aqua/40" strokeWidth="1.2" vectorEffect="non-scaling-stroke" transform={`rotate(-10 ${CX} ${CY})`} />
           <ellipse cx={CX} cy={CY + 4} rx="48" ry="26" fill="none" className="animate-dash stroke-aqua/25" strokeWidth="1" vectorEffect="non-scaling-stroke" transform={`rotate(-10 ${CX} ${CY})`} />
           {NODES.map((n, i) => (
@@ -83,7 +83,7 @@ export function HeroComposition() {
         </svg>
 
         {/* Portrait */}
-        <Depth depth={5} className="absolute left-1/2 top-[4%] z-0 w-[54%] -translate-x-1/2 sm:w-[48%]">
+        <Depth depth={5} className="absolute left-1/2 top-[4%] z-[5] w-[54%] -translate-x-1/2 sm:w-[48%]">
           <div className="reveal-scale" style={{ "--reveal-delay": "100ms" } as CSSProperties}>
             <div className="relative">
               <div className="orb animate-float-b absolute -right-6 -top-4 size-16 opacity-80" aria-hidden />
@@ -129,13 +129,6 @@ export function HeroComposition() {
           </Depth>
         ))}
 
-        {/* Heart node: "Sua história" — the point where everything meets */}
-        <div className="absolute left-[52%] top-[48%] z-20 -translate-x-1/2 -translate-y-1/2" aria-hidden>
-          <span className="absolute inset-0 animate-pulse-ring rounded-full bg-aqua/40" />
-          <span className="relative grid size-10 place-items-center rounded-full bg-aqua text-deep shadow-float">
-            <Heart className="size-4" />
-          </span>
-        </div>
       </div>
     </div>
   );
