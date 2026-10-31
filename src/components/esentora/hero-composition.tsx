@@ -62,7 +62,7 @@ export function HeroComposition() {
         ref={boxRef}
         role="img"
         aria-label="Exemplo ilustrativo: uma pessoa ao centro, conectada à sua apresentação, formação, experiências, conquistas, projetos, competências e biografia"
-        className="relative mx-auto aspect-[4/4.3] w-full max-w-[640px] sm:aspect-[15/14]"
+        className="relative mx-auto aspect-[4/4.6] w-[80%] max-w-[640px] sm:aspect-[15/14] sm:w-full"
       >
         {/* Orbit + connection lines */}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 z-0 size-full" aria-hidden>

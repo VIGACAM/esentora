@@ -10,7 +10,8 @@
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Landing page sections live in `src/components/esentora/`, with all copy, plans and FAQ data in `content.ts` — keeps text and demo values easy to replace in one place.
-- Account/plan CTAs open the shared "access" dialog (`useAccess`) until real sign-up exists — no button may be a dead end.
+- Landing page sections live in `src/components/esentora/`, with all product, pricing, step and FAQ data in `content.ts` — keeps text and demo values easy to replace in one place.
+- Product/contract CTAs open the shared "access" dialog (`useAccess`, with e-mail contact) until online checkout exists — no button may be a dead end.
+- Prices are stored as numbers and rendered only through `formatPrice` (`src/lib/currency.ts`) via the `useRegion` context — keeps the BRL/EUR symbol swap consistent everywhere; covered by `src/test/pricing.test.ts`.
 - Scroll-in motion uses `useReveal` + the `.reveal` / `.reveal-scale` / `.draw-line` classes in `styles.css` — CSS-only motion that respects prefers-reduced-motion.
 - Theme is a `.dark` class on <html> set by an inline head script from localStorage (`esentora-theme`) — avoids a flash of the wrong theme.
