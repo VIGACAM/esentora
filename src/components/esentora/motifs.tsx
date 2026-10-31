@@ -54,8 +54,8 @@ export function Thread({ variant = 1, className }: { variant?: 1 | 2 | 3; classN
         <path d={d} fill="none" className="animate-dash stroke-aqua/25" strokeWidth="1" vectorEffect="non-scaling-stroke" transform="translate(0 10)" />
       </svg>
       {/* Travelling light (desktop proportions; path scales with the svg) */}
-      <svg viewBox="0 0 1440 140" preserveAspectRatio="none" className="absolute inset-0 hidden size-full overflow-visible md:block">
-        <circle r="4" className="fill-aqua" style={{ offsetPath: `path("${d}")`, "--travel": "12s" } as CSSProperties}>
+      <svg viewBox="0 0 1440 140" preserveAspectRatio="none" className="absolute inset-0 hidden size-full overflow-visible md:block motion-reduce:!hidden">
+        <circle r="4" className="fill-aqua">
           <animateMotion dur="12s" repeatCount="indefinite" path={d} />
         </circle>
       </svg>
