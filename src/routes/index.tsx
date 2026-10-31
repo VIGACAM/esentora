@@ -1,20 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AccessProvider } from "@/components/esentora/access-dialog";
+import { RegionProvider } from "@/components/esentora/region";
 import { Header } from "@/components/esentora/header";
 import { Hero } from "@/components/esentora/hero";
-import { About } from "@/components/esentora/about";
+import { Reflection } from "@/components/esentora/reflection";
+import { NameStory } from "@/components/esentora/name-story";
+import { Philosophy } from "@/components/esentora/philosophy";
 import { Solutions } from "@/components/esentora/solutions";
+import { HowItWorks } from "@/components/esentora/how-it-works";
+import { Transformation } from "@/components/esentora/transformation";
+import { Preview } from "@/components/esentora/preview";
 import { Benefits } from "@/components/esentora/benefits";
-import { Relationship } from "@/components/esentora/relationship";
-import { Plans } from "@/components/esentora/plans";
+import { Trust } from "@/components/esentora/trust";
 import { Faq } from "@/components/esentora/faq";
 import { FinalCta } from "@/components/esentora/final-cta";
 import { Footer } from "@/components/esentora/footer";
 
 const TITLE = "ESENTORA — Sua história merece uma presença";
 const DESCRIPTION =
-  "Biografias, portfólios e experiências profissionais em um só lugar. Organize e apresente sua trajetória com a ESENTORA.";
+  "Biografias, portfólios e experiências profissionais em um só lugar. Currículos, perfis, portfólios e sites para apresentar sua trajetória.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,25 +39,31 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <AccessProvider>
-      <a
-        href="#conteudo"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-deep focus:px-4 focus:py-2 focus:text-deep-foreground"
-      >
-        Pular para o conteúdo
-      </a>
-      <Header />
-      <main id="conteudo">
-        <Hero />
-        <About />
-        <Solutions />
-        <Benefits />
-        <Relationship />
-        <Plans />
-        <Faq />
-        <FinalCta />
-      </main>
-      <Footer />
-    </AccessProvider>
+    <RegionProvider>
+      <AccessProvider>
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-deep focus:px-4 focus:py-2 focus:text-deep-foreground"
+        >
+          Pular para o conteúdo
+        </a>
+        <Header />
+        <main id="conteudo">
+          <Hero />
+          <Reflection />
+          <NameStory />
+          <Philosophy />
+          <Solutions />
+          <HowItWorks />
+          <Transformation />
+          <Preview />
+          <Benefits />
+          <Trust />
+          <Faq />
+          <FinalCta />
+        </main>
+        <Footer />
+      </AccessProvider>
+    </RegionProvider>
   );
 }

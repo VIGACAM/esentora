@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Mail } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { CONTACT_EMAIL, NAV_ITEMS, SOLUTIONS } from "./content";
+import { CONTACT_EMAIL, NAV_ITEMS, PRODUCTS } from "./content";
 import { Logo } from "./logo";
 
 type Legal = "termos" | "privacidade" | null;
@@ -10,11 +10,11 @@ type Legal = "termos" | "privacidade" | null;
 const LEGAL_COPY = {
   termos: {
     title: "Termos de Uso",
-    body: "Os Termos de Uso da ESENTORA estão sendo finalizados e serão publicados aqui antes da abertura das contas.",
+    body: "Os Termos de Uso da ESENTORA estão sendo finalizados e serão publicados aqui em breve.",
   },
   privacidade: {
     title: "Política de Privacidade",
-    body: "Nossa Política de Privacidade será publicada antes da abertura das contas. Desde já, nosso compromisso é simples: você decide o que é público e pode excluir seus dados quando quiser.",
+    body: "Nossa Política de Privacidade será publicada em breve. Desde já, nosso compromisso é simples: nada é publicado sem a sua aprovação.",
   },
 };
 
@@ -22,7 +22,7 @@ export function Footer() {
   const [legal, setLegal] = useState<Legal>(null);
 
   return (
-    <footer className="border-t border-border">
+    <footer id="contato" className="border-t border-border">
       <div className="mx-auto grid max-w-[1320px] gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo />
@@ -48,10 +48,10 @@ export function Footer() {
         <nav aria-label="Soluções">
           <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Soluções</h3>
           <ul className="mt-5 space-y-3 text-sm">
-            {SOLUTIONS.map((s) => (
-              <li key={s.id}>
+            {PRODUCTS.map((p) => (
+              <li key={p.id}>
                 <a href="#solucoes" className="transition-colors hover:text-aqua-ink dark:hover:text-aqua">
-                  {s.title}
+                  ESENTORA {p.name}
                 </a>
               </li>
             ))}
@@ -66,6 +66,9 @@ export function Footer() {
           >
             <Mail className="size-4" /> {CONTACT_EMAIL}
           </a>
+          <p className="mt-4 max-w-[16rem] text-sm leading-relaxed text-muted-foreground">
+            Escreva para tirar dúvidas, conhecer as soluções ou começar a construir a sua presença.
+          </p>
         </div>
       </div>
 

@@ -424,3 +424,63 @@
     stroke-dashoffset: 0 !important;
   }
 }
+
+/* ---------- Narrative motion (scroll-triggered via useReveal) ---------- */
+@layer components {
+  /* Fragments that start scattered and converge into place */
+  .converge {
+    opacity: 0.55;
+    transform: translate3d(var(--sx, 0), var(--sy, 0), 0) rotate(var(--r, 0deg)) scale(0.92);
+    transition:
+      transform 1600ms cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 1200ms ease;
+    transition-delay: var(--reveal-delay, 500ms);
+  }
+  [data-revealed="true"] .converge {
+    opacity: 1;
+    transform: rotate(calc(var(--r, 0deg) * 0.25));
+  }
+
+  /* ESEN + TORA -> ESENTORA */
+  .merge-l,
+  .merge-r {
+    display: inline-block;
+    transition:
+      transform 1500ms cubic-bezier(0.65, 0, 0.35, 1),
+      color 1200ms ease;
+    transition-delay: var(--merge-delay, 900ms);
+  }
+  .merge-l {
+    transform: translateX(-0.45em);
+    color: var(--aqua);
+  }
+  .merge-r {
+    transform: translateX(0.45em);
+    color: var(--sage);
+  }
+  [data-revealed="true"] .merge-l,
+  [data-revealed="true"] .merge-r {
+    transform: none;
+    color: var(--deep-foreground);
+  }
+  .merge-gap {
+    display: inline-block;
+    width: 0.35em;
+    transition: width 1500ms cubic-bezier(0.65, 0, 0.35, 1);
+    transition-delay: var(--merge-delay, 900ms);
+  }
+  [data-revealed="true"] .merge-gap {
+    width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .converge {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .merge-l,
+  .merge-r {
+    transform: none !important;
+  }
+}

@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { CONTACT_EMAIL } from "./content";
 
-export type AccessMode = "create" | "login" | "preview" | { plan: string };
+export type AccessMode = "start" | "preview" | { product: string };
 
 type Ctx = { openAccess: (mode: AccessMode) => void };
 const AccessContext = createContext<Ctx | null>(null);
@@ -23,39 +23,36 @@ export function useAccess() {
 }
 
 function copyFor(mode: AccessMode) {
-  if (mode === "login")
-    return {
-      eyebrow: "Entrar",
-      title: "O acesso às contas abre em breve.",
-      body: "Estamos finalizando a área de membros. Assim que estiver disponível, você poderá entrar por aqui para editar sua presença.",
-    };
   if (mode === "preview")
     return {
       eyebrow: "Prévia da sua presença",
       title: "Veja sua trajetória ganhar forma.",
-      body: "A prévia interativa está em construção. Em breve, você poderá inserir algumas informações e visualizar sua presença profissional antes de criar a conta.",
+      body: "A prévia personalizada está em construção. Em breve, você poderá inserir algumas informações e visualizar como sua presença pode ser apresentada.",
+      subject: "Prévia da minha presença",
     };
   if (typeof mode === "object")
     return {
-      eyebrow: `Plano ${mode.plan}`,
-      title: "A contratação será liberada em breve.",
-      body: "Os planos exibidos são demonstrativos. Assim que a plataforma abrir, você poderá escolher e contratar o plano ideal por aqui.",
+      eyebrow: `ESENTORA ${mode.product}`,
+      title: "A contratação online abre em breve.",
+      body: "Estamos preparando a contratação pela página. Enquanto isso, escreva para a nossa equipe para tirar dúvidas ou iniciar sua solução.",
+      subject: `Interesse no ESENTORA ${mode.product}`,
     };
   return {
-    eyebrow: "Criar minha presença",
-    title: "Sua presença começa em breve.",
-    body: "A ESENTORA está preparando a abertura das contas. Enquanto isso, conheça as soluções e os planos ou fale com a nossa equipe.",
+    eyebrow: "Comece pela sua história",
+    title: "Vamos dar presença à sua trajetória.",
+    body: "Conheça as soluções e escolha a que melhor representa o que você deseja construir. Se preferir, fale diretamente com a nossa equipe.",
+    subject: "Quero conhecer a ESENTORA",
   };
 }
 
 export function AccessProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<AccessMode | null>(null);
   const openAccess = useCallback((m: AccessMode) => setMode(m), []);
-  const copy = copyFor(mode ?? "create");
+  const copy = copyFor(mode ?? "start");
 
   const goTo = (id: string) => {
     setMode(null);
-    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 220);
+    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 200);
   };
 
   return (
@@ -72,19 +69,19 @@ export function AccessProvider({ children }: { children: ReactNode }) {
           <div className="px-7 pb-7">
             <DialogHeader className="text-left">
               <DialogTitle className="font-display text-3xl leading-tight">{copy.title}</DialogTitle>
-              <DialogDescription className="pt-2 text-[0.95rem] leading-relaxed">
-                {copy.body}
-              </DialogDescription>
+              <DialogDescription className="pt-2 text-[0.95rem] leading-relaxed">{copy.body}</DialogDescription>
             </DialogHeader>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-              <Button variant="brand" size="pill" onClick={() => goTo("planos")}>
-                Ver planos <ArrowRight />
-              </Button>
-              <Button variant="soft" size="pill" asChild>
-                <a href={`mailto:${CONTACT_EMAIL}`}>
+              <Button variant="brand" size="pill" asChild>
+                <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(copy.subject)}`}>
                   <Mail /> Falar com a equipe
                 </a>
               </Button>
+              {typeof mode !== "object" && (
+                <Button variant="soft" size="pill" onClick={() => goTo("solucoes")}>
+                  Ver soluções <ArrowRight />
+                </Button>
+              )}
             </div>
           </div>
         </DialogContent>

@@ -1,184 +1,262 @@
-import curriculoImg from "@/assets/solution-curriculo.jpg";
-import portfolioImg from "@/assets/solution-portfolio.jpg";
-import siteImg from "@/assets/solution-site.jpg";
-import biografiaImg from "@/assets/solution-biografia.jpg";
-
 export const NAV_ITEMS = [
   { id: "inicio", label: "Início" },
   { id: "a-esentora", label: "A ESENTORA" },
   { id: "solucoes", label: "Soluções" },
-  { id: "beneficios", label: "Benefícios" },
-  { id: "planos", label: "Planos" },
+  { id: "como-funciona", label: "Como funciona" },
+  { id: "contato", label: "Contato" },
 ] as const;
 
 export const CONTACT_EMAIL = "contato@esentora.com.br";
 
-export type Solution = {
-  id: "curriculos" | "portfolios" | "sites" | "biografias";
-  title: string;
-  short: string;
-  description: string;
-  benefits: string[];
-  image: string;
-  imageAlt: string;
-  demo: { name: string; role: string; detail: string };
-};
+export type ProductId = "vita" | "perfil" | "portfolio" | "identidade" | "signature" | "business";
 
-/** Example people are fictitious and used only to illustrate each product. */
-export const SOLUTIONS: Solution[] = [
-  {
-    id: "curriculos",
-    title: "Currículos profissionais",
-    short: "Sua trajetória organizada com clareza, pronta para ser compartilhada.",
-    description:
-      "Monte um currículo elegante a partir das suas informações, com estrutura clara, leitura fácil e versões adaptáveis para cada oportunidade.",
-    benefits: [
-      "Modelos sóbrios e legíveis para qualquer área",
-      "Atualização rápida, sem recomeçar do zero",
-      "Exportação e link para compartilhar",
-    ],
-    image: curriculoImg,
-    imageAlt: "Advogada revisando documentos em sua mesa de trabalho",
-    demo: { name: "Helena Duarte", role: "Advogada · Direito de Família", detail: "22 anos de atuação" },
-  },
-  {
-    id: "portfolios",
-    title: "Portfólios",
-    short: "Projetos e entregas apresentados com contexto e resultado.",
-    description:
-      "Mostre o que você já realizou. Organize projetos com imagens, descrição, papel desempenhado e aprendizados, em uma vitrine que valoriza o seu trabalho.",
-    benefits: [
-      "Projetos com imagens, contexto e seu papel",
-      "Agrupamento por área, cliente ou período",
-      "Visual consistente em qualquer tela",
-    ],
-    image: portfolioImg,
-    imageAlt: "Engenheiro civil com um tablet em frente a uma obra",
-    demo: { name: "Rafael Tanaka", role: "Engenheiro Civil", detail: "12 projetos em destaque" },
-  },
-  {
-    id: "sites",
-    title: "Sites profissionais",
-    short: "Um endereço próprio para reunir tudo o que representa você.",
-    description:
-      "Tenha uma página pessoal com o seu nome, reunindo apresentação, experiências, conteúdos e formas de contato em um só endereço.",
-    benefits: [
-      "Página pessoal com seu nome em destaque",
-      "Seções que você escolhe e reorganiza",
-      "Pensado para celular e computador",
-    ],
-    image: siteImg,
-    imageAlt: "Professora sorrindo em uma sala de aula iluminada",
-    demo: { name: "Clara Menezes", role: "Professora de Ciências", detail: "claramenezes.esentora" },
-  },
-  {
-    id: "biografias",
-    title: "Biografias",
-    short: "A sua história contada com voz própria e tom profissional.",
-    description:
-      "Transforme fatos soltos em uma narrativa. Crie biografias curtas e longas para eventos, palestras, publicações e apresentações institucionais.",
-    benefits: [
-      "Versões curta, média e completa",
-      "Tom ajustável: formal, próximo ou editorial",
-      "Pronta para eventos, imprensa e redes",
-    ],
-    image: biografiaImg,
-    imageAlt: "Empreendedor escrevendo em um caderno em um café",
-    demo: { name: "André Valente", role: "Empreendedor e consultor", detail: "Biografia editorial" },
-  },
-];
-
-export type Plan = {
-  id: string;
+export type Product = {
+  id: ProductId;
   name: string;
-  price: string;
-  period: string;
-  tagline: string;
-  highlights: string[];
-  features: string[];
-  conditions: string[];
+  /** Numeric price — identical in BRL and EUR (nominal parity). */
+  price: number;
+  fromPrice?: boolean;
+  short: string;
+  positioning: string;
+  phrase: string;
+  forWhom: string;
+  result: string;
+  deliverables: string[];
+  notes: string[];
+  care: "none" | "optional" | "included";
+  kind: "documental" | "personalizada";
+  cta: string;
   featured?: boolean;
 };
 
-/** DEMONSTRATIVE plans — values and features are placeholders to be replaced. */
-export const PLANS: Plan[] = [
+export const PRODUCTS: Product[] = [
   {
-    id: "essencial",
-    name: "Essencial",
-    price: "R$ 0",
-    period: "para sempre",
-    tagline: "Para dar o primeiro passo na sua presença profissional.",
-    highlights: ["1 currículo profissional", "Biografia curta", "Link para compartilhar"],
-    features: [
-      "1 currículo com modelo padrão",
-      "Biografia curta",
-      "Link público ESENTORA",
-      "Atualizações ilimitadas",
+    id: "vita",
+    name: "Vita",
+    price: 14.9,
+    short: "Seu currículo profissional",
+    positioning: "O primeiro passo para apresentar sua trajetória profissional com clareza.",
+    phrase: "Um currículo profissional, organizado para apresentar o melhor da sua experiência.",
+    forWhom: "Para quem precisa de um currículo claro, atual e bem estruturado.",
+    result: "Um documento em PDF, legível e pronto para enviar.",
+    deliverables: [
+      "Organização dos dados pessoais e profissionais",
+      "Apresentação profissional",
+      "Formação acadêmica",
+      "Experiências",
+      "Competências e especialidades",
+      "Contatos",
+      "Arquivo final em PDF",
     ],
-    conditions: ["Sem cartão de crédito", "Cancele ou exclua seus dados quando quiser"],
+    notes: [
+      "Estruturado segundo boas práticas de apresentação e legibilidade, com atenção à leitura por sistemas ATS quando aplicável.",
+      "Não inclui biografia personalizada aprofundada, página pública individual ou portfólio.",
+      "Um bom currículo organiza sua experiência; ele não garante contratação ou aprovação em processos seletivos.",
+    ],
+    care: "none",
+    kind: "documental",
+    cta: "Criar meu currículo",
   },
   {
-    id: "profissional",
-    name: "Profissional",
-    price: "R$ 29",
-    period: "por mês",
-    tagline: "Para quem quer apresentar a trajetória completa.",
-    highlights: ["Currículos e portfólio", "Biografias em 3 versões", "Personalização visual"],
-    features: [
-      "Currículos ilimitados com todos os modelos",
-      "Portfólio com até 20 projetos",
-      "Biografias curta, média e completa",
-      "Cores e tipografia personalizáveis",
-      "Exportação em PDF",
+    id: "perfil",
+    name: "Perfil",
+    price: 149,
+    short: "Sua presença individual",
+    positioning: "Uma presença profissional individual, acessível por um endereço digital próprio dentro da plataforma.",
+    phrase: "Tenha um espaço próprio para apresentar quem você é e o que construiu.",
+    forWhom: "Para quem quer ir além do documento e ter uma página de apresentação.",
+    result: "Uma página pública com seu nome, fácil de compartilhar.",
+    deliverables: [
+      "Página pública individual",
+      "Endereço personalizado dentro da ESENTORA",
+      "Fotografia e apresentação",
+      "Biografia breve",
+      "Experiências, formação e competências",
+      "Especialidades",
+      "Contatos e links para redes sociais",
+      "QR Code para compartilhamento",
     ],
-    conditions: ["Cobrança mensal", "Troque de plano a qualquer momento"],
+    notes: [
+      "Não é apenas um currículo digital: é uma página de apresentação profissional.",
+      "Não é um site institucional completo nem um portfólio avançado.",
+    ],
+    care: "optional",
+    kind: "documental",
+    cta: "Construir meu Perfil",
+  },
+  {
+    id: "portfolio",
+    name: "Portfólio",
+    price: 249,
+    short: "Mostre seus projetos",
+    positioning: "Uma apresentação digital voltada a demonstrar trabalhos, projetos e experiências.",
+    phrase: "Não apenas conte o que você faz. Mostre aquilo que já construiu.",
+    forWhom: "Para profissionais de qualquer área que querem mostrar o que realizaram.",
+    result: "Uma galeria organizada, com cada projeto em contexto.",
+    deliverables: [
+      "Página individual com apresentação",
+      "Biografia breve",
+      "Galeria de projetos com imagens, vídeos e links",
+      "Descrição contextualizada de cada trabalho",
+      "Competências relacionadas",
+      "Experiências selecionadas",
+      "Contatos e redes sociais",
+      "QR Code para compartilhamento",
+    ],
+    notes: [
+      "Aqui, os trabalhos e projetos ocupam a posição central — essa é a diferença em relação ao Perfil.",
+      "Serve para obras, pesquisas, casos, eventos, aulas, consultorias e qualquer entrega profissional.",
+    ],
+    care: "optional",
+    kind: "documental",
+    cta: "Apresentar meus projetos",
+  },
+  {
+    id: "identidade",
+    name: "Identidade",
+    price: 499,
+    short: "Sua trajetória completa",
+    positioning: "Uma construção completa e personalizada da presença pessoal e profissional.",
+    phrase: "Sua trajetória inteira, organizada em uma apresentação que representa quem você é.",
+    forWhom: "Para quem quer ajuda para organizar e contextualizar a própria história.",
+    result: "Biografia, currículo, projetos e presença digital integrados.",
+    deliverables: [
+      "Entrevista de compreensão da trajetória",
+      "Organização das informações",
+      "Biografia profissional",
+      "Contextualização de experiências e conquistas",
+      "Especialidades",
+      "Apresentação visual personalizada",
+      "Integração entre currículo, projetos e presença digital",
+    ],
+    notes: [
+      "A ESENTORA participa ativamente da construção, ajudando a organizar e contextualizar a sua história.",
+      "Diferencia-se das soluções anteriores pelo nível de participação, curadoria, personalização e integração.",
+    ],
+    care: "optional",
+    kind: "personalizada",
+    cta: "Construir minha Identidade",
     featured: true,
   },
   {
-    id: "completo",
-    name: "Completo",
-    price: "R$ 59",
-    period: "por mês",
-    tagline: "Para ter um endereço próprio e todos os recursos.",
-    highlights: ["Site profissional", "Portfólio ilimitado", "Suporte prioritário"],
-    features: [
-      "Tudo do plano Profissional",
-      "Site profissional com endereço próprio",
-      "Portfólio ilimitado",
-      "Domínio personalizado",
-      "Suporte prioritário",
+    id: "signature",
+    name: "Signature",
+    price: 949,
+    short: "Uma experiência exclusiva",
+    positioning: "A experiência premium de posicionamento e construção de uma presença digital exclusiva.",
+    phrase: "Uma presença exclusiva, construída para expressar a profundidade da sua trajetória.",
+    forWhom: "Para quem deseja uma presença autoral, com direção editorial e visual própria.",
+    result: "Um site pessoal exclusivo, com composição e navegação próprias.",
+    deliverables: [
+      "Entrevista aprofundada",
+      "Narrativa profissional e pessoal",
+      "Posicionamento",
+      "Biografia institucional e pessoal",
+      "Curadoria de experiências e conquistas",
+      "Portfólio detalhado",
+      "Identidade visual exclusiva",
+      "Site pessoal personalizado",
     ],
-    conditions: ["Cobrança mensal", "Troque de plano a qualquer momento"],
+    notes: [
+      "Não é um modelo mais elaborado: é um trabalho de construção personalizada, com maior profundidade editorial, estratégica e visual.",
+      "Domínio próprio, registro e renovação são contratados à parte, com custos específicos.",
+    ],
+    care: "optional",
+    kind: "personalizada",
+    cta: "Conhecer o Signature",
   },
+  {
+    id: "business",
+    name: "Business",
+    price: 1799,
+    fromPrice: true,
+    short: "Sua empresa em destaque",
+    positioning: "Construção de presença institucional para empresas e negócios.",
+    phrase: "Sua empresa também tem uma história. Apresente sua marca, sua equipe e o valor do que vocês fazem.",
+    forWhom: "Para empresas, escritórios, clínicas, estúdios e negócios de qualquer porte.",
+    result: "Um site institucional que conta a história do negócio.",
+    deliverables: [
+      "Site institucional",
+      "História da empresa e posicionamento",
+      "Serviços e especialidades",
+      "Apresentação da equipe",
+      "Projetos",
+      "Formulários de contato e integração com WhatsApp",
+      "Experiência responsiva",
+      "Três primeiros meses de ESENTORA Care",
+    ],
+    notes: [
+      "Integrações específicas, funcionalidades avançadas, domínios e demandas adicionais podem exigir orçamento complementar.",
+    ],
+    care: "included",
+    kind: "personalizada",
+    cta: "Construir a presença da minha empresa",
+  },
+];
+
+export const CARE = {
+  name: "Care",
+  price: 25,
+  phrase: "Sua presença continua evoluindo. Conte com acompanhamento para mantê-la atualizada.",
+  includes: [
+    "Suporte técnico básico",
+    "Pequenas atualizações de conteúdo, dentro de limites definidos",
+    "Correções pontuais",
+    "Acompanhamento preventivo conforme a infraestrutura contratada",
+  ],
+  excludes:
+    "Não inclui alterações ilimitadas, novas funcionalidades, reformulações completas ou serviços de terceiros sem contratação específica.",
+  availability: "Opcional para Perfil, Portfólio, Identidade e Signature. O Business já inclui os três primeiros meses.",
+};
+
+export const STEPS = [
+  { title: "Escolha da solução", text: "Você escolhe a forma de apresentação que faz sentido para o seu momento." },
+  { title: "Envio das informações", text: "Você compartilha dados, experiências, imagens e materiais da sua trajetória." },
+  { title: "Organização da trajetória", text: "As informações são estruturadas com hierarquia e clareza." },
+  { title: "Construção da apresentação", text: "Sua história ganha forma: texto, composição e identidade visual." },
+  { title: "Aprovação do conteúdo", text: "Nada é publicado sem a sua revisão e aprovação." },
+  { title: "Entrega", text: "Você recebe sua apresentação pronta para compartilhar." },
 ];
 
 export const FAQ = [
   {
     q: "O que é a ESENTORA?",
-    a: "Uma plataforma para organizar e apresentar sua trajetória profissional: currículos, portfólios, sites e biografias em um só lugar.",
+    a: "Uma marca dedicada a organizar e apresentar trajetórias pessoais e profissionais — por meio de currículos, páginas de perfil, portfólios, biografias e sites — para que sua história possa ser conhecida e compartilhada.",
   },
   {
-    q: "A ESENTORA é para qual profissão?",
-    a: "Para todas. Médicos, advogados, professores, engenheiros, estudantes, empreendedores — qualquer pessoa que queira apresentar sua história com clareza.",
+    q: "Qual a diferença entre Perfil, Portfólio, Identidade e Signature?",
+    a: "O Perfil é uma página pessoal de apresentação. O Portfólio coloca seus trabalhos e projetos no centro. A Identidade é uma construção completa, com entrevista e curadoria da ESENTORA. O Signature é a experiência mais profunda: narrativa, identidade visual e um site pessoal exclusivo.",
   },
   {
-    q: "Posso personalizar a aparência?",
-    a: "Sim. Você escolhe modelos, cores, ordem das seções e o que deseja mostrar em cada produto.",
+    q: "Os preços são mensalidades?",
+    a: "Não. Vita, Perfil, Portfólio, Identidade, Signature e Business são contratações por projeto ou entrega. Apenas o ESENTORA Care tem cobrança mensal.",
   },
   {
-    q: "Como funcionam os planos?",
-    a: "Há uma opção gratuita para começar e planos pagos com mais recursos. Você pode trocar ou cancelar quando quiser.",
+    q: "Por que o valor é igual em reais e em euros?",
+    a: "Adotamos paridade nominal entre Brasil e Espanha: o número é o mesmo e muda apenas a moeda. Não há conversão por câmbio.",
   },
   {
-    q: "Quem pode ver minhas informações?",
-    a: "Só o que você decidir publicar. Cada item pode ser público, compartilhado por link ou mantido privado.",
+    q: "Como funciona a contratação?",
+    a: "Você escolhe a solução, envia suas informações e acompanha a construção até aprovar o conteúdo final. A contratação online está sendo preparada; até lá, fale com a nossa equipe por e-mail.",
   },
   {
-    q: "Como compartilho minha presença?",
-    a: "Com um link próprio, exportação em PDF ou, nos planos com site, pelo seu endereço personalizado.",
+    q: "Posso personalizar a apresentação?",
+    a: "Sim. O nível de personalização cresce a cada solução — da organização clara do Vita à direção editorial e visual exclusiva do Signature.",
   },
   {
-    q: "Consigo atualizar ou excluir meus dados depois?",
-    a: "Sim. Você edita tudo quando quiser e pode excluir sua conta e seus dados a qualquer momento.",
+    q: "O que é a página pública?",
+    a: "É um endereço próprio dentro da ESENTORA, disponível no Perfil e no Portfólio, onde as pessoas conhecem sua trajetória. Ela acompanha um QR Code para facilitar o compartilhamento.",
+  },
+  {
+    q: "O domínio próprio está incluído?",
+    a: "Registro e renovação de domínio próprio são contratados à parte, com custos específicos, inclusive no Signature e no Business.",
+  },
+  {
+    q: "O que é o ESENTORA Care?",
+    a: "Um acompanhamento mensal opcional para manter sua presença atualizada, com suporte técnico básico e pequenas atualizações dentro de limites definidos. Não é oferecido para o Vita, e o Business já inclui os três primeiros meses.",
+  },
+  {
+    q: "A ESENTORA verifica diplomas e certificados?",
+    a: "Não. Trabalhamos com as informações fornecidas e aprovadas por você. Fazemos organização e curadoria editorial, não verificação oficial de credenciais.",
   },
 ];

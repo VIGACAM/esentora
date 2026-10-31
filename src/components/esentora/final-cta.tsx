@@ -4,11 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useReveal } from "@/hooks/use-reveal";
 import { delay } from "./section-heading";
-import { useAccess } from "./access-dialog";
 
 export function FinalCta() {
   const ref = useReveal<HTMLElement>({ threshold: 0.2 });
-  const { openAccess } = useAccess();
 
   return (
     <section ref={ref} className="px-3 pb-10 sm:px-6 sm:pb-16">
@@ -19,22 +17,22 @@ export function FinalCta() {
           <path d="M-20 440 C 260 300, 460 520, 700 360 S 1060 140, 1220 240" fill="none" className="animate-dash stroke-aqua/30" strokeWidth="1" />
         </svg>
         <div className="blob animate-morph absolute -bottom-40 -right-24 size-[420px] bg-aqua/15" aria-hidden />
-        <div className="blob animate-morph absolute -left-32 -top-32 size-[320px] bg-sage/10" style={{ animationDelay: "-6s" }} aria-hidden />
         <div className="orb animate-float-a absolute left-[12%] top-[22%] hidden size-14 sm:block" aria-hidden />
         <div className="orb-peach animate-float-b absolute bottom-[20%] right-[14%] size-6" aria-hidden />
-        <div className="orb animate-float-c absolute bottom-[14%] left-[22%] size-5 opacity-80" aria-hidden />
 
         <div className="relative mx-auto max-w-3xl">
-          <h2 className="reveal font-display text-[clamp(2.6rem,6vw,5.4rem)] leading-[1] tracking-[-0.02em]">
-            Sua trajetória tem valor.{" "}
-            <em className="text-aqua">Mostre isso ao mundo.</em>
+          <h2 className="reveal font-display text-[clamp(2.4rem,5.4vw,4.8rem)] leading-[1.02] tracking-[-0.02em]">
+            Sua trajetória já tem valor. <em className="text-aqua">Está na hora de dar a ela uma presença.</em>
           </h2>
-          <p className="reveal mx-auto mt-6 max-w-lg text-lg leading-relaxed text-deep-muted" style={delay(150)}>
-            Reúna sua história em uma presença profissional à altura de tudo o que você construiu.
+          <p className="reveal mx-auto mt-6 max-w-xl text-lg leading-relaxed text-deep-muted" style={delay(150)}>
+            Reúna suas experiências, conhecimentos, projetos e histórias em uma apresentação que represente quem você
+            é e tudo o que construiu.
           </p>
           <div className="reveal mt-10" style={delay(300)}>
-            <Button variant="aqua" size="xl" onClick={() => openAccess("create")}>
-              Criar minha presença <ArrowRight />
+            <Button variant="aqua" size="xl" asChild>
+              <a href="#solucoes">
+                Descubra a ESENTORA <ArrowRight />
+              </a>
             </Button>
           </div>
         </div>
