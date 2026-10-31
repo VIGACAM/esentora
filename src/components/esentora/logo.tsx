@@ -1,28 +1,26 @@
 import { cn } from "@/lib/utils";
 
-/** ESENTORA wordmark: a continuous "trajectory" mark + refined lettering. */
+/** ESENTORA logo: spaced lettering with the final "A" drawn as an open aqua chevron (no crossbar). */
 export function Logo({ className, tone = "default" }: { className?: string; tone?: "default" | "onDeep" }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden>
-        <circle cx="16" cy="16" r="14" className="fill-aqua/20" />
+    <span
+      className={cn(
+        "inline-flex items-center text-[1.05rem] font-medium leading-none tracking-[0.34em]",
+        tone === "onDeep" ? "text-deep-foreground" : "text-foreground",
+        className,
+      )}
+    >
+      ESENTOR
+      <svg viewBox="0 0 12 14" className="ml-[0.05em] h-[0.74em] w-auto" aria-hidden>
         <path
-          d="M7 21c3-9 8-12 12-10s3 7-1 8-6-2-3-6 9-5 10 1"
+          d="M1 13.5 L6 0.8 L11 13.5"
           fill="none"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          className={tone === "onDeep" ? "stroke-aqua" : "stroke-deep dark:stroke-aqua"}
+          strokeWidth="1.7"
+          strokeLinejoin="miter"
+          className={tone === "onDeep" ? "stroke-aqua" : "stroke-aqua-ink dark:stroke-aqua"}
         />
-        <circle cx="25" cy="14" r="2.4" className="fill-aqua" />
       </svg>
-      <span
-        className={cn(
-          "text-[0.95rem] font-extrabold tracking-[0.32em]",
-          tone === "onDeep" ? "text-deep-foreground" : "text-foreground",
-        )}
-      >
-        ESENTORA
-      </span>
+      <span className="sr-only">A</span>
     </span>
   );
 }
