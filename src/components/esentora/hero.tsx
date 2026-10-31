@@ -1,35 +1,31 @@
 import type { CSSProperties } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useReveal } from "@/hooks/use-reveal";
 import { HeroComposition } from "./hero-composition";
-import { useAccess } from "./access-dialog";
 
 const d = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
 
 export function Hero() {
   const ref = useReveal<HTMLDivElement>({ threshold: 0.05 });
-  const { openAccess } = useAccess();
 
   return (
-    <section id="inicio" className="relative overflow-hidden pb-16 pt-28 sm:pt-32 lg:min-h-[100svh] lg:pb-10 lg:pt-28">
-      {/* Atmosphere */}
-      <div className="bg-hero-wash pointer-events-none absolute inset-0" aria-hidden />
-      <svg className="pointer-events-none absolute inset-x-0 top-24 h-[520px] w-full opacity-60" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden>
-        <path d="M-40 420 C 260 300, 420 520, 720 360 S 1180 120, 1480 220" fill="none" className="stroke-aqua/30" strokeWidth="1.2" />
-        <path d="M-40 470 C 300 360, 480 560, 760 410 S 1200 180, 1480 280" fill="none" className="stroke-sage/30" strokeWidth="1" />
+    <section
+      id="inicio"
+      className="bg-deep-gradient relative overflow-hidden pb-24 pt-28 text-deep-foreground sm:pt-32 lg:min-h-[100svh] lg:pb-32 lg:pt-28"
+    >
+      <svg className="pointer-events-none absolute inset-0 size-full opacity-70" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        <path d="M-40 640 C 260 520, 420 760, 720 600 S 1180 360, 1480 460" fill="none" className="stroke-aqua/25" strokeWidth="1.2" />
+        <path d="M-40 720 C 300 600, 480 820, 760 660 S 1200 420, 1480 520" fill="none" className="stroke-sage/20" strokeWidth="1" />
       </svg>
+      <div className="blob animate-morph pointer-events-none absolute -left-40 top-1/3 size-[420px] bg-aqua/10" aria-hidden />
 
-      <div className="relative mx-auto grid max-w-[1320px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-10">
-        <div ref={ref} className="max-w-xl">
-          <p className="eyebrow reveal flex items-center gap-3" style={d(0)}>
-            <span className="h-px w-8 bg-aqua" aria-hidden />
-            Sua história, seu valor
-          </p>
-          <h1 className="reveal mt-6 font-display text-[clamp(3rem,7vw,6.4rem)] leading-[0.95] tracking-[-0.02em]" style={d(120)}>
+      <div className="relative mx-auto grid max-w-[1320px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6">
+        <div ref={ref} className="relative z-10 max-w-xl">
+          <h1 className="reveal font-display text-[clamp(3.1rem,7.2vw,6.6rem)] leading-[0.92] tracking-[-0.02em]" style={d(0)}>
             Sua história merece uma{" "}
-            <span className="relative inline-block italic text-aqua-ink dark:text-aqua">
+            <span className="relative inline-block italic text-aqua">
               presença.
               <svg className="absolute -bottom-2 left-0 h-3 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden>
                 <path
@@ -39,40 +35,39 @@ export function Hero() {
                   className="draw-line stroke-aqua"
                   strokeWidth="3"
                   strokeLinecap="round"
-                  style={{ "--draw-delay": "900ms" } as CSSProperties}
+                  style={{ "--draw-delay": "800ms" } as CSSProperties}
                 />
               </svg>
             </span>
           </h1>
-          <p className="reveal mt-7 max-w-md text-lg leading-relaxed text-muted-foreground" style={d(260)}>
-            Transforme sua trajetória em uma presença profissional que comunica seu valor, destaca suas
-            conquistas e amplia a maneira como o mundo conhece você.
+          <p className="reveal mt-8 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.1]" style={d(200)}>
+            O mundo conhece tudo o que você já construiu?
           </p>
-          <div className="reveal mt-9 flex flex-col gap-3 sm:flex-row" style={d(380)}>
-            <Button variant="brand" size="xl" asChild>
+          <p className="reveal mt-5 max-w-md text-[1.05rem] leading-relaxed text-deep-muted" style={d(320)}>
+            Uma trajetória é feita de muito mais do que cargos, diplomas ou linhas de um currículo. É feita de
+            escolhas, projetos, aprendizados e conquistas — e tudo isso merece ser conhecido.
+          </p>
+          <div className="reveal mt-9 flex flex-col gap-3 sm:flex-row" style={d(440)}>
+            <Button variant="aqua" size="xl" asChild>
               <a href="#a-esentora">
                 Conheça a ESENTORA <ArrowRight />
               </a>
             </Button>
-            <Button variant="soft" size="xl" onClick={() => openAccess("create")}>
-              Comece gratuitamente
+            <Button variant="onDeep" size="xl" asChild>
+              <a href="#solucoes">
+                <Play className="!size-3.5" /> Explore nossas soluções
+              </a>
             </Button>
           </div>
-
-          <a
-            href="#a-esentora"
-            className="reveal group mt-14 hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground lg:inline-flex"
-            style={d(520)}
-          >
-            <span className="relative flex h-9 w-6 justify-center rounded-full border-2 border-current pt-1.5">
-              <span className="animate-scroll-dot size-1.5 rounded-full bg-aqua" />
-            </span>
-            Descubra a plataforma
-          </a>
         </div>
 
         <HeroComposition />
       </div>
+
+      {/* Organic transition into the light page */}
+      <svg className="absolute inset-x-0 -bottom-px h-16 w-full sm:h-24" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden>
+        <path d="M0 60 C 240 10, 520 100, 820 50 S 1260 20, 1440 50 L1440 100 L0 100 Z" className="fill-background" />
+      </svg>
     </section>
   );
 }
