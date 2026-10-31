@@ -1,87 +1,43 @@
-import type { CSSProperties } from "react";
-import { BadgeCheck, Network, Sprout, Telescope } from "lucide-react";
+import { FolderKanban, Gem, Layers, Link2, Share2, Sparkles } from "lucide-react";
 
-import professional from "@/assets/benefits-professional.jpg";
 import { useReveal } from "@/hooks/use-reveal";
-import { delay, SectionHeading } from "./section-heading";
+import { delay } from "./section-heading";
 
-const PILLARS = [
-  { icon: BadgeCheck, title: "Credibilidade profissional", text: "Informações claras e bem apresentadas transmitem confiança." },
-  { icon: Telescope, title: "Visibilidade", text: "Sua trajetória fácil de encontrar e de compartilhar." },
-  { icon: Network, title: "Conexões estratégicas", text: "Um ponto de partida para conversas e parcerias." },
-  { icon: Sprout, title: "Crescimento contínuo", text: "Sua presença evolui junto com a sua carreira." },
+const ITEMS = [
+  { icon: Layers, title: "Tudo em um só lugar", text: "Informações que estavam espalhadas passam a viver juntas." },
+  { icon: Sparkles, title: "Clareza na apresentação", text: "Hierarquia e leitura fácil para quem conhece sua trajetória." },
+  { icon: Gem, title: "Experiências valorizadas", text: "Cada experiência ganha contexto, e não apenas uma linha." },
+  { icon: FolderKanban, title: "Projetos organizados", text: "O que você realizou, mostrado com imagens e explicação." },
+  { icon: Share2, title: "Fácil de compartilhar", text: "Link, QR Code ou PDF, conforme a solução escolhida." },
+  { icon: Link2, title: "Currículo e presença integrados", text: "O documento e a página contam a mesma história." },
 ];
 
 export function Benefits() {
-  const ref = useReveal<HTMLElement>({ threshold: 0.12 });
+  const ref = useReveal<HTMLElement>({ threshold: 0.1 });
 
   return (
-    <section id="beneficios" ref={ref} className="relative px-3 py-10 sm:px-6 sm:py-16">
-      <div className="bg-deep-gradient relative mx-auto max-w-[1380px] overflow-hidden rounded-[2rem] px-5 py-20 text-deep-foreground sm:rounded-[2.5rem] sm:px-10 lg:px-16 lg:py-28">
-        {/* Animated network */}
-        <svg viewBox="0 0 1200 700" className="pointer-events-none absolute inset-0 size-full opacity-60" preserveAspectRatio="xMidYMid slice" aria-hidden>
-          <path d="M-20 520 C 200 380, 380 620, 620 460 S 1000 160, 1240 260" pathLength={1} fill="none" className="draw-line stroke-aqua" strokeWidth="1.4" style={{ "--draw-delay": "200ms" } as CSSProperties} />
-          <path d="M-20 600 C 260 480, 420 700, 700 540 S 1040 260, 1240 340" fill="none" className="animate-dash stroke-aqua/40" strokeWidth="1" />
-          {[
-            [180, 450], [620, 460], [940, 240], [1080, 300],
-          ].map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r="4" className="fill-aqua" />
-          ))}
-        </svg>
-        <div className="blob animate-morph absolute -left-40 -top-40 size-[420px] bg-aqua/10" aria-hidden />
-
-        <div className="relative grid items-center gap-16 lg:grid-cols-[1.1fr_0.9fr]">
+    <section ref={ref} className="px-3 sm:px-6" aria-labelledby="beneficios-title">
+      <div className="bg-deep-gradient relative mx-auto max-w-[1380px] overflow-hidden rounded-[2rem] px-6 py-20 text-deep-foreground sm:rounded-[2.5rem] sm:px-12 sm:py-24">
+        <div className="orb animate-float-a absolute -right-10 top-10 size-32 opacity-50" aria-hidden />
+        <div className="relative grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
           <div>
-            <SectionHeading
-              tone="onDeep"
-              eyebrow="Benefícios"
-              title={
-                <>
-                  Mais visibilidade.
-                  <br />
-                  <em className="text-aqua">Mais oportunidades.</em>
-                </>
-              }
-              sub="Uma presença profissional bem estruturada fortalece sua credibilidade, facilita conexões e valoriza cada etapa da sua trajetória."
-            />
-
-            <ul className="mt-12 grid gap-4 sm:grid-cols-2">
-              {PILLARS.map((p, i) => (
-                <li
-                  key={p.title}
-                  className="reveal group rounded-2xl border border-deep-foreground/10 bg-deep-foreground/[0.04] p-5 transition-all duration-500 hover:-translate-y-1 hover:border-aqua/50 hover:bg-deep-foreground/[0.07]"
-                  style={delay(250 + i * 120)}
-                >
-                  <span className="grid size-10 place-items-center rounded-full bg-aqua/15 text-aqua transition-transform duration-500 group-hover:scale-110">
-                    <p.icon className="size-[18px]" />
-                  </span>
-                  <h3 className="mt-4 font-semibold">{p.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-deep-muted">{p.text}</p>
-                </li>
-              ))}
-            </ul>
+            <h2 id="beneficios-title" className="reveal font-display text-[clamp(2.3rem,4.4vw,3.9rem)] leading-[1.02]">
+              Uma história. <em className="text-aqua">Muitas formas</em> de ser conhecida.
+            </h2>
+            <p className="reveal mt-5 max-w-md text-lg leading-relaxed text-deep-muted" style={delay(150)}>
+              Quando a trajetória está bem organizada, fica mais fácil para outras pessoas entenderem quem você é e o
+              que você construiu.
+            </p>
           </div>
-
-          <div className="reveal-scale relative mx-auto w-full max-w-[420px]" style={delay(200)}>
-            <div className="absolute -inset-6 rounded-t-[999px] rounded-b-[2.5rem] border border-aqua/30" aria-hidden />
-            <div className="relative overflow-hidden rounded-t-[999px] rounded-b-[2rem]">
-              <img
-                src={professional}
-                alt="Médico sorridente em um consultório iluminado"
-                width={1024}
-                height={1280}
-                loading="lazy"
-                className="aspect-[4/5] w-full object-cover object-[60%_20%]"
-              />
-            </div>
-            <div className="orb animate-float-a absolute -left-5 top-16 size-14" aria-hidden />
-            <div className="orb-peach animate-float-c absolute right-8 top-6 size-6" aria-hidden />
-            <div className="glass-card animate-float-b absolute -right-2 bottom-10 max-w-[220px] rounded-2xl p-4 text-foreground sm:-right-8">
-              <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">Exemplo ilustrativo</p>
-              <p className="mt-1 font-display text-xl leading-none">Dr. Samuel Rocha</p>
-              <p className="mt-1 text-xs text-muted-foreground">Clínica médica · presença atualizada</p>
-            </div>
-          </div>
+          <ul className="grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            {ITEMS.map((it, i) => (
+              <li key={it.title} className="reveal" style={delay(150 + i * 80)}>
+                <it.icon className="size-7 text-aqua" strokeWidth={1.5} />
+                <h3 className="mt-4 font-semibold">{it.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-deep-muted">{it.text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
