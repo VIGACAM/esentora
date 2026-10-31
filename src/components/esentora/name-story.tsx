@@ -72,14 +72,14 @@ export function NameStory() {
                 </span>
               </p>
               <svg viewBox="0 0 400 20" className="mx-auto mt-4 h-4 w-3/4" preserveAspectRatio="none" aria-hidden>
-                <path d="M4 10 C 120 2, 280 18, 396 10" pathLength={1} fill="none" className="draw-line stroke-aqua" strokeWidth="2" strokeLinecap="round" style={{ "--draw-delay": "1900ms" } as CSSProperties} />
+                <path d="M4 10 C 120 2, 280 18, 396 10" pathLength={1} fill="none" className="draw-line stroke-aqua" strokeWidth="2" strokeLinecap="round" style={{ "--draw-delay": "1500ms" } as CSSProperties} />
               </svg>
             </div>
             <p className="relative mt-10 font-display text-[clamp(2rem,4.4vw,3.6rem)] italic leading-[1.05] text-aqua">
-              <span className="reveal-mask inline-block" style={delay(2100)}>A essência por trás</span>{" "}
-              <span className="reveal-mask inline-block" style={delay(2300)}>de cada trajetória.</span>
+              <span className="reveal-mask inline-block" style={delay(1700)}>A essência por trás</span>{" "}
+              <span className="reveal-mask inline-block" style={delay(1900)}>de cada trajetória.</span>
             </p>
-            <p className="reveal mx-auto mt-16 max-w-md text-center text-xs leading-relaxed text-deep-muted/80" style={delay(2600)}>
+            <p className="reveal mx-auto mt-16 max-w-md text-center text-xs leading-relaxed text-deep-muted/80" style={delay(2200)}>
               Um nome autoral. ESEN e TORA são referências conceituais da sua criação, não traduções literais.
             </p>
           </div>

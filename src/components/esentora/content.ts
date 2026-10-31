@@ -127,7 +127,10 @@ export const PRODUCTS: Product[] = [
       "Contextualização de experiências e conquistas",
       "Especialidades",
       "Apresentação visual personalizada",
-      "Integração entre currículo, projetos e presença digital",
+      "Página individual completa",
+      "Portfólio",
+      "Currículo em PDF",
+      "QR Code para compartilhamento",
     ],
     notes: [
       "A ESENTORA participa ativamente da construção, ajudando a organizar e contextualizar a sua história.",
@@ -156,6 +159,8 @@ export const PRODUCTS: Product[] = [
       "Portfólio detalhado",
       "Identidade visual exclusiva",
       "Site pessoal personalizado",
+      "Currículo",
+      "Orientação de apresentação",
     ],
     notes: [
       "Não é um modelo mais elaborado: é um trabalho de construção personalizada, com maior profundidade editorial, estratégica e visual.",
@@ -197,6 +202,11 @@ export const PRODUCTS: Product[] = [
 export const CARE = {
   name: "Care",
   price: 25,
+  short: "Acompanhamento mensal",
+  positioning: "Acompanhamento opcional para manter sua presença digital atualizada depois da entrega.",
+  forWhom: "Para quem já tem Perfil, Portfólio, Identidade ou Signature e quer contar com suporte contínuo.",
+  result: "Sua presença em dia, com suporte e pequenos ajustes dentro dos limites contratados.",
+  cta: "Quero o ESENTORA Care",
   phrase: "Sua presença continua evoluindo. Conte com acompanhamento para mantê-la atualizada.",
   includes: [
     "Suporte técnico básico",
