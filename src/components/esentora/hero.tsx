@@ -4,6 +4,7 @@ import { ArrowRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useReveal } from "@/hooks/use-reveal";
 import { HeroComposition } from "./hero-composition";
+import { Particles } from "./motifs";
 
 const d = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
 
@@ -20,12 +21,14 @@ export function Hero() {
         <path d="M-40 720 C 300 600, 480 820, 760 660 S 1200 420, 1480 520" fill="none" className="stroke-sage/20" strokeWidth="1" />
       </svg>
       <div className="blob animate-morph pointer-events-none absolute -left-40 top-1/3 size-[420px] bg-aqua/10" aria-hidden />
+      <Particles count={14} seed={7} className="opacity-60" />
 
       <div className="relative mx-auto grid max-w-[1320px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6">
         <div ref={ref} className="relative z-10 max-w-xl">
-          <h1 className="reveal font-display text-[clamp(3.1rem,7.2vw,6.6rem)] leading-[0.92] tracking-[-0.02em]" style={d(0)}>
-            Sua história merece uma{" "}
-            <span className="relative inline-block italic text-aqua">
+          <h1 className="font-display text-[clamp(3.1rem,7.2vw,6.6rem)] leading-[0.92] tracking-[-0.02em]">
+            <span className="reveal-mask inline-block" style={d(0)}>Sua história</span>{" "}
+            <span className="reveal-mask inline-block" style={d(140)}>merece uma</span>{" "}
+            <span className="reveal-mask relative inline-block italic text-aqua" style={d(300)}>
               presença.
               <svg className="absolute -bottom-2 left-0 h-3 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden>
                 <path
@@ -40,14 +43,13 @@ export function Hero() {
               </svg>
             </span>
           </h1>
-          <p className="reveal mt-8 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.1]" style={d(200)}>
+          <p className="reveal mt-8 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.1]" style={d(420)}>
             O mundo conhece tudo o que você já construiu?
           </p>
-          <p className="reveal mt-5 max-w-md text-[1.05rem] leading-relaxed text-deep-muted" style={d(320)}>
-            Uma trajetória é feita de muito mais do que cargos, diplomas ou linhas de um currículo. É feita de
-            escolhas, projetos, aprendizados e conquistas — e tudo isso merece ser conhecido.
+          <p className="reveal mt-5 max-w-md text-[1.05rem] leading-relaxed text-deep-muted" style={d(520)}>
+            Experiências, conquistas e projetos representam muito mais do que um currículo tradicional.
           </p>
-          <div className="reveal mt-9 flex flex-col gap-3 sm:flex-row" style={d(440)}>
+          <div className="reveal mt-9 flex flex-col gap-3 sm:flex-row" style={d(640)}>
             <Button variant="aqua" size="xl" asChild>
               <a href="#a-esentora">
                 Conheça a ESENTORA <ArrowRight />
@@ -63,6 +65,17 @@ export function Hero() {
 
         <HeroComposition />
       </div>
+
+      {/* Discreet scroll cue */}
+      <a
+        href="#a-esentora"
+        aria-label="Rolar para conhecer a ESENTORA"
+        className="absolute bottom-24 left-1/2 hidden -translate-x-1/2 lg:block"
+      >
+        <span className="flex h-10 w-6 justify-center rounded-full border border-deep-foreground/30 pt-2 transition-colors hover:border-aqua">
+          <span className="animate-scroll-dot size-1.5 rounded-full bg-aqua" />
+        </span>
+      </a>
 
       {/* Organic transition into the light page */}
       <svg className="absolute inset-x-0 -bottom-px h-16 w-full sm:h-24" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden>
