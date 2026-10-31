@@ -10,7 +10,7 @@ export const REGIONS: Record<Region, { label: string; symbol: string; country: s
  * Formatted manually (not Intl) so SSR and browser output are identical.
  */
 export function formatPrice(value: number, region: Region): string {
-  const [int, dec] = value.toFixed(2).split(".");
+  const [int = "0", dec = "00"] = value.toFixed(2).split(".");
   const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return `${REGIONS[region].symbol} ${grouped},${dec}`;
 }
