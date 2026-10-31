@@ -17,11 +17,11 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         brand:
-          "rounded-full bg-deep text-deep-foreground shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-float dark:bg-aqua dark:text-deep",
-        aqua: "rounded-full bg-aqua text-deep font-semibold shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-float hover:brightness-105",
-        soft: "rounded-full border border-border bg-surface/70 text-foreground backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-aqua hover:bg-surface",
+          "rounded-full bg-deep text-deep-foreground shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-float dark:bg-aqua dark:text-deep active:translate-y-0 active:scale-[0.98] [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg:last-child]:translate-x-1",
+        aqua: "rounded-full bg-aqua text-deep font-semibold shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-float hover:brightness-105 active:translate-y-0 active:scale-[0.98] [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg:last-child]:translate-x-1",
+        soft: "rounded-full border border-border bg-surface/70 text-foreground backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-aqua hover:bg-surface active:translate-y-0 active:scale-[0.98] [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg:last-child]:translate-x-1",
         onDeep:
-          "rounded-full border border-deep-foreground/25 bg-transparent text-deep-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-aqua hover:text-aqua",
+          "rounded-full border border-deep-foreground/25 bg-transparent text-deep-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-aqua hover:text-aqua active:translate-y-0 active:scale-[0.98] [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg:last-child]:translate-x-1",
         quiet: "rounded-full text-foreground hover:bg-accent hover:text-accent-foreground",
       },
       size: {
