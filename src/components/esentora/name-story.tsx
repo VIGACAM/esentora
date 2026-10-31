@@ -5,12 +5,12 @@ import { delay } from "./section-heading";
 import { Orbits, Particles } from "./motifs";
 
 export function NameStory() {
-  const ref = useReveal<HTMLElement>({ threshold: 0.15 });
+  const ref = useReveal<HTMLDivElement>({ threshold: 0.3 });
   const partsRef = useReveal<HTMLDivElement>({ threshold: 0.45 });
   const mergeRef = useReveal<HTMLDivElement>({ threshold: 0.5 });
 
   return (
-    <section id="a-esentora" ref={ref} className="px-3 sm:px-6" aria-labelledby="nome-title">
+    <section id="a-esentora" className="px-3 sm:px-6" aria-labelledby="nome-title">
       <div className="bg-deep-gradient relative mx-auto max-w-[1380px] overflow-hidden rounded-[2rem] px-6 py-20 text-deep-foreground sm:rounded-[2.5rem] sm:px-12 sm:py-28">
         <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 size-full" aria-hidden>
           <path d="M-20 600 C 240 420, 460 700, 700 520 S 1060 300, 1220 380" pathLength={1} fill="none" className="draw-line stroke-aqua/40" strokeWidth="1.2" />
@@ -20,7 +20,7 @@ export function NameStory() {
         <div className="blob animate-morph absolute -right-32 -top-32 size-[380px] bg-aqua/10" aria-hidden />
 
         <div className="relative mx-auto max-w-5xl">
-          <div className="mx-auto max-w-2xl text-center">
+          <div ref={ref} className="mx-auto max-w-2xl text-center">
             <p className="eyebrow reveal flex items-center justify-center gap-3 !text-aqua">
               <span className="h-px w-8 bg-aqua" aria-hidden />A ESENTORA
             </p>
@@ -79,11 +79,10 @@ export function NameStory() {
               <span className="reveal-mask inline-block" style={delay(2100)}>A essência por trás</span>{" "}
               <span className="reveal-mask inline-block" style={delay(2300)}>de cada trajetória.</span>
             </p>
+            <p className="reveal mx-auto mt-16 max-w-md text-center text-xs leading-relaxed text-deep-muted/80" style={delay(2600)}>
+              Um nome autoral. ESEN e TORA são referências conceituais da sua criação, não traduções literais.
+            </p>
           </div>
-
-          <p className="reveal mx-auto mt-16 max-w-md text-center text-xs leading-relaxed text-deep-muted/80" style={delay(300)}>
-            Um nome autoral. ESEN e TORA são referências conceituais da sua criação, não traduções literais.
-          </p>
         </div>
       </div>
     </section>
