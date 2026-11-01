@@ -44,7 +44,7 @@ type Detail = {
   ideal: string;
   receive: string;
   price: number;
-  fromPrice?: boolean;
+  fromPrice?: boolean | undefined;
   monthly?: boolean;
   deliverables: string[];
   notes: string[];
