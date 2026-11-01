@@ -57,7 +57,7 @@ function Index() {
           <Thread variant={1} className="-mb-16 -mt-10 sm:-mb-20" />
           <NameStory />
           <Philosophy />
-          <Thread variant={2} className="-my-12" />
+          <Thread variant={2} className="-mb-16 -mt-12 sm:-mb-24" />
           <Solutions />
           <HowItWorks />
           <Transformation />
