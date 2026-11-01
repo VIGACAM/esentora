@@ -42,8 +42,11 @@ export function Transformation() {
           </figure>
 
           <div className="reveal grid place-items-center" style={delay(400)} aria-hidden>
-            <svg viewBox="0 0 120 40" className="hidden h-10 w-28 lg:block">
-              <path d="M4 20 C 40 4, 80 36, 112 20" pathLength={1} fill="none" className="draw-line stroke-aqua" strokeWidth="2" style={{ "--draw-delay": "600ms" } as CSSProperties} />
+            <svg viewBox="0 0 120 120" className="hidden h-40 w-28 lg:block">
+              {[10, 32, 60, 88, 110].map((y, i) => (
+                <path key={y} d={`M2 ${y} C 50 ${y}, 60 60, 112 60`} pathLength={1} fill="none" className="draw-line stroke-aqua/70" strokeWidth="1.4" style={{ "--draw-delay": `${500 + i * 120}ms` } as CSSProperties} />
+              ))}
+              <circle cx="112" cy="60" r="4" className="fill-aqua" />
             </svg>
             <span className="grid size-12 place-items-center rounded-full bg-aqua text-deep lg:-mt-2">
               <ArrowRight className="size-5 rotate-90 lg:rotate-0" />
