@@ -1,39 +1,75 @@
 import type { CSSProperties } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Award, FolderKanban, GraduationCap } from "lucide-react";
 
+import horizon from "@/assets/final-horizon.jpg";
 import { Button } from "@/components/ui/button";
 import { useReveal } from "@/hooks/use-reveal";
 import { delay } from "./section-heading";
+import { Orbits, Particles } from "./motifs";
+
+const CHIPS = [
+  { icon: GraduationCap, label: "Formação", c: "right-[30%] top-[14%] animate-float-a" },
+  { icon: FolderKanban, label: "Projetos", c: "right-[8%] top-[26%] animate-float-b" },
+  { icon: Award, label: "Conquistas", c: "right-[22%] top-[42%] animate-float-c" },
+];
 
 export function FinalCta() {
   const ref = useReveal<HTMLElement>({ threshold: 0.2 });
 
   return (
     <section ref={ref} className="px-3 pb-10 sm:px-6 sm:pb-16">
-      <div className="bg-deep-gradient relative mx-auto max-w-[1380px] overflow-hidden rounded-[2rem] px-6 py-24 text-center text-deep-foreground sm:rounded-[2.5rem] sm:py-32">
-        <svg viewBox="0 0 1200 500" className="pointer-events-none absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
-          <path d="M-20 380 C 220 200, 420 460, 640 300 S 1020 80, 1220 180" pathLength={1} fill="none" className="draw-line stroke-aqua/70" strokeWidth="1.4" style={{ "--draw-delay": "200ms" } as CSSProperties} />
-          <path d="M-20 140 C 260 260, 480 40, 760 160 S 1060 380, 1220 300" pathLength={1} fill="none" className="draw-line stroke-sage/40" strokeWidth="1" style={{ "--draw-delay": "600ms" } as CSSProperties} />
-          <path d="M-20 440 C 260 300, 460 520, 700 360 S 1060 140, 1220 240" fill="none" className="animate-dash stroke-aqua/30" strokeWidth="1" />
-        </svg>
-        <div className="blob animate-morph absolute -bottom-40 -right-24 size-[420px] bg-aqua/15" aria-hidden />
-        <div className="orb animate-float-a absolute left-[12%] top-[22%] hidden size-14 sm:block" aria-hidden />
-        <div className="orb-peach animate-float-b absolute bottom-[20%] right-[14%] size-6" aria-hidden />
+      <div className="relative mx-auto min-h-[560px] max-w-[1380px] overflow-hidden rounded-[2rem] bg-deep text-deep-foreground sm:rounded-[2.5rem]">
+        <img
+          src={horizon}
+          alt=""
+          loading="lazy"
+          width={1920}
+          height={912}
+          className="reveal-scale absolute inset-0 size-full object-cover object-[70%_center]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-deep via-deep/80 to-deep/10" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-deep/90 to-transparent" aria-hidden />
 
-        <div className="relative mx-auto max-w-3xl">
-          <h2 className="reveal font-display text-[clamp(2.4rem,5.4vw,4.8rem)] leading-[1.02] tracking-[-0.02em]">
-            Sua trajetória já tem valor. <em className="text-aqua">Está na hora de dar a ela uma presença.</em>
-          </h2>
-          <p className="reveal mx-auto mt-6 max-w-xl text-lg leading-relaxed text-deep-muted" style={delay(150)}>
-            Reúna suas experiências, conhecimentos, projetos e histórias em uma apresentação que represente quem você
-            é e tudo o que construiu.
-          </p>
-          <div className="reveal mt-10" style={delay(300)}>
-            <Button variant="aqua" size="xl" asChild>
-              <a href="#solucoes">
-                Descubra a ESENTORA <ArrowRight />
-              </a>
-            </Button>
+        <svg viewBox="0 0 1200 560" className="pointer-events-none absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+          <path d="M-20 420 C 220 260, 420 500, 640 340 S 1020 120, 1220 220" pathLength={1} fill="none" className="draw-line stroke-aqua/70" strokeWidth="1.4" style={{ "--draw-delay": "200ms" } as CSSProperties} />
+          <path d="M-20 470 C 260 330, 460 560, 700 400 S 1060 180, 1220 280" fill="none" className="animate-dash stroke-aqua/30" strokeWidth="1" />
+        </svg>
+        <Orbits className="pointer-events-none absolute -right-24 -top-24 hidden size-[460px] opacity-60 md:block" />
+        <Particles count={18} seed={41} className="opacity-70" />
+
+        {/* Echo of the hero trajectory nodes */}
+        {CHIPS.map((c, i) => (
+          <div key={c.label} className={`absolute hidden md:block ${c.c}`} aria-hidden>
+            <div className="reveal-scale" style={delay(600 + i * 150)}>
+              <div className="glass-node flex items-center gap-2 rounded-2xl px-3 py-2 text-sm font-semibold">
+                <span className="grid size-7 place-items-center rounded-full bg-aqua/15 text-aqua">
+                  <c.icon className="size-3.5" />
+                </span>
+                {c.label}
+              </div>
+            </div>
+          </div>
+        ))}
+
+        <div className="relative flex min-h-[560px] flex-col justify-end px-6 py-16 sm:px-14 sm:py-20">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-[clamp(2.4rem,5.2vw,4.6rem)] leading-[1.02] tracking-[-0.02em]">
+              <span className="reveal-mask inline-block" style={delay(0)}>Sua trajetória já tem valor.</span>{" "}
+              <em className="reveal-mask inline-block text-aqua" style={delay(220)}>
+                Está na hora de dar a ela uma presença.
+              </em>
+            </h2>
+            <div className="reveal mt-10 flex flex-wrap items-center gap-5" style={delay(500)}>
+              <Button variant="aqua" size="xl" asChild>
+                <a href="#solucoes">
+                  Descubra a ESENTORA <ArrowRight />
+                </a>
+              </Button>
+              <span className="relative grid size-3 place-items-center" aria-hidden>
+                <span className="animate-pulse-ring absolute size-3 rounded-full bg-aqua" />
+                <span className="size-2 rounded-full bg-aqua" />
+              </span>
+            </div>
           </div>
         </div>
       </div>
