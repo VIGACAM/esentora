@@ -4,10 +4,10 @@ import { useReveal } from "@/hooks/use-reveal";
 import { delay, SectionHeading } from "./section-heading";
 
 const ITEMS = [
-  { icon: FileCheck2, title: "Suas informações, sua aprovação", text: "Trabalhamos com o que você fornece e aprova. Nada é publicado sem a sua autorização." },
-  { icon: PenLine, title: "Curadoria, não verificação", text: "Organizamos e contextualizamos sua história. Não fazemos verificação oficial de diplomas, certificados ou vínculos." },
-  { icon: Eye, title: "Você decide o que aparece", text: "Cada informação é exibida apenas se você quiser que ela faça parte da sua presença." },
-  { icon: ShieldCheck, title: "Cuidado com a privacidade", text: "Suas informações pessoais são tratadas com discrição e cuidado em cada etapa da construção." },
+  { icon: FileCheck2, title: "Suas informações, sua aprovação", text: "Nada é publicado sem a sua autorização." },
+  { icon: PenLine, title: "Curadoria, não verificação", text: "Não fazemos verificação oficial de diplomas ou vínculos." },
+  { icon: Eye, title: "Você decide o que aparece", text: "Só aparece o que você escolher mostrar." },
+  { icon: ShieldCheck, title: "Cuidado com a privacidade", text: "Discrição em cada etapa da construção." },
 ];
 
 export function Trust() {

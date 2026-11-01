@@ -16,6 +16,8 @@ import { Trust } from "@/components/esentora/trust";
 import { Faq } from "@/components/esentora/faq";
 import { FinalCta } from "@/components/esentora/final-cta";
 import { Footer } from "@/components/esentora/footer";
+import { Thread } from "@/components/esentora/motifs";
+import { ScrollProgress } from "@/components/esentora/scroll-progress";
 
 const TITLE = "ESENTORA — Sua história merece uma presença";
 const DESCRIPTION =
@@ -47,16 +49,20 @@ function Index() {
         >
           Pular para o conteúdo
         </a>
+        <ScrollProgress />
         <Header />
         <main id="conteudo">
           <Hero />
           <Reflection />
+          <Thread variant={1} className="-mb-16 -mt-10 sm:-mb-20" />
           <NameStory />
           <Philosophy />
+          <Thread variant={2} className="-mb-16 -mt-12 sm:-mb-24" />
           <Solutions />
           <HowItWorks />
           <Transformation />
           <Preview />
+          <Thread variant={3} className="-mb-16 -mt-8 sm:-mb-20" />
           <Benefits />
           <Trust />
           <Faq />

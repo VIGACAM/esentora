@@ -24,14 +24,9 @@ export function Philosophy() {
             <span className="h-px w-8 bg-aqua" aria-hidden />
             Nossa filosofia
           </p>
-          <h2 id="filosofia-title" className="reveal mt-5 font-display text-[clamp(2.3rem,4.4vw,3.9rem)] leading-[1.02]" style={delay(100)}>
+          <h2 id="filosofia-title" className="reveal-mask mt-5 font-display text-[clamp(2.3rem,4.4vw,3.9rem)] leading-[1.02]" style={delay(100)}>
             Você é muito mais do que aquilo que está escrito sobre você.
           </h2>
-          <p className="reveal mt-6 text-lg leading-relaxed text-muted-foreground" style={delay(200)}>
-            Ninguém é formado apenas por uma profissão, um diploma ou um cargo atual. A ESENTORA reúne as
-            dimensões da sua trajetória, organiza cada informação e constrói uma representação mais completa de
-            quem você é.
-          </p>
           <blockquote className="reveal mt-10 border-l-2 border-aqua pl-6" style={delay(320)}>
             <p className="font-display text-[clamp(1.5rem,2.4vw,2rem)] leading-snug">
               “Não queremos apenas apresentar o que você faz. Queremos ajudar a revelar a história de{" "}

@@ -33,7 +33,7 @@ export function Preview() {
           <SectionHeading
             eyebrow="Prévia da experiência"
             title={<span id="previa-title">Veja como uma trajetória ganha forma.</span>}
-            sub="Explore uma presença de exemplo e imagine a sua organizada da mesma maneira: cada parte no seu lugar, tudo conectado."
+            sub="Explore uma presença de exemplo."
           />
           <div className="reveal mt-8" style={delay(300)}>
             <Button variant="brand" size="xl" onClick={() => openAccess("preview")}>

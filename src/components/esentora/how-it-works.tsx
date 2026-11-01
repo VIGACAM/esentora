@@ -9,12 +9,12 @@ export function HowItWorks() {
   const ref = useReveal<HTMLElement>({ threshold: 0.1 });
 
   return (
-    <section id="como-funciona" ref={ref} className="relative overflow-hidden bg-secondary/40 py-24 sm:py-32" aria-labelledby="como-title">
+    <section id="como-funciona" ref={ref} className="relative overflow-hidden py-20 sm:py-28" aria-labelledby="como-title">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <SectionHeading
           eyebrow="Como funciona"
           title={<span id="como-title">Da sua história à sua presença, passo a passo.</span>}
-          sub="Um percurso claro, acompanhado do início ao fim — e nada é publicado sem a sua aprovação."
+          sub="Nada é publicado sem a sua aprovação."
         />
 
         <ol className="relative mt-16 grid gap-10 md:grid-cols-3 lg:grid-cols-6 lg:gap-6">
@@ -25,7 +25,7 @@ export function HowItWorks() {
           <span className="absolute bottom-4 left-6 top-4 w-px bg-aqua/40 md:hidden" aria-hidden />
 
           {STEPS.map((s, i) => (
-            <li key={s.title} className="reveal relative flex gap-5 lg:block" style={delay(200 + i * 120)}>
+            <li key={s.title} className="reveal-right relative flex gap-5 lg:block" style={delay(200 + i * 120)}>
               <span className="relative z-10 grid size-12 shrink-0 place-items-center rounded-full border border-aqua bg-background font-display text-xl">
                 {i + 1}
               </span>
@@ -42,19 +42,13 @@ export function HowItWorks() {
             <FileText className="size-6 text-aqua-ink dark:text-aqua" />
             <h3 className="mt-4 font-display text-3xl">Soluções documentais</h3>
             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Vita · Perfil · Portfólio</p>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Você envia suas informações e materiais; nós organizamos tudo em uma apresentação clara, com estrutura
-              e acabamento profissional.
-            </p>
+            <p className="mt-4 text-sm text-muted-foreground">Você envia, nós organizamos.</p>
           </div>
           <div className="reveal rounded-[1.75rem] border border-aqua/40 bg-card p-7" style={delay(250)}>
             <PenTool className="size-6 text-aqua-ink dark:text-aqua" />
             <h3 className="mt-4 font-display text-3xl">Construções personalizadas</h3>
             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Identidade · Signature · Business</p>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Começam com uma entrevista e envolvem curadoria, escrita e direção visual. A ESENTORA participa
-              ativamente da construção da sua história.
-            </p>
+            <p className="mt-4 text-sm text-muted-foreground">Começam com uma entrevista e são construídas com você.</p>
           </div>
         </div>
       </div>

@@ -48,11 +48,7 @@ export function Reflection() {
             Quantas partes importantes da sua trajetória ainda permanecem desconhecidas?
           </h2>
           <p className="reveal mt-6 text-lg leading-relaxed text-muted-foreground" style={delay(150)}>
-            Sua história costuma estar espalhada: um currículo desatualizado, diplomas numa gaveta, fotos de
-            projetos no celular, conquistas guardadas em e-mails, ideias que só você conhece.
-          </p>
-          <p className="reveal mt-4 text-lg leading-relaxed text-muted-foreground" style={delay(250)}>
-            Cada parte tem valor. Juntas, elas contam quem você é.
+            Sua trajetória é muito mais do que um cargo, um diploma ou um documento.
           </p>
           <a
             href="#a-esentora"
