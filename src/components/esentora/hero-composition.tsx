@@ -52,9 +52,11 @@ function Node({
   float,
   floatDelay,
   revealMs,
+  w,
   className,
   children,
 }: {
+  w: string;
   x: string;
   y: string;
   depth: number;
@@ -65,10 +67,10 @@ function Node({
   children: ReactNode;
 }) {
   return (
-    <Layer depth={depth} className="absolute z-20" style={{ left: x, top: y }}>
+    <Layer depth={depth} className="absolute z-20" style={{ left: x, top: y, width: w }}>
       <div className="reveal-scale" style={delay(revealMs)}>
         <div className={cn("motion-reduce:animate-none", float)} style={{ animationDelay: `${floatDelay}s` }}>
-          <div tabIndex={0} className={cn("glass-node rounded-2xl p-2.5 text-deep-foreground outline-none sm:p-3.5", className)}>
+          <div tabIndex={0} className={cn("glass-node rounded-2xl !bg-deep/55 p-2.5 text-deep-foreground outline-none sm:p-3.5", className)}>
             {children}
           </div>
         </div>
@@ -190,19 +192,19 @@ export function HeroComposition() {
         </Layer>
 
         {/* Trajectory nodes */}
-        <Node x="0%" y="6%" depth={16} float="animate-float-a" floatDelay={0} revealMs={420} className="w-[38%] sm:w-[34%]">
+        <Node x="0%" y="6%" depth={16} float="animate-float-a" floatDelay={0} revealMs={420} w="34%">
           <NodeLabel icon={<GraduationCap />} label="Formação" />
           <p className="mt-2 text-[0.68rem] font-semibold leading-tight sm:text-sm">Pós em Gestão de Projetos</p>
           <p className="mt-0.5 text-[0.58rem] text-deep-muted sm:text-xs">Concluída em 2019</p>
         </Node>
 
-        <Node x="62%" y="17%" depth={-12} float="animate-float-b" floatDelay={-2} revealMs={560} className="w-[38%] sm:w-[34%]">
+        <Node x="62%" y="17%" depth={-12} float="animate-float-b" floatDelay={-2} revealMs={560} w="34%">
           <NodeLabel icon={<Briefcase />} label="Experiência" />
           <p className="mt-2 text-[0.68rem] font-semibold leading-tight sm:text-sm">Coordenadora de Projetos</p>
           <p className="mt-0.5 text-[0.58rem] text-deep-muted sm:text-xs">2019 — atual</p>
         </Node>
 
-        <Node x="0%" y="40%" depth={-18} float="animate-float-c" floatDelay={-4} revealMs={700} className="w-[34%] sm:w-[30%]">
+        <Node x="0%" y="40%" depth={-18} float="animate-float-c" floatDelay={-4} revealMs={700} w="30%">
           <NodeLabel icon={<Sparkles />} label="Competências" />
           <div className="mt-2 flex flex-wrap gap-1">
             {["Liderança", "Planejamento", "Comunicação"].map((c) => (
@@ -213,13 +215,13 @@ export function HeroComposition() {
           </div>
         </Node>
 
-        <Node x="60%" y="52%" depth={14} float="animate-float-a" floatDelay={-3} revealMs={840} className="w-[36%] sm:w-[32%]">
+        <Node x="60%" y="52%" depth={14} float="animate-float-a" floatDelay={-3} revealMs={840} w="32%">
           <NodeLabel icon={<Award />} label="Conquistas" tone="peach" />
           <p className="mt-2 text-[0.68rem] font-semibold leading-tight sm:text-sm">Destaque em Inovação</p>
           <p className="mt-0.5 text-[0.58rem] text-deep-muted sm:text-xs">Reconhecimento interno</p>
         </Node>
 
-        <Node x="12%" y="72%" depth={20} float="animate-float-b" floatDelay={-5} revealMs={980} className="w-[46%] sm:w-[40%]">
+        <Node x="12%" y="72%" depth={20} float="animate-float-b" floatDelay={-5} revealMs={980} w="40%">
           <div className="flex items-center justify-between gap-2">
             <NodeLabel icon={<FolderKanban />} label="Projetos" />
             <span className="text-[0.52rem] font-semibold text-aqua sm:text-[0.62rem]">2 em destaque</span>
