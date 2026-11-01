@@ -34,3 +34,13 @@ describe("ESENTORA pricing", () => {
     expect(PRODUCTS.find((p) => p.id === "business")!.care).toBe("included");
   });
 });
+
+describe("ESENTORA product deliverables", () => {
+  const items = (id: string) => PRODUCTS.find((p) => p.id === id)!.deliverables;
+  it("Identidade includes a PDF résumé, portfolio and QR Code", () => {
+    expect(items("identidade")).toEqual(expect.arrayContaining(["Currículo em PDF", "Portfólio", "QR Code para compartilhamento"]));
+  });
+  it("Signature includes résumé and presentation guidance", () => {
+    expect(items("signature")).toEqual(expect.arrayContaining(["Currículo", "Orientação de apresentação"]));
+  });
+});
