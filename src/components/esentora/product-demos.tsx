@@ -766,7 +766,7 @@ const CONSULTING = ["Investigação da trajetória", "Posicionamento", "Arquitet
 
 function SignatureDemo() {
   const [i, setI] = useState(0);
-  const c = CHAPTERS[i];
+  const c = CHAPTERS[i] ?? CHAPTERS[0]!;
 
   return (
     <div className="flex h-full flex-col gap-4">
