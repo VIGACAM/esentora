@@ -1,15 +1,24 @@
-import type { CSSProperties } from "react";
-import { ArrowRight, Play } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { ArrowRight, BookOpen, FileText, FolderKanban, Globe, Play } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useReveal } from "@/hooks/use-reveal";
-import { HeroComposition } from "./hero-composition";
+import { cn } from "@/lib/utils";
+import { HeroComposition, type HeroFormat } from "./hero-composition";
 import { Particles } from "./motifs";
 
 const d = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
 
+const FORMATS = [
+  { id: "curriculo", label: "Currículo", icon: FileText },
+  { id: "perfil", label: "Perfil", icon: Globe },
+  { id: "portfolio", label: "Portfólio", icon: FolderKanban },
+  { id: "identidade", label: "Identidade", icon: BookOpen },
+] as const satisfies readonly { id: HeroFormat; label: string; icon: unknown }[];
+
 export function Hero() {
   const ref = useReveal<HTMLDivElement>({ threshold: 0.05 });
+  const [format, setFormat] = useState<HeroFormat>("perfil");
 
   return (
     <section
@@ -43,13 +52,34 @@ export function Hero() {
               </svg>
             </span>
           </h1>
-          <p className="reveal mt-8 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.1]" style={d(420)}>
-            O mundo conhece tudo o que você já construiu?
+          <p className="reveal mt-8 max-w-lg text-[clamp(1.1rem,1.6vw,1.3rem)] leading-relaxed text-deep-foreground/90" style={d(420)}>
+            Transformamos sua trajetória em uma apresentação profissional, organizada, estratégica e{" "}
+            <span className="text-aqua">visualmente única.</span>
           </p>
-          <p className="reveal mt-5 max-w-md text-[1.05rem] leading-relaxed text-deep-muted" style={d(520)}>
-            Experiências, conquistas e projetos representam muito mais do que um currículo tradicional.
-          </p>
-          <div className="reveal mt-9 flex flex-col gap-3 sm:flex-row" style={d(640)}>
+
+          <div className="reveal mt-8" style={d(540)}>
+            <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-deep-muted">Veja a mesma trajetória como</p>
+            <div role="tablist" aria-label="Formatos de apresentação" className="mt-3 flex flex-wrap gap-2">
+              {FORMATS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={format === f.id}
+                  onClick={() => setFormat(f.id)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aqua [&_svg]:size-3.5",
+                    format === f.id
+                      ? "border-aqua bg-aqua text-deep"
+                      : "border-deep-foreground/20 text-deep-foreground/80 hover:border-aqua/70 hover:text-deep-foreground",
+                  )}
+                >
+                  <f.icon /> {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="reveal mt-9 flex flex-col gap-3 sm:flex-row" style={d(660)}>
             <Button variant="aqua" size="xl" asChild>
               <a href="#a-esentora">
                 Conheça a ESENTORA <ArrowRight />
@@ -63,7 +93,7 @@ export function Hero() {
           </div>
         </div>
 
-        <HeroComposition />
+        <HeroComposition format={format} />
       </div>
 
       {/* Discreet scroll cue */}
