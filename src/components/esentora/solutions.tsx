@@ -260,7 +260,6 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
     </Dialog>
   );
 }
-}
 
 function ProductCard({ p, index, onOpen }: { p: Product; index: number; onOpen: () => void }) {
   const { fmt } = useRegion();
