@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { Award, Briefcase, FolderKanban, GraduationCap, MapPin, Sparkles } from "lucide-react";
+import { Award, BookOpen, Briefcase, FileText, FolderKanban, Globe, GraduationCap, MapPin, QrCode, Sparkles } from "lucide-react";
 
 import heroPortrait from "@/assets/hero-portrait.jpg";
 import projectA from "@/assets/solution-portfolio.jpg";
@@ -23,6 +23,105 @@ function Layer({ depth, className, style, children }: { depth: number; className
     >
       {children}
     </div>
+  );
+}
+
+export type HeroFormat = "curriculo" | "perfil" | "portfolio" | "identidade";
+
+const Tag = () => (
+  <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-deep/80 px-2 py-1 text-[0.5rem] font-bold uppercase tracking-[0.12em] text-deep-foreground backdrop-blur sm:text-[0.56rem]">
+    <Sparkles className="size-2.5 text-aqua" /> Exemplo ilustrativo
+  </span>
+);
+const Bar = ({ w, strong }: { w: string; strong?: boolean }) => (
+  <span className={cn("block h-1 rounded-full sm:h-1.5", strong ? "bg-deep-foreground/70" : "bg-deep-foreground/20")} style={{ width: w }} />
+);
+
+function CentralCard({ format }: { format: HeroFormat }) {
+  if (format === "curriculo")
+    return (
+      <div className="relative p-3 sm:p-5">
+        <Tag />
+        <FileText className="size-4 text-aqua sm:size-5" />
+        <p className="mt-2 font-display text-lg leading-none sm:text-2xl">Marina Alves</p>
+        <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">Gestora de Projetos e Inovação</p>
+        {["Resumo", "Experiência", "Formação", "Competências"].map((t, i) => (
+          <div key={t} className="mt-3 sm:mt-4">
+            <p className="text-[0.5rem] font-bold uppercase tracking-[0.16em] text-aqua sm:text-[0.58rem]">{t}</p>
+            <div className="mt-1.5 space-y-1">
+              <Bar w={`${88 - i * 6}%`} />
+              <Bar w={`${64 + i * 5}%`} />
+            </div>
+          </div>
+        ))}
+        <span className="mt-4 inline-block rounded bg-aqua px-1.5 py-0.5 text-[0.5rem] font-bold text-deep sm:text-[0.58rem]">PDF · ATS</span>
+      </div>
+    );
+  if (format === "portfolio")
+    return (
+      <div className="relative p-2.5 sm:p-3">
+        <Tag />
+        <div className="grid grid-cols-2 gap-1.5">
+          <img src={projectA} alt="" className="col-span-2 aspect-[16/9] w-full rounded-lg object-cover" />
+          <img src={projectB} alt="" className="aspect-square w-full rounded-lg object-cover" />
+          <img src={heroPortrait} alt="" className="aspect-square w-full rounded-lg object-cover object-top" />
+        </div>
+        <p className="mt-3 font-display text-lg leading-none sm:text-2xl">Projetos de Marina</p>
+        <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">Mentoria · Expansão regional · Inovação</p>
+      </div>
+    );
+  if (format === "identidade")
+    return (
+      <div className="relative p-3 sm:p-5">
+        <Tag />
+        <div className="flex items-center gap-3">
+          <img src={heroPortrait} alt="" className="size-12 rounded-full object-cover object-top sm:size-16" />
+          <div>
+            <p className="font-display text-lg leading-none sm:text-2xl">Marina Alves</p>
+            <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">Biografia profissional</p>
+          </div>
+        </div>
+        <p className="mt-3 font-display text-sm italic leading-snug text-deep-foreground/90 sm:text-lg">
+          “Conecta pessoas, processos e ideias para tirar planos do papel.”
+        </p>
+        <div className="mt-3 flex flex-wrap gap-1">
+          {[
+            { i: <BookOpen />, t: "Biografia" },
+            { i: <FileText />, t: "Currículo" },
+            { i: <Globe />, t: "Página" },
+            { i: <QrCode />, t: "QR" },
+          ].map((c) => (
+            <span key={c.t} className="inline-flex items-center gap-1 rounded-full bg-aqua/15 px-1.5 py-0.5 text-[0.5rem] font-semibold text-aqua sm:text-[0.6rem] [&_svg]:size-2.5">
+              {c.i}
+              {c.t}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  return (
+    <>
+      <div className="relative">
+        <img src={heroPortrait} alt="" width={896} height={1120} className="aspect-[4/4.2] w-full object-cover object-top" fetchPriority="high" />
+        <Tag />
+      </div>
+      <div className="p-3 sm:p-4">
+        <p className="font-display text-lg leading-none sm:text-2xl">Marina Alves</p>
+        <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">Gestora de Projetos e Inovação</p>
+        <p className="mt-1.5 hidden items-center gap-1 text-[0.62rem] text-deep-muted sm:flex">
+          <MapPin className="size-3" /> São Paulo, SP
+        </p>
+        <div className="relative mt-3 flex justify-between text-[0.5rem] text-deep-muted sm:text-[0.56rem]">
+          <span className="absolute inset-x-1 top-[3px] h-px bg-deep-foreground/20" aria-hidden />
+          {["2012", "2016", "2019", "Hoje"].map((t, i) => (
+            <span key={t} className="relative flex flex-col items-center gap-1">
+              <span className={cn("size-1.5 rounded-full", i === 2 ? "bg-aqua shadow-[0_0_8px_var(--aqua)]" : "bg-deep-foreground/50")} />
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -79,7 +178,7 @@ function Node({
   );
 }
 
-export function HeroComposition() {
+export function HeroComposition({ format = "perfil" }: { format?: HeroFormat }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const revealRef = useReveal<HTMLDivElement>({ threshold: 0.05 });
 
@@ -153,40 +252,22 @@ export function HeroComposition() {
           <div className="orb animate-float-c size-6 opacity-80 sm:size-9" aria-hidden />
         </Layer>
 
-        {/* Central profile card */}
+        {/* Central card — the same trajectory in the selected format */}
         <Layer depth={6} className="absolute left-1/2 top-[13%] z-[15] w-[44%] -translate-x-1/2">
           <div className="reveal-scale" style={delay(150)}>
             <div className="glass-node overflow-hidden rounded-[1.4rem] !bg-deep/70">
-              <div className="relative">
-                <img
-                  src={heroPortrait}
-                  alt=""
-                  width={896}
-                  height={1120}
-                  className="aspect-[4/4.2] w-full object-cover object-top"
-                  fetchPriority="high"
-                />
-                <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-deep/80 px-2 py-1 text-[0.5rem] font-bold uppercase tracking-[0.12em] text-deep-foreground backdrop-blur sm:text-[0.56rem]">
-                  <Sparkles className="size-2.5 text-aqua" /> Exemplo ilustrativo
-                </span>
+              <div key={format} className="animate-in fade-in zoom-in-95 duration-500">
+                <CentralCard format={format} />
               </div>
-              <div className="p-3 sm:p-4">
-                <p className="font-display text-lg leading-none sm:text-2xl">Marina Alves</p>
-                <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">Gestora de Projetos e Inovação</p>
-                <p className="mt-1.5 hidden items-center gap-1 text-[0.62rem] text-deep-muted sm:flex">
-                  <MapPin className="size-3" /> São Paulo, SP
-                </p>
-                {/* Mini timeline */}
-                <div className="relative mt-3 flex justify-between text-[0.5rem] text-deep-muted sm:text-[0.56rem]">
-                  <span className="absolute inset-x-1 top-[3px] h-px bg-deep-foreground/20" aria-hidden />
-                  {["2012", "2016", "2019", "Hoje"].map((t, i) => (
-                    <span key={t} className="relative flex flex-col items-center gap-1">
-                      <span className={cn("size-1.5 rounded-full", i === 2 ? "bg-aqua shadow-[0_0_8px_var(--aqua)]" : "bg-deep-foreground/50")} />
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
+            </div>
+          </div>
+        </Layer>
+
+        {/* Shareable address — the digital presence */}
+        <Layer depth={12} className="absolute left-[56%] top-[90%] z-20 hidden sm:block">
+          <div className="reveal-scale" style={delay(1100)}>
+            <div className="glass-node flex items-center gap-2 rounded-full !bg-deep/60 px-3 py-1.5 text-[0.62rem] font-semibold text-deep-foreground">
+              <Globe className="size-3 text-aqua" /> esentora / marina-alves
             </div>
           </div>
         </Layer>
