@@ -1,6 +1,9 @@
 import { useState, type ComponentType } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
+  Maximize2,
+  Minimize2,
   BookOpen,
   Briefcase,
   Building2,
@@ -27,7 +30,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Button } from "@/components/ui/button";
 import { useReveal } from "@/hooks/use-reveal";
 import { cn } from "@/lib/utils";
-import { CARE, PRODUCTS, type Product, type ProductId } from "./content";
+import { CARE, PROCESS_BY_KIND, PRODUCTS, type Product, type ProductId } from "./content";
+import { DemoTag, ProductDemo } from "./product-demos";
 import { ProductVisual } from "./product-visuals";
 import { useAccess } from "./access-dialog";
 import { useRegion } from "./region";
@@ -49,6 +53,7 @@ type Detail = {
   deliverables: string[];
   notes: string[];
   careNote?: string | null;
+  process: readonly string[];
 };
 
 function fromProduct(p: Product): Detail {
@@ -63,6 +68,7 @@ function fromProduct(p: Product): Detail {
     fromPrice: p.fromPrice,
     deliverables: p.deliverables,
     notes: p.notes,
+    process: PROCESS_BY_KIND[p.kind],
     careNote:
       p.care === "none"
         ? null
@@ -82,6 +88,7 @@ const CARE_DETAIL: Detail = {
   price: CARE.price,
   monthly: true,
   deliverables: CARE.includes,
+  process: ["Você solicita um ajuste", "Avaliamos dentro dos limites do Care", "Ajuste feito e confirmado com você"],
   notes: [`${CARE.availability} Não disponível para o Vita.`, CARE.excludes],
 };
 
@@ -111,97 +118,148 @@ const iconFor = (t: string) => ICONS.find(([re]) => re.test(t))?.[1] ?? Check;
 function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () => void }) {
   const { openAccess } = useAccess();
   const { fmt } = useRegion();
+  const [expanded, setExpanded] = useState(false);
+
+  const close = () => {
+    setExpanded(false);
+    onClose();
+  };
 
   return (
-    <Dialog open={detail !== null} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92svh] w-[calc(100%-1.5rem)] max-w-5xl gap-0 overflow-y-auto rounded-[1.75rem] border-border bg-card p-0 duration-300 md:overflow-hidden">
+    <Dialog open={detail !== null} onOpenChange={(o) => !o && close()}>
+      <DialogContent
+        className={cn(
+          "flex flex-col gap-0 overflow-y-auto border-border bg-card p-0 duration-300 md:overflow-hidden",
+          expanded
+            ? "h-[100svh] max-h-[100svh] w-screen max-w-none rounded-none"
+            : "max-h-[94svh] w-[calc(100%-1.5rem)] max-w-6xl rounded-[1.75rem]",
+        )}
+      >
         {detail && (
-          <div className="grid md:max-h-[88svh] md:grid-cols-[0.85fr_1.15fr]">
-            {/* What you receive */}
-            <aside className="relative flex flex-col gap-6 overflow-hidden bg-secondary/60 p-6 sm:p-8">
-              <div className="blob animate-morph absolute -right-20 -top-20 size-64 bg-aqua/20" aria-hidden />
-              <div className="relative">
+          <>
+            {/* Header */}
+            <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 pb-4 pr-14 pt-5 sm:px-8">
+              <div className="min-w-0">
                 <p className="eyebrow">ESENTORA</p>
-                <DialogTitle className="mt-1 font-display text-5xl font-normal leading-none sm:text-6xl">{detail.name}</DialogTitle>
-                <DialogDescription className="mt-4 font-display text-xl leading-snug text-foreground">{detail.phrase}</DialogDescription>
+                <DialogTitle className="mt-1 font-display text-4xl font-normal leading-none sm:text-5xl">{detail.name}</DialogTitle>
+                <DialogDescription className="mt-2 max-w-2xl text-sm leading-snug text-muted-foreground sm:text-base">{detail.phrase}</DialogDescription>
               </div>
-
-              <div className="relative">
-                <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">O que você recebe</p>
-                <div className="mt-3 rounded-2xl border border-border bg-background/70 p-4">
-                  <ProductVisual id={detail.id} className="h-36" />
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{detail.receive}</p>
-              </div>
-
-              <div className="relative mt-auto flex flex-wrap items-end justify-between gap-4 border-t border-border pt-5">
-                <div>
-                  {detail.fromPrice && <p className="text-xs font-semibold text-muted-foreground">A partir de</p>}
-                  <p className="text-4xl font-semibold tracking-tight">
-                    {fmt(detail.price)}
-                    {detail.monthly && <span className="text-base font-medium text-muted-foreground"> /mês</span>}
-                  </p>
-                  <p className="mt-1 inline-flex rounded-full bg-aqua/20 px-2.5 py-1 text-[0.66rem] font-bold uppercase tracking-[0.12em] text-aqua-ink dark:text-aqua">
-                    {detail.monthly ? "Mensalidade" : "Pagamento único por projeto"}
-                  </p>
-                </div>
-                <RegionSwitch className="h-9" />
-              </div>
-            </aside>
-
-            {/* Details */}
-            <div className="flex flex-col md:overflow-y-auto">
-              <div className="space-y-7 p-6 sm:p-8">
-                <p className="text-[1.02rem] leading-relaxed">{detail.description}</p>
-
-                <div className="rounded-2xl bg-muted p-5">
-                  <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-aqua-ink dark:text-aqua">Ideal para quem…</p>
-                  <p className="mt-2 text-sm leading-relaxed">{detail.ideal}</p>
-                </div>
-
-                <div>
-                  <h3 className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">O que está incluído</h3>
-                  <ul className="mt-4 grid gap-x-5 gap-y-3 sm:grid-cols-2">
-                    {detail.deliverables.map((d) => {
-                      const Icon = iconFor(d);
-                      return (
-                        <li key={d} className="flex items-start gap-3 text-sm leading-snug">
-                          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-secondary text-secondary-foreground">
-                            <Icon className="size-4" />
-                          </span>
-                          <span className="pt-1.5">{d}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-
-                <div className="space-y-2 border-t border-border pt-5">
-                  {detail.notes.map((n) => (
-                    <p key={n} className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
-                      <Info className="mt-0.5 size-3.5 shrink-0" /> {n}
-                    </p>
-                  ))}
-                  {detail.careNote && (
-                    <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
-                      <Headset className="mt-0.5 size-3.5 shrink-0" /> {detail.careNote}
-                      {detail.careNote.includes("opcional") && ` (${fmt(CARE.price)})`}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="sticky bottom-0 mt-auto border-t border-border bg-card/95 p-4 backdrop-blur sm:px-8">
-                <Button variant="brand" size="xl" className="w-full sm:w-auto" onClick={() => openAccess({ product: detail.name })}>
-                  Quero esta solução <ArrowRight />
+              <div className="flex items-center gap-2">
+                <DemoTag className="hidden sm:inline-flex" />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="hidden rounded-full md:inline-flex"
+                  onClick={() => setExpanded((e) => !e)}
+                  aria-pressed={expanded}
+                >
+                  {expanded ? <Minimize2 /> : <Maximize2 />}
+                  {expanded ? "Reduzir" : "Ampliar demonstração"}
                 </Button>
               </div>
+            </header>
+
+            <div
+              className={cn(
+                "grid min-h-0 flex-1",
+                expanded ? "md:grid-cols-1" : "md:h-[min(74svh,720px)] md:grid-cols-[1.3fr_0.7fr]",
+              )}
+            >
+              {/* Demonstration */}
+              <section aria-label={`Demonstração do ${detail.name}`} className="relative min-h-0 bg-secondary/40 p-4 sm:p-6 md:overflow-y-auto">
+                <DemoTag className="mb-4 sm:hidden" />
+                <div className={cn(expanded && "mx-auto max-w-5xl")}>
+                  <ProductDemo id={detail.id} />
+                </div>
+              </section>
+
+              {/* Essentials */}
+              <div className={cn("flex min-h-0 flex-col border-t border-border md:border-l md:border-t-0", expanded && "hidden")}>
+                <div className="space-y-6 p-5 sm:p-6 md:overflow-y-auto">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      {detail.fromPrice && <p className="text-xs font-semibold text-muted-foreground">A partir de</p>}
+                      <p className="text-3xl font-semibold tracking-tight">
+                        {fmt(detail.price)}
+                        {detail.monthly && <span className="text-base font-medium text-muted-foreground"> /mês</span>}
+                      </p>
+                      <p className="mt-1 inline-flex rounded-full bg-aqua/20 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-aqua-ink dark:text-aqua">
+                        {detail.monthly ? "Mensalidade" : "Pagamento único por projeto"}
+                      </p>
+                    </div>
+                    <RegionSwitch className="h-9" />
+                  </div>
+
+                  <div className="rounded-2xl bg-muted p-4">
+                    <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-aqua-ink dark:text-aqua">Para quem é</p>
+                    <p className="mt-1.5 text-sm leading-relaxed">{detail.ideal}</p>
+                  </div>
+
+                  <div>
+                    <h3 className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">O que inclui</h3>
+                    <ul className="mt-3 space-y-2">
+                      {detail.deliverables.map((d) => {
+                        const Icon = iconFor(d);
+                        return (
+                          <li key={d} className="flex items-start gap-2.5 text-sm leading-snug">
+                            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground">
+                              <Icon className="size-3.5" />
+                            </span>
+                            <span className="pt-1">{d}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h3 className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">Como funciona</h3>
+                    <ol className="mt-3 space-y-2">
+                      {detail.process.map((s, i) => (
+                        <li key={s} className="flex items-center gap-2.5 text-sm">
+                          <span className="grid size-6 shrink-0 place-items-center rounded-full border border-aqua font-display text-xs">{i + 1}</span>
+                          {s}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div>
+                    <h3 className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">O que será entregue</h3>
+                    <p className="mt-2 text-sm leading-relaxed">{detail.receive}</p>
+                  </div>
+
+                  <div className="space-y-2 border-t border-border pt-4">
+                    {detail.notes.map((n) => (
+                      <p key={n} className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
+                        <Info className="mt-0.5 size-3.5 shrink-0" /> {n}
+                      </p>
+                    ))}
+                    {detail.careNote && (
+                      <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
+                        <Headset className="mt-0.5 size-3.5 shrink-0" /> {detail.careNote}
+                        {detail.careNote.includes("opcional") && ` (${fmt(CARE.price)})`}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
+
+            <footer className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card/95 px-5 py-3 backdrop-blur sm:px-8">
+              <Button variant="ghost" className="rounded-full" onClick={close}>
+                <ArrowLeft /> Voltar à página
+              </Button>
+              <Button variant="brand" size="lg" onClick={() => openAccess({ product: detail.name })}>
+                Quero esta solução <ArrowRight />
+              </Button>
+            </footer>
+          </>
         )}
       </DialogContent>
     </Dialog>
   );
+}
 }
 
 function ProductCard({ p, index, onOpen }: { p: Product; index: number; onOpen: () => void }) {
