@@ -220,13 +220,38 @@ export const CARE = {
 };
 
 export const STEPS = [
-  { title: "Escolha da solução", text: "Você escolhe a forma de apresentação que faz sentido para o seu momento." },
-  { title: "Envio das informações", text: "Você compartilha dados, experiências, imagens e materiais da sua trajetória." },
-  { title: "Organização da trajetória", text: "As informações são estruturadas com hierarquia e clareza." },
-  { title: "Construção da apresentação", text: "Sua história ganha forma: texto, composição e identidade visual." },
-  { title: "Aprovação do conteúdo", text: "Nada é publicado sem a sua revisão e aprovação." },
-  { title: "Entrega", text: "Você recebe sua apresentação pronta para compartilhar." },
-];
+  { id: "descobrir", title: "Descobrir", text: "Conhecemos sua história, formação, experiências, projetos, interesses e objetivos." },
+  { id: "organizar", title: "Organizar", text: "Selecionamos, estruturamos e damos contexto às informações." },
+  { id: "construir", title: "Construir", text: "Tudo vira currículo, perfil, portfólio, identidade ou site." },
+  { id: "apresentar", title: "Apresentar", text: "Página, PDF, material de apresentação e um endereço para compartilhar." },
+] as const;
+
+/** How each kind of product is produced — shown in the product window. */
+export const PROCESS_BY_KIND = {
+  documental: ["Você envia suas informações", "Organizamos e construímos", "Você revisa e aprova", "Entrega final"],
+  personalizada: ["Entrevista sobre sua trajetória", "Construção conjunta com a ESENTORA", "Você revisa e aprova", "Entrega final"],
+} as const;
+
+/**
+ * The founder — ONLY confirmed facts. Name, photo, companies, dates and results
+ * are not known yet and must appear as editable placeholders.
+ */
+export const FOUNDER = {
+  name: null as string | null,
+  namePlaceholder: "Nome do fundador",
+  education: "Análise e Desenvolvimento de Sistemas",
+  headline: "Suporte técnico · Análise de processos · Melhoria contínua",
+  summary:
+    "Formação em Análise e Desenvolvimento de Sistemas e trajetória em rotinas administrativas e operacionais, suporte técnico e análise de processos, com foco em resolução de problemas e melhoria contínua.",
+  journey: [
+    { title: "Análise e Desenvolvimento de Sistemas", kind: "Formação" },
+    { title: "Rotinas administrativas e operacionais", kind: "Experiência" },
+    { title: "Suporte técnico e relacionamento com pessoas", kind: "Experiência" },
+    { title: "Análise de processos e melhoria contínua", kind: "Competência" },
+  ],
+  skills: ["Suporte técnico", "Análise de processos", "Resolução de problemas", "Melhoria contínua", "Rotinas administrativas", "Atendimento a pessoas"],
+  interests: ["Tecnologia", "Dados", "Relacionamento com pessoas"],
+};
 
 export const FAQ = [
   {
