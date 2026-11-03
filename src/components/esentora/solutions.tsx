@@ -161,7 +161,7 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
 
             <div
               className={cn(
-                "grid min-h-0 flex-1",
+                "grid shrink-0 md:min-h-0 md:flex-1 md:shrink",
                 expanded ? "md:grid-cols-1" : "md:h-[min(74svh,720px)] md:grid-cols-[1.3fr_0.7fr]",
               )}
             >
