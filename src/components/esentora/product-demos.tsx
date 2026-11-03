@@ -402,9 +402,9 @@ function PerfilDemo() {
           </span>
         </div>
         <div ref={scroller} className="relative h-[420px] overflow-y-auto scroll-smooth">
-          <div data-sec="sobre" className={cn("bg-deep p-5 text-deep-foreground", !mobile && "grid grid-cols-[140px_1fr] items-center gap-6 p-7")}>
-            <Portrait className={cn("rounded-full", mobile ? "mx-auto size-24" : "size-32")} />
-            <div className={cn(mobile && "mt-4 text-center")}>
+          <div data-sec="sobre" className={cn("bg-deep p-5 text-deep-foreground", !mobile && "sm:grid sm:grid-cols-[140px_1fr] sm:items-center sm:gap-6 sm:p-7")}>
+            <Portrait className={cn("mx-auto size-24 rounded-full", !mobile && "sm:mx-0 sm:size-32")} />
+            <div className={cn("mt-4 text-center", !mobile && "sm:mt-0 sm:text-left")}>
               <p className="font-display text-3xl leading-none">
                 <Editable className="not-italic">{founderName()}</Editable>
               </p>
