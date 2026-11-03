@@ -9,8 +9,7 @@ import { NameStory } from "@/components/esentora/name-story";
 import { Philosophy } from "@/components/esentora/philosophy";
 import { Solutions } from "@/components/esentora/solutions";
 import { HowItWorks } from "@/components/esentora/how-it-works";
-import { Transformation } from "@/components/esentora/transformation";
-import { Preview } from "@/components/esentora/preview";
+import { Creator } from "@/components/esentora/creator";
 import { Benefits } from "@/components/esentora/benefits";
 import { Trust } from "@/components/esentora/trust";
 import { Faq } from "@/components/esentora/faq";
@@ -60,12 +59,11 @@ function Index() {
           <Thread variant={2} className="-mb-16 -mt-12 sm:-mb-24" />
           <Solutions />
           <HowItWorks />
-          <Transformation />
-          <Preview />
           <Thread variant={3} className="-mb-16 -mt-8 sm:-mb-20" />
           <Benefits />
           <Trust />
           <Faq />
+          <Creator />
           <FinalCta />
         </main>
         <Footer />

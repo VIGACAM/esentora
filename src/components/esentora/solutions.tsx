@@ -161,7 +161,7 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
 
             <div
               className={cn(
-                "grid min-h-0 flex-1",
+                "grid shrink-0 md:min-h-0 md:flex-1 md:shrink",
                 expanded ? "md:grid-cols-1" : "md:h-[min(74svh,720px)] md:grid-cols-[1.3fr_0.7fr]",
               )}
             >
@@ -246,11 +246,12 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
               </div>
             </div>
 
-            <footer className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card/95 px-5 py-3 backdrop-blur sm:px-8">
-              <Button variant="ghost" className="rounded-full" onClick={close}>
-                <ArrowLeft /> Voltar à página
+            <footer className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-border bg-card/95 px-4 py-3 backdrop-blur sm:px-8">
+              <Button variant="ghost" className="rounded-full px-3" onClick={close}>
+                <ArrowLeft /> <span className="hidden sm:inline">Voltar à página</span>
+                <span className="sm:hidden">Voltar</span>
               </Button>
-              <Button variant="brand" size="lg" onClick={() => openAccess({ product: detail.name })}>
+              <Button variant="brand" className="sm:h-11 sm:px-6" onClick={() => openAccess({ product: detail.name })}>
                 Quero esta solução <ArrowRight />
               </Button>
             </footer>

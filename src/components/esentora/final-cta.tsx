@@ -1,20 +1,25 @@
 import type { CSSProperties } from "react";
-import { ArrowRight, Award, FolderKanban, GraduationCap } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, FileText, FolderKanban, Globe, PenTool } from "lucide-react";
 
 import horizon from "@/assets/final-horizon.jpg";
 import { Button } from "@/components/ui/button";
 import { useReveal } from "@/hooks/use-reveal";
 import { delay } from "./section-heading";
+import { useAccess } from "./access-dialog";
 import { Orbits, Particles } from "./motifs";
 
 const CHIPS = [
-  { icon: GraduationCap, label: "Formação", c: "right-[30%] top-[14%] animate-float-a" },
-  { icon: FolderKanban, label: "Projetos", c: "right-[8%] top-[26%] animate-float-b" },
-  { icon: Award, label: "Conquistas", c: "right-[22%] top-[42%] animate-float-c" },
+  { icon: FileText, label: "Currículo", c: "right-[34%] top-[10%] animate-float-a" },
+  { icon: Globe, label: "Perfil", c: "right-[12%] top-[14%] animate-float-b" },
+  { icon: FolderKanban, label: "Portfólio", c: "right-[26%] top-[28%] animate-float-c" },
+  { icon: BookOpen, label: "Identidade", c: "right-[6%] top-[36%] animate-float-a" },
+  { icon: PenTool, label: "Signature", c: "right-[36%] top-[44%] animate-float-b" },
+  { icon: Building2, label: "Business", c: "right-[16%] top-[54%] animate-float-c" },
 ];
 
 export function FinalCta() {
   const ref = useReveal<HTMLElement>({ threshold: 0.2 });
+  const { openAccess } = useAccess();
 
   return (
     <section ref={ref} className="px-3 pb-10 sm:px-6 sm:pb-16">
@@ -40,7 +45,7 @@ export function FinalCta() {
         {/* Echo of the hero trajectory nodes */}
         {CHIPS.map((c, i) => (
           <div key={c.label} className={`absolute hidden md:block ${c.c}`} aria-hidden>
-            <div className="reveal-scale" style={delay(600 + i * 150)}>
+            <div className="reveal-scale" style={delay(600 + i * 120)}>
               <div className="glass-node flex items-center gap-2 rounded-2xl px-3 py-2 text-sm font-semibold">
                 <span className="grid size-7 place-items-center rounded-full bg-aqua/15 text-aqua">
                   <c.icon className="size-3.5" />
@@ -59,11 +64,21 @@ export function FinalCta() {
                 Está na hora de dar a ela uma presença.
               </em>
             </h2>
+            <ul className="reveal mt-8 flex flex-wrap gap-2 md:hidden" style={delay(400)}>
+              {CHIPS.map((c) => (
+                <li key={c.label} className="glass-node flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold">
+                  <c.icon className="size-3.5 text-aqua" /> {c.label}
+                </li>
+              ))}
+            </ul>
             <div className="reveal mt-10 flex flex-wrap items-center gap-5" style={delay(500)}>
               <Button variant="aqua" size="xl" asChild>
                 <a href="#solucoes">
-                  Descubra a ESENTORA <ArrowRight />
+                  Conhecer as soluções <ArrowRight />
                 </a>
+              </Button>
+              <Button variant="onDeep" size="xl" onClick={() => openAccess("start")}>
+                Começar minha apresentação
               </Button>
               <span className="relative grid size-3 place-items-center" aria-hidden>
                 <span className="animate-pulse-ring absolute size-3 rounded-full bg-aqua" />
