@@ -15,4 +15,5 @@
 - Prices are stored as numbers and rendered only through `formatPrice` (`src/lib/currency.ts`) via the `useRegion` context — keeps the BRL/EUR symbol swap consistent everywhere; covered by `src/test/pricing.test.ts`.
 - Scroll-in motion uses `useReveal` + the `.reveal` / `.reveal-scale` / `.draw-line` classes in `styles.css` — CSS-only motion that respects prefers-reduced-motion.
 - Theme is a `.dark` class on <html> set by an inline head script from localStorage (`esentora-theme`) — avoids a flash of the wrong theme.
-- Recurring visual motifs (`Particles`, `Thread`, `Orbits`) live in `src/components/esentora/motifs.tsx` and product/Care details open the single `DetailDialog` in `solutions.tsx` — keeps the brand continuity and the product window consistent in one place.
+- Recurring visual motifs (`Particles`, `Thread`, `Orbits`) live in `src/components/esentora/motifs.tsx` and product/Care details open the single `DetailDialog` in `solutions.tsx`, whose interactive demos live in `product-demos.tsx` — keeps the brand continuity and the product window consistent in one place.
+- Founder facts live only in `FOUNDER` (`content.ts`); unknown fields render as `Editable` placeholders — prevents inventing personal data.
