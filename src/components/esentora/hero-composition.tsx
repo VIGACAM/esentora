@@ -256,7 +256,7 @@ export function HeroComposition({ format = "perfil" }: { format?: HeroFormat }) 
         <Layer depth={6} className="absolute left-1/2 top-[13%] z-[15] w-[44%] -translate-x-1/2">
           <div className="reveal-scale" style={delay(150)}>
             <div className="glass-node overflow-hidden rounded-[1.4rem] !bg-deep/70">
-              <div key={format} className="animate-in fade-in zoom-in-95 duration-500">
+              <div key={format} className="swap-in">
                 <CentralCard format={format} />
               </div>
             </div>
