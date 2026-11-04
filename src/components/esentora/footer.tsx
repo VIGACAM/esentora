@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Mail } from "lucide-react";
+import { Clock, Mail } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { CONTACT_EMAIL, NAV_ITEMS, PRODUCTS } from "./content";
+import { CONTACT_EMAIL, contactHref, NAV_ITEMS, PRODUCTS } from "./content";
+
+const mailto = contactHref();
 import { Logo } from "./logo";
 
 type Legal = "termos" | "privacidade" | null;
@@ -60,15 +62,20 @@ export function Footer() {
 
         <div>
           <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Contato</h3>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="mt-5 inline-flex items-center gap-2 text-sm transition-colors hover:text-aqua-ink dark:hover:text-aqua"
-          >
-            <Mail className="size-4" /> {CONTACT_EMAIL}
-          </a>
-          <p className="mt-4 max-w-[16rem] text-sm leading-relaxed text-muted-foreground">
-            Escreva para tirar dúvidas, conhecer as soluções ou começar a construir a sua presença.
-          </p>
+          {mailto && CONTACT_EMAIL ? (
+            <>
+              <a href={mailto} className="mt-5 inline-flex items-center gap-2 text-sm transition-colors hover:text-aqua-ink dark:hover:text-aqua">
+                <Mail className="size-4" /> {CONTACT_EMAIL}
+              </a>
+              <p className="mt-4 max-w-[16rem] text-sm leading-relaxed text-muted-foreground">
+                Escreva para tirar dúvidas, conhecer as soluções ou começar a construir a sua presença.
+              </p>
+            </>
+          ) : (
+            <p className="mt-5 flex max-w-[16rem] gap-2 text-sm leading-relaxed text-muted-foreground">
+              <Clock className="mt-1 size-4 shrink-0" /> Canal oficial de atendimento em configuração. Ele será publicado aqui assim que estiver ativo.
+            </p>
+          )}
         </div>
       </div>
 

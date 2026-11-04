@@ -6,7 +6,17 @@ export const NAV_ITEMS = [
   { id: "contato", label: "Contato" },
 ] as const;
 
-export const CONTACT_EMAIL = "contato@esentora.com.br";
+/**
+ * Official contact e-mail. `null` until the real address is confirmed —
+ * no fictitious address may ever be shown as official.
+ */
+export const CONTACT_EMAIL: string | null = null;
+
+/** mailto link for the official channel, or null while it is not configured. */
+export function contactHref(subject?: string, email: string | null = CONTACT_EMAIL): string | null {
+  if (!email) return null;
+  return `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;
+}
 
 export type ProductId = "vita" | "perfil" | "portfolio" | "identidade" | "signature" | "business";
 
@@ -251,7 +261,38 @@ export const FOUNDER = {
   ],
   skills: ["Suporte técnico", "Análise de processos", "Resolução de problemas", "Melhoria contínua", "Rotinas administrativas", "Atendimento a pessoas"],
   interests: ["Tecnologia", "Dados", "Relacionamento com pessoas"],
+  emailPlaceholder: "e-mail do fundador",
+  /** Narrative built only from the confirmed facts above. */
+  story: [
+    {
+      t: "Origem",
+      p: "Entre rotinas administrativas, operação e suporte técnico, ficou claro que muita gente tem uma trajetória valiosa — e pouca forma de mostrá-la com clareza.",
+    },
+    {
+      t: "Motivação",
+      p: "A formação em sistemas e o hábito de analisar processos viraram um jeito de trabalhar: entender, organizar e transformar informação solta em algo que faz sentido.",
+    },
+    {
+      t: "Visão",
+      p: "Que qualquer pessoa, de qualquer área, possa apresentar quem é e o que construiu com a mesma organização e cuidado.",
+    },
+  ],
 };
+
+export type FounderProjectKind = "Sistema de gestão" | "Produto digital" | "Projeto autoral" | "Conteúdo" | "Iniciativa" | "Iniciativa comunitária";
+
+/**
+ * Projects by the founder — only name and proposal are confirmed.
+ * Status, dates, users and results are NOT known and must not be stated.
+ */
+export const FOUNDER_PROJECTS: { name: string; kind: FounderProjectKind; proposal: string; motif: "paint" | "route" | "book" | "leaf" | "ticket" | "nest" }[] = [
+  { name: "TEN COLORS", kind: "Sistema de gestão", proposal: "Gestão e relacionamento para uma loja de tintas.", motif: "paint" },
+  { name: "NETIVUP", kind: "Produto digital", proposal: "Organização e gestão para quem trabalha com aplicativos de mobilidade e entregas.", motif: "route" },
+  { name: "JORNADA PELAS ESCRITURAS", kind: "Projeto autoral", proposal: "Acompanhamento e desenvolvimento de estudos bíblicos.", motif: "book" },
+  { name: "SHIRLEI YOTT", kind: "Conteúdo", proposal: "Projeto de conteúdo devocional.", motif: "leaf" },
+  { name: "RIFA DO ANESIO", kind: "Iniciativa", proposal: "Organização e apresentação de uma iniciativa de sorteio.", motif: "ticket" },
+  { name: "NINHO — CUIDADO EM COMUNIDADE", kind: "Iniciativa comunitária", proposal: "Uma iniciativa de cuidado em comunidade.", motif: "nest" },
+];
 
 export const FAQ = [
   {
@@ -272,7 +313,7 @@ export const FAQ = [
   },
   {
     q: "Como funciona a contratação?",
-    a: "Você escolhe a solução, envia suas informações e acompanha a construção até aprovar o conteúdo final. A contratação online está sendo preparada; até lá, fale com a nossa equipe por e-mail.",
+    a: "Você escolhe a solução, envia suas informações e acompanha a construção até aprovar o conteúdo final. A contratação online está sendo preparada e o canal oficial de atendimento será publicado nesta página.",
   },
   {
     q: "Posso personalizar a apresentação?",
