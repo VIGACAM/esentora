@@ -17,6 +17,8 @@ import { FinalCta } from "@/components/esentora/final-cta";
 import { Footer } from "@/components/esentora/footer";
 import { Thread } from "@/components/esentora/motifs";
 import { ScrollProgress } from "@/components/esentora/scroll-progress";
+import { applyContent, type EditableContent } from "@/components/esentora/content";
+import { getSiteContent } from "@/lib/site-content.functions";
 
 const CANONICAL = "https://esentora.lovable.app/";
 const TITLE = "ESENTORA — Sua história merece uma presença";
@@ -40,10 +42,14 @@ export const Route = createFileRoute("/")({
     ],
     links: [{ rel: "canonical", href: CANONICAL }],
   }),
+  loader: () => getSiteContent(),
   component: Index,
 });
 
 function Index() {
+  const saved = Route.useLoaderData();
+  // Apply saved admin edits before any section reads the content.
+  applyContent(saved as Partial<EditableContent>);
   return (
     <RegionProvider>
       <AccessProvider>
