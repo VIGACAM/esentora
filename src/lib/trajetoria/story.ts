@@ -120,12 +120,22 @@ export function parseStory(raw: unknown): Story {
   const base = emptyStory();
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     const r = raw as Record<string, unknown>;
-    if (typeof r.summary === "string") base.summary = r.summary.slice(0, 6000);
-    if (typeof r.objective === "string") base.objective = r.objective.slice(0, 2000);
-    for (const key of ["experiences", "education", "skills", "languages", "projects"] as const) {
-      if (Array.isArray(r[key])) {
-        base[key] = r[key]
-          .map((item) => (storySchema.shape[key] as z.ZodArray<z.ZodTypeAny>).element.safeParse(item))
+    if (typeof r["summary"] === "string") base.summary = (r["summary"] as string).slice(0, 6000);
+    if (typeof r["objective"] === "string") base.objective = (r["objective"] as string).slice(0, 2000);
+    if (typeof r["desiredRoles"] === "string") base.desiredRoles = (r["desiredRoles"] as string).slice(0, 300);
+    const itemSchemas = {
+      experiences: experienceSchema,
+      education: educationSchema,
+      skills: skillSchema,
+      languages: languageSchema,
+      projects: projectSchema,
+    } as const;
+    for (const key of Object.keys(itemSchemas) as (keyof typeof itemSchemas)[]) {
+      const value = r[key];
+      if (Array.isArray(value)) {
+        const schema = itemSchemas[key];
+        base[key] = value
+          .map((item) => schema.safeParse(item))
           .filter((p) => p.success)
           .map((p) => p.data) as never;
       }

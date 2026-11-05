@@ -192,20 +192,24 @@ export function scoreStory(story: Story): QualityReport {
 
 function monthKey(value: string): number | null {
   const m = value.trim().match(/(\d{4})/);
-  return m ? parseInt(m[1], 10) * 12 + (parseInt(value.match(/(\d{1,2})\D*\d{4}/)?.[1] ?? "1", 10) || 1) : null;
+  if (!m) return null;
+  const month = value.match(/(\d{1,2})\D*\d{4}/)?.[1] ?? "1";
+  return parseInt(m[1] ?? "0", 10) * 12 + (parseInt(month, 10) || 1);
 }
 
 function countOverlaps(exps: Story["experiences"]): number {
-  const ranges = exps
-    .map((e) => {
-      const s = monthKey(e.start);
-      const end = e.current ? 999999 : monthKey(e.end);
-      return s && end ? ([s, end] as const) : null;
-    })
-    .filter(Boolean) as (readonly [number, number])[];
+  const ranges: [number, number][] = [];
+  for (const e of exps) {
+    const s = monthKey(e.start);
+    const end = e.current ? 999999 : monthKey(e.end);
+    if (s && end) ranges.push([s, end]);
+  }
   let overlaps = 0;
   for (let i = 0; i < ranges.length; i++)
-    for (let j = i + 1; j < ranges.length; j++)
-      if (ranges[i][0] <= ranges[j][1] && ranges[j][0] <= ranges[i][1]) overlaps++;
+    for (let j = i + 1; j < ranges.length; j++) {
+      const a = ranges[i]!;
+      const b = ranges[j]!;
+      if (a[0] <= b[1] && b[0] <= a[1]) overlaps++;
+    }
   return overlaps;
 }

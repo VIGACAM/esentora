@@ -229,9 +229,11 @@ function VoiceButton({ pro, onTranscript }: { pro: boolean; onTranscript: (text:
     rec.lang = "pt-BR";
     rec.continuous = true;
     rec.interimResults = false;
-    rec.onresult = (e: { results: ArrayLike<ArrayLike<{ transcript: string }>[]> }) => {
-      const last = e.results[e.results.length - 1];
-      if (last?.[0]?.transcript) onTranscript(last[0].transcript.trim());
+    rec.onresult = (e: { results: { [k: number]: { [k: number]: { transcript: string } } }; length?: number }) => {
+      const idx = (e.results as { length?: number }).length ?? 0;
+      const last = idx > 0 ? e.results[idx - 1] : undefined;
+      const transcript = last?.[0]?.transcript;
+      if (transcript) onTranscript(transcript.trim());
     };
     rec.onend = () => setListening(false);
     rec.onerror = () => {

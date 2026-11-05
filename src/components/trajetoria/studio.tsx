@@ -38,8 +38,8 @@ export function ResumeStudio({
   pro: boolean;
 }) {
   const allowed = allowedTemplates(pro);
-  const [template, setTemplate] = useState<TemplateId>(allowed[0]);
-  const [accent, setAccent] = useState(ACCENTS[0].value);
+  const [template, setTemplate] = useState<TemplateId>(allowed[0] ?? "essencial");
+  const [accent, setAccent] = useState(ACCENTS[0]?.value ?? "#173D3A");
   const [showPhoto, setShowPhoto] = useState(false);
   const [ats, setAts] = useState(false);
   const [zoom, setZoom] = useState(0.62);

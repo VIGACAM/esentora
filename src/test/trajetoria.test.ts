@@ -114,7 +114,7 @@ describe("quality score", () => {
   });
   it("overlapping periods are flagged for confirmation", () => {
     const s = fullStory();
-    s.experiences[1] = { ...s.experiences[1], start: "06/2018", current: true };
+    s.experiences[1] = { ...s.experiences[1]!, start: "06/2018", current: true };
     const report = scoreStory(s);
     const consistency = report.criteria.find((c) => c.id === "consistencia")!;
     expect(consistency.recommendations.some((r) => r.includes("sobrepostos"))).toBe(true);

@@ -10,7 +10,7 @@ import {
   Loader2,
   Target,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -57,7 +57,7 @@ type Props = {
   photoUrl: string | null;
 };
 
-const EDITORS: Record<ChapterId, (props: { story: Story; onChange: (s: Story) => void }) => JSX.Element> = {
+const EDITORS: Record<ChapterId, ComponentType<{ story: Story; onChange: (s: Story) => void }>> = {
   apresentacao: SummaryEditor,
   experiencias: ExperiencesEditor,
   formacao: EducationEditor,
