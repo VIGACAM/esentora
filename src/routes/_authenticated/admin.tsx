@@ -11,7 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { getIsAdmin, getSiteContent, saveSiteContent } from "@/lib/site-content.functions";
+import { getIsAdmin, getSiteContent } from "@/lib/site-content.functions";
+import { SpaceShell } from "@/components/ecosystem/shell";
+import { AdminOperations, type AdminArea } from "@/components/ecosystem/admin-operations";
+import { saveContentRevision } from "@/lib/ecosystem.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -54,6 +57,7 @@ const TAB_LABELS: Record<Extract<keyof EditableContent, string>, string> = {
   processo: "Processo",
   faq: "Perguntas",
   menu: "Menu",
+  editorial: "Textos das seções e demonstrações",
 };
 
 const ENUMS: Record<string, string[]> = {
@@ -71,7 +75,8 @@ const label = (k: string) => LABELS[k] ?? k.replace(/([A-Z])/g, " $1").replace(/
 
 function AdminPage() {
   const { isAdmin, saved } = Route.useLoaderData();
-  const save = useServerFn(saveSiteContent);
+  const save = useServerFn(saveContentRevision);
+  const [area, setArea] = useState<AdminArea>("overview");
   const [draft, setDraft] = useState<EditableContent>(() => mergeContent(JSON.parse(saved) as Partial<EditableContent>));
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -99,12 +104,12 @@ function AdminPage() {
     setDirty(true);
   };
 
-  async function onSave() {
+  async function onSave(publish = true) {
     setBusy(true);
     try {
-      await save({ data: { data: draft as unknown as Record<string, unknown> } });
+      await save({ data: { data: draft as unknown as Record<string, unknown>, publish } });
       setDirty(false);
-      toast.success("Alterações publicadas no site.");
+      toast.success(publish ? "Alterações publicadas no site." : "Rascunho salvo sem alterar o site publicado.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar.");
     } finally {
@@ -112,39 +117,22 @@ function AdminPage() {
     }
   }
 
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3"><Link to="/"><Logo /></Link><span className="text-sm text-muted-foreground">Administração</span></div>
-          <div className="flex gap-2">
-            <Button asChild variant="ghost" size="sm"><a href="/" target="_blank" rel="noreferrer">Ver site</a></Button>
-            <Button onClick={onSave} disabled={busy || !dirty}>{busy ? "Salvando…" : dirty ? "Salvar e publicar" : "Tudo salvo"}</Button>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        <Tabs defaultValue="contato">
-          <TabsList className="flex h-auto flex-wrap justify-start">
-            {(Object.keys(TAB_LABELS) as Extract<keyof EditableContent, string>[]).map((k) => (
-              <TabsTrigger key={k} value={k}>{TAB_LABELS[k]}</TabsTrigger>
-            ))}
-          </TabsList>
-          {(Object.keys(TAB_LABELS) as Extract<keyof EditableContent, string>[]).map((k) => (
-            <TabsContent key={k} value={k} className="mt-6">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="font-display text-2xl text-foreground">{TAB_LABELS[k]}</h2>
-                <Button variant="ghost" size="sm" onClick={() => update(k, defaultContent()[k])}>
-                  <RotateCcw className="size-4" /> Restaurar padrão
-                </Button>
-              </div>
-              <Field value={draft[k]} onChange={(v) => update(k, v)} path={[k]} />
-            </TabsContent>
-          ))}
-        </Tabs>
-      </main>
-    </div>
-  );
+  return <SpaceShell admin title="Central ESENTORA." subtitle="Cada presença, cada conversa, cada decisão. Um lugar para cuidar de tudo.">
+    <nav className="mb-8 flex flex-wrap gap-2" aria-label="Áreas administrativas">
+      {([["overview","Visão geral"],["members","Membros e CRM"],["support","Atendimento"],["commercial","Contratações"],["content","Conteúdo e produtos"],["audit","Auditoria"]] as const).map(([id,title])=><Button key={id} variant={area===id?"secondary":"ghost"} onClick={()=>setArea(id)}>{title}</Button>)}
+    </nav>
+    <AdminOperations area={area} onArea={setArea} onRevision={(data)=>{setDraft(mergeContent(data as Partial<EditableContent>));setDirty(true);toast.success("Versão carregada para revisão.");}}/>
+    {area==="content"&&<>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-y border-border py-5"><h2 className="font-display text-2xl">Preparar a próxima versão</h2><div className="flex flex-wrap gap-2">
+        <Button variant="outline" disabled={busy} onClick={()=>onSave(false)}>Salvar rascunho</Button>
+        <Button variant="outline" onClick={()=>{sessionStorage.setItem("esentora-content-preview",JSON.stringify(draft));window.open("/?preview=1","_blank");}}>Visualizar prévia</Button>
+        <Button onClick={()=>onSave(true)} disabled={busy||!dirty}>{busy?"Salvando…":"Publicar alterações"}</Button>
+      </div></div>
+      <Tabs defaultValue="editorial"><TabsList className="flex h-auto flex-wrap justify-start">{(Object.keys(TAB_LABELS) as Extract<keyof EditableContent,string>[]).map(k=><TabsTrigger key={k} value={k}>{TAB_LABELS[k]}</TabsTrigger>)}</TabsList>
+      {(Object.keys(TAB_LABELS) as Extract<keyof EditableContent,string>[]).map(k=><TabsContent key={k} value={k} className="mt-6"><div className="mb-5 flex items-center justify-between gap-3"><h2 className="font-display text-2xl">{TAB_LABELS[k]}</h2><Button variant="ghost" size="sm" onClick={()=>update(k,defaultContent()[k])}><RotateCcw/>Restaurar padrão</Button></div><Field value={draft[k]} onChange={v=>update(k,v)} path={[k]}/></TabsContent>)}
+      </Tabs>
+    </>}
+  </SpaceShell>;
 }
 
 function emptyLike(v: unknown): unknown {
@@ -165,7 +153,9 @@ async function resizeImage(file: File): Promise<string> {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(img.width * scale);
   canvas.height = Math.round(img.height * scale);
-  canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Não foi possível preparar a imagem.");
+  context.drawImage(img, 0, 0, canvas.width, canvas.height);
   URL.revokeObjectURL(url);
   return canvas.toDataURL("image/jpeg", 0.85);
 }

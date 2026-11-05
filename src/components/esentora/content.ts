@@ -1,3 +1,4 @@
+import { EDITORIAL } from "./editorial";
 export const NAV_ITEMS = [
   { id: "inicio", label: "Início" },
   { id: "a-esentora", label: "A ESENTORA" },
@@ -348,6 +349,7 @@ export const FAQ = [
 /** Everything the admin area can edit. Values saved there override these defaults. */
 export function editableContent() {
   return {
+    editorial: EDITORIAL,
     contato: CONTACT,
     fundador: FOUNDER,
     projetosDoFundador: FOUNDER_PROJECTS,

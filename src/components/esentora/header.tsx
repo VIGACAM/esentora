@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { ArrowRight, Menu, Moon, Sun, X } from "lucide-react";
 
@@ -65,6 +67,8 @@ export function RegionSwitch({ onDark, className }: { onDark?: boolean; classNam
 }
 
 export function Header() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user)); }, []);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("inicio");
@@ -144,7 +148,7 @@ export function Header() {
             <RegionSwitch onDark={onDark} className="hidden md:inline-flex" />
             <ThemeToggle onDark={onDark} />
             <Button variant="ghost" size="sm" className="hidden rounded-full md:inline-flex" asChild>
-              <a href="/curriculos">Currículo com IA</a>
+              <Link to="/membros">{signedIn ? "Meu espaço" : "Entrar"}</Link>
             </Button>
             <Button variant="aqua" size="pill" className="hidden sm:inline-flex" asChild>
               <a href="#a-esentora">
@@ -194,6 +198,7 @@ export function Header() {
             ))}
           </ul>
           <div className="mt-auto flex flex-col gap-4">
+            <Button asChild variant="outline"><Link to="/membros">{signedIn ? "Meu espaço" : "Entrar / Criar conta"}</Link></Button>
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Preços em</span>
               <RegionSwitch />
