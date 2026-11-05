@@ -279,6 +279,7 @@ function EntradaView({
   const importFn = useServerFn(importStoryText);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
+  const [extracting, setExtracting] = useState(false);
   const [imported, setImported] = useState<Story | null>(null);
 
   const runImport = useMutation({
@@ -326,11 +327,39 @@ function EntradaView({
       />
 
       <div className="flex flex-wrap items-center gap-3">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+          {extracting ? "Lendo arquivo…" : "Importar PDF ou Word"}
+          <input
+            type="file"
+            accept=".pdf,.docx,.doc,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            className="sr-only"
+            disabled={extracting}
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              setExtracting(true);
+              try {
+                const { extractResumeText } = await import("@/lib/trajetoria/extract-text");
+                const text = await extractResumeText(f);
+                if (text.length < 80)
+                  throw new Error("Não encontrei texto suficiente. Se o PDF for uma imagem escaneada, cole o texto manualmente.");
+                setPasteText(text);
+                setPasteOpen(true);
+                toast.success("Texto extraído. Revise abaixo antes de organizar.");
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Não foi possível ler o arquivo.");
+              } finally {
+                setExtracting(false);
+              }
+            }}
+          />
+        </label>
         <Button variant="outline" onClick={() => setPasteOpen((v) => !v)}>
           Colar texto de um currículo
         </Button>
         <p className="text-xs text-muted-foreground">
-          Arquivos PDF e DOC estarão disponíveis em breve; por agora, cole o texto ou envie um .txt.
+          PDF, DOCX ou TXT. O texto aparece para revisão antes de ser organizado. Arquivos .doc antigos: salve como .docx.
         </p>
       </div>
 

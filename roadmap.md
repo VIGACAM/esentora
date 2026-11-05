@@ -50,5 +50,6 @@ Alguns textos compostos e mensagens operacionais continuam definidos em código;
 - [x] Versões de currículo e acompanhamento de candidaturas
 - [x] Permissões por plano centralizadas (grátis × Premium × Vita) em src/lib/trajetoria/plans.ts
 - [x] Testes: schema da história, pontuação de qualidade, matriz de permissões (11 novos; 36 no total)
-- [ ] Bloqueio externo: upload de PDF/DOC com OCR depende de serviço de extração; hoje aceita texto colado ou .txt
+- [x] Importação de PDF/DOCX/TXT com extração de texto e revisão (.doc antigo: salvar como .docx)
+- [x] Foto de perfil em todos os modelos + analytics de modelo escolhido e PDF exportado
 - [ ] Anexos de certificados e mídia de projetos (galeria/estudo de caso) continuam fora deste ciclo

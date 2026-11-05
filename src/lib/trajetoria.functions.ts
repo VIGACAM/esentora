@@ -7,6 +7,7 @@ import { parseStory, storySchema, storyToText, CHAPTERS } from "./trajetoria/sto
 import { hasResumePro } from "./trajetoria/plans";
 
 const TRUTH_RULES = `Regras obrigatórias:
+- Responda e escreva sempre em português do Brasil, inclusive o resumo profissional.
 - Nunca invente empresas, cargos, datas, números, resultados, certificações, ferramentas, idiomas ou competências.
 - Use SOMENTE informações que a pessoa forneceu. Se algo estiver vago, pergunte em vez de presumir.
 - Não prometa contratação, aprovação em processos seletivos ou resultados profissionais.
@@ -183,7 +184,7 @@ export const importStoryText = createServerFn({ method: "POST" })
     const { generateText, GatewayError } = await import("./ai-gateway.server");
     try {
       const text = await generateText(
-        `Você organiza currículos em dados estruturados para a ESENTORA.\n${TRUTH_RULES}\nExtraia apenas o que estiver explícito no texto. Campos não encontrados ficam vazios. Datas ambíguas ficam como estão escritas.\nResponda SOMENTE com um objeto JSON neste formato exato (sem markdown):\n{"summary":"","objective":"","desiredRoles":"","contact":{"phone":"","email":"","city":"","linkedin":"","site":""},"experiences":[{"company":"","role":"","bond":"","location":"","modality":"","start":"","end":"","current":false,"description":"","tools":"","results":""}],"education":[{"institution":"","course":"","level":"","start":"","end":"","status":"","notes":""}],"skills":[{"name":"","category":"","level":"intermediário","highlight":false}],"languages":[{"name":"","level":"intermediário","certification":""}],"projects":[{"title":"","description":"","period":"","role":"","tools":"","results":"","link":""}]}`,
+        `Você organiza currículos em dados estruturados para a ESENTORA.\n${TRUTH_RULES}\nExtraia apenas o que estiver explícito no texto. Campos não encontrados ficam vazios.\nIDIOMA OBRIGATÓRIO: escreva todos os textos (resumo, objetivo, descrições, resultados, cursos, competências) em português do Brasil. Se o currículo estiver em outro idioma, traduza fielmente para o português, sem acrescentar nem omitir fatos. Nomes de empresas, instituições, ferramentas e links permanecem como no original. Datas ambíguas ficam como estão escritas.\nResponda SOMENTE com um objeto JSON neste formato exato (sem markdown):\n{"summary":"","objective":"","desiredRoles":"","contact":{"phone":"","email":"","city":"","linkedin":"","site":""},"experiences":[{"company":"","role":"","bond":"","location":"","modality":"","start":"","end":"","current":false,"description":"","tools":"","results":""}],"education":[{"institution":"","course":"","level":"","start":"","end":"","status":"","notes":""}],"skills":[{"name":"","category":"","level":"intermediário","highlight":false}],"languages":[{"name":"","level":"intermediário","certification":""}],"projects":[{"title":"","description":"","period":"","role":"","tools":"","results":"","link":""}]}`,
         `CURRÍCULO PARA ORGANIZAR:\n${data.text}`,
       );
       const match = text.match(/\{[\s\S]*\}/);
