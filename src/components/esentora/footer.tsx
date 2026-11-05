@@ -1,4 +1,4 @@
-import { editorialText } from './editorial';
+import { editorialText, liveEditorial } from './editorial';
 import { useState } from "react";
 import { Clock, Mail } from "lucide-react";
 
@@ -8,7 +8,7 @@ import { Logo } from "./logo";
 
 type Legal = "termos" | "privacidade" | null;
 
-const LEGAL_COPY = {
+const LEGAL_COPY = liveEditorial(() => ({
   termos: {
     title: editorialText("footer.001", "Termos de Uso"),
     body: "Os Termos de Uso da ESENTORA estão sendo finalizados e serão publicados aqui em breve.",
@@ -17,7 +17,7 @@ const LEGAL_COPY = {
     title: editorialText("footer.002", "Política de Privacidade"),
     body: "Nossa Política de Privacidade será publicada em breve. Desde já, nosso compromisso é simples: nada é publicado sem a sua aprovação.",
   },
-};
+}));
 
 export function Footer() {
   const [legal, setLegal] = useState<Legal>(null);

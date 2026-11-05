@@ -1,4 +1,4 @@
-import { editorialText } from './editorial';
+import { editorialText, liveEditorial } from './editorial';
 import type { CSSProperties } from "react";
 import { ArrowRight, BookOpen, Building2, FileText, FolderKanban, Globe, PenTool } from "lucide-react";
 
@@ -9,14 +9,14 @@ import { delay } from "./section-heading";
 import { useAccess } from "./access-dialog";
 import { Orbits, Particles } from "./motifs";
 
-const CHIPS = [
+const CHIPS = liveEditorial(() => ([
   { icon: FileText, label: editorialText("final-cta.001", "Currículo"), c: "right-[34%] top-[10%] animate-float-a" },
   { icon: Globe, label: editorialText("final-cta.002", "Perfil"), c: "right-[12%] top-[14%] animate-float-b" },
   { icon: FolderKanban, label: editorialText("final-cta.003", "Portfólio"), c: "right-[26%] top-[28%] animate-float-c" },
   { icon: BookOpen, label: editorialText("final-cta.004", "Identidade"), c: "right-[6%] top-[36%] animate-float-a" },
   { icon: PenTool, label: editorialText("final-cta.005", "Signature"), c: "right-[36%] top-[44%] animate-float-b" },
   { icon: Building2, label: editorialText("final-cta.006", "Business"), c: "right-[16%] top-[54%] animate-float-c" },
-];
+]));
 
 export function FinalCta() {
   const ref = useReveal<HTMLElement>({ threshold: 0.2 });

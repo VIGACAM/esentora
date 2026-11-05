@@ -1,4 +1,4 @@
-import { editorialText } from './editorial';
+import { editorialText, liveEditorial } from './editorial';
 import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import {
   ArrowDown,
@@ -122,7 +122,7 @@ const founderName = () => FOUNDER.name ?? FOUNDER.namePlaceholder;
 
 const CV_PAGES = 2;
 
-const CV_EXPERIENCE = [
+const CV_EXPERIENCE = liveEditorial(() => ([
   {
     role: editorialText("product-demos.002", "Suporte técnico"),
     bullets: [
@@ -138,7 +138,7 @@ const CV_EXPERIENCE = [
       "Análise de etapas do processo para reduzir retrabalho e apoiar a melhoria contínua.",
     ],
   },
-];
+]));
 
 function CvSection({ title, children, plain }: { title: string; children: ReactNode; plain?: boolean }) {
   return (
@@ -255,7 +255,7 @@ function CvPage({ page, plain = false }: { page: number; plain?: boolean }) {
 
 const ATS = ["Uma coluna", "Seções convencionais", "Texto selecionável", "Contato no corpo do documento", "Datas consistentes", "Palavras-chave naturais"];
 
-const CAREER_STAGES = [
+const CAREER_STAGES = liveEditorial(() => ([
   {
     id: "inicio",
     label: editorialText("product-demos.038", "Início de carreira"),
@@ -280,9 +280,9 @@ const CAREER_STAGES = [
     order: ["Objetivo na nova área", "Competências transferíveis", "Cursos na nova área", "Experiências conectadas", "Formação"],
     tip: editorialText("product-demos.045", "O foco está no que conecta a trajetória anterior à nova direção — sem inventar experiência."),
   },
-] as const;
+] as const));
 
-const JOBS = [
+const JOBS = liveEditorial(() => ([
   {
     id: "processos",
     label: editorialText("product-demos.046", "Analista de processos"),
@@ -322,7 +322,7 @@ const JOBS = [
     ],
     summary: editorialText("product-demos.051", "Profissional com experiência em rotinas administrativas e operacionais, organização de informações e atendimento a pessoas, com foco em processos e melhoria contínua."),
   },
-] as const;
+] as const));
 
 function VitaDemo() {
   const [view, setView] = useState<"cv" | "perfil" | "compare" | "job">("cv");
@@ -556,12 +556,12 @@ function FakeQr({ className }: { className?: string }) {
 
 /* ---------------------------------------------------------------- Perfil */
 
-const PROFILE_SECTIONS = [
+const PROFILE_SECTIONS = liveEditorial(() => ([
   { id: "sobre", label: editorialText("product-demos.083", "Sobre") },
   { id: "trajetoria", label: editorialText("product-demos.084", "Trajetória") },
   { id: "competencias", label: editorialText("product-demos.085", "Competências") },
   { id: "compartilhar", label: editorialText("product-demos.086", "Compartilhar") },
-] as const;
+] as const));
 
 function Portrait({ className }: { className?: string }) {
   return (
@@ -793,7 +793,7 @@ type Project = {
   result: ReactNode;
 };
 
-const PROJECTS: Project[] = [
+const PROJECTS: Project[] = liveEditorial(() => ([
   {
     id: "tencolors",
     title: editorialText("product-demos.104", "TEN COLORS"),
@@ -873,7 +873,7 @@ const PROJECTS: Project[] = [
     tools: ["Criação", "Comunicação visual", "Organização"],
     result: editorialText("product-demos.139", "Conjunto de peças com a mesma linguagem visual."),
   },
-];
+]));
 
 const AREAS = ["Todos", "Tecnologia", "Administrativo", "Educacional", "Consultoria", "Criativo"] as const;
 
@@ -1018,17 +1018,17 @@ function PortfolioDemo() {
 
 /* ---------------------------------------------------------------- Identidade */
 
-const ID_VIEWS = [
+const ID_VIEWS = liveEditorial(() => ([
   { id: "conexoes", label: editorialText("product-demos.151", "Conexões"), icon: <Sparkles /> },
   { id: "biografia", label: editorialText("product-demos.152", "Biografia"), icon: <BookOpen /> },
   { id: "curriculo", label: editorialText("product-demos.153", "Currículo"), icon: <FileText /> },
   { id: "pagina", label: editorialText("product-demos.154", "Página"), icon: <Globe /> },
   { id: "portfolio", label: editorialText("product-demos.155", "Portfólio"), icon: <FolderKanban /> },
   { id: "qr", label: editorialText("product-demos.156", "QR Code"), icon: <QrCode /> },
-] as const;
+] as const));
 type IdView = (typeof ID_VIEWS)[number]["id"];
 
-const HUB: { label: string; icon: ReactNode; to: IdView; x: number; y: number }[] = [
+const HUB: { label: string; icon: ReactNode; to: IdView; x: number; y: number }[] = liveEditorial(() => ([
   { label: editorialText("product-demos.157", "Currículo"), icon: <FileText />, to: "curriculo", x: 50, y: 8 },
   { label: editorialText("product-demos.158", "Biografia"), icon: <BookOpen />, to: "biografia", x: 84, y: 22 },
   { label: editorialText("product-demos.159", "Experiências"), icon: <Briefcase />, to: "curriculo", x: 92, y: 56 },
@@ -1036,7 +1036,7 @@ const HUB: { label: string; icon: ReactNode; to: IdView; x: number; y: number }[
   { label: editorialText("product-demos.161", "QR Code"), icon: <QrCode />, to: "qr", x: 26, y: 88 },
   { label: editorialText("product-demos.162", "Página"), icon: <Globe />, to: "pagina", x: 8, y: 56 },
   { label: editorialText("product-demos.163", "Formação"), icon: <GraduationCap />, to: "pagina", x: 16, y: 22 },
-];
+]));
 
 function IdentidadeDemo() {
   const [view, setView] = useState<IdView>("conexoes");
@@ -1154,23 +1154,23 @@ function IdentidadeDemo() {
 
 /* ---------------------------------------------------------------- Signature */
 
-const CHAPTERS = [
+const CHAPTERS = liveEditorial(() => ([
   { n: "I", t: editorialText("product-demos.179", "Origem"), h: editorialText("product-demos.180", "Uma formação em sistemas."), s: editorialText("product-demos.181", "Uma trajetória entre pessoas, processos e tecnologia.") },
   { n: "II", t: editorialText("product-demos.182", "Método"), h: editorialText("product-demos.183", "Entender antes de resolver."), s: editorialText("product-demos.184", "Escutar, analisar e organizar — o mesmo olhar aplicado a cada desafio.") },
   { n: "III", t: editorialText("product-demos.185", "Trabalho"), h: editorialText("product-demos.186", "Projetos em destaque."), s: editorialText("product-demos.187", "Cada entrega apresentada com contexto, participação e propósito.") },
   { n: "IV", t: editorialText("product-demos.188", "Visão"), h: editorialText("product-demos.189", "O que vem a seguir."), s: editorialText("product-demos.190", "Um posicionamento claro sobre onde a trajetória quer chegar.") },
-];
+]));
 
-const CONSULTING = [
+const CONSULTING = liveEditorial(() => ([
   { t: editorialText("product-demos.191", "Entrevista"), icon: <Mic />, d: editorialText("product-demos.192", "Conversas aprofundadas para entender histórias, escolhas e objetivos.") },
   { t: editorialText("product-demos.193", "Investigação"), icon: <BookOpen />, d: editorialText("product-demos.194", "Experiências e projetos revisitados para encontrar o que realmente diferencia.") },
   { t: editorialText("product-demos.195", "Narrativa"), icon: <Sparkles />, d: editorialText("product-demos.196", "A trajetória organizada em capítulos, com começo, desenvolvimento e direção.") },
   { t: editorialText("product-demos.197", "Posicionamento"), icon: <Briefcase />, d: editorialText("product-demos.198", "Uma frase clara sobre quem você é, o que faz e para quem.") },
   { t: editorialText("product-demos.199", "Identidade visual"), icon: <FolderKanban />, d: editorialText("product-demos.200", "Tipografia, cores e composição exclusivas — não um modelo.") },
   { t: editorialText("product-demos.201", "Site e materiais"), icon: <Globe />, d: editorialText("product-demos.202", "Site individual e materiais de apresentação coerentes entre si.") },
-];
+]));
 
-const SIG_TEXTS = [
+const SIG_TEXTS = liveEditorial(() => ([
   {
     id: "pessoal",
     label: editorialText("product-demos.203", "Biografia pessoal"),
@@ -1186,7 +1186,7 @@ const SIG_TEXTS = [
     label: editorialText("product-demos.205", "Posicionamento"),
     text: "Tecnologia a serviço de pessoas e processos: organizar o que é complexo para que outros possam avançar.",
   },
-] as const;
+] as const));
 
 function SignatureDemo() {
   const [i, setI] = useState(0);
@@ -1297,7 +1297,7 @@ type Brand = {
   accent: string;
 };
 
-const BRANDS: Brand[] = [
+const BRANDS: Brand[] = liveEditorial(() => ([
   {
     id: "esentora",
     label: editorialText("product-demos.217", "ESENTORA"),
@@ -1358,15 +1358,15 @@ const BRANDS: Brand[] = [
     head: "bg-aqua/30 text-foreground",
     accent: "bg-deep text-deep-foreground",
   },
-];
+]));
 
-const BIZ_PAGES = [
+const BIZ_PAGES = liveEditorial(() => ([
   { id: "inicio", label: editorialText("product-demos.232", "Início") },
   { id: "sobre", label: editorialText("product-demos.233", "Sobre") },
   { id: "servicos", label: editorialText("product-demos.234", "Serviços") },
   { id: "equipe", label: editorialText("product-demos.235", "Equipe") },
   { id: "contato", label: editorialText("product-demos.236", "Contato") },
-] as const;
+] as const));
 
 function BusinessDemo() {
   const [brandId, setBrandId] = useState("esentora");

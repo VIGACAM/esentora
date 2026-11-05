@@ -1,4 +1,4 @@
-import { editorialText } from './editorial';
+import { editorialText, liveEditorial } from './editorial';
 import type { CSSProperties, ReactNode } from "react";
 import { BookOpen, Camera, HeartHandshake, Leaf, Mail, Paintbrush, Route, Sparkles, Ticket } from "lucide-react";
 
@@ -8,10 +8,10 @@ import { delay } from "./section-heading";
 import { Orbits, Particles } from "./motifs";
 import { Editable } from "./product-demos";
 
-const TIMELINE = [
+const TIMELINE = liveEditorial(() => ([
   ...FOUNDER.journey.map((j) => ({ kind: j.kind, title: j.title })),
   { kind: "Origem", title: editorialText("creator.001", "Nasce a ESENTORA"), highlight: true },
-];
+]));
 
 const MOTIF: Record<(typeof FOUNDER_PROJECTS)[number]["motif"], ReactNode> = {
   paint: <Paintbrush />,

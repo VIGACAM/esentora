@@ -1,4 +1,4 @@
-import { editorialText } from './editorial';
+import { editorialText, liveEditorial } from './editorial';
 import type { CSSProperties } from "react";
 import { Fingerprint, Layers, Presentation, Share2, Waypoints } from "lucide-react";
 
@@ -6,13 +6,13 @@ import { useReveal } from "@/hooks/use-reveal";
 import { delay } from "./section-heading";
 import { Orbits, Particles } from "./motifs";
 
-const ITEMS = [
+const ITEMS = liveEditorial(() => ([
   { icon: Layers, label: editorialText("benefits.001", "Centralização"), hint: "tudo em um só lugar" },
   { icon: Fingerprint, label: editorialText("benefits.002", "Identidade"), hint: "a sua forma de ser" },
   { icon: Waypoints, label: editorialText("benefits.003", "Organização"), hint: "cada parte no lugar" },
   { icon: Share2, label: editorialText("benefits.004", "Compartilhamento"), hint: "link, QR Code ou PDF" },
   { icon: Presentation, label: editorialText("benefits.005", "Apresentação profissional"), hint: "clareza para quem lê" },
-];
+]));
 
 export function Benefits() {
   const ref = useReveal<HTMLElement>({ threshold: 0.15 });

@@ -1,4 +1,4 @@
-import { editorialText } from './editorial';
+import { editorialText, liveEditorial } from './editorial';
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CheckCircle2, FileText, Globe, Link2, Mic, Presentation } from "lucide-react";
 
@@ -10,7 +10,7 @@ import { delay, SectionHeading } from "./section-heading";
 type Pos = { x: number; y: number; r?: number; o?: number; s?: number };
 
 /** Loose pieces of a trajectory. Each has a position per step (x/y in %). */
-const PIECES: { label: string; pos: [Pos, Pos, Pos, Pos] }[] = [
+const PIECES: { label: string; pos: [Pos, Pos, Pos, Pos] }[] = liveEditorial(() => ([
   { label: editorialText("how-it-works.001", "História"), pos: [{ x: 8, y: 14, r: -8 }, { x: 6, y: 18 }, { x: 34, y: 26, s: 0.8 }, { x: 34, y: 26, s: 0.8, o: 0 }] },
   { label: editorialText("how-it-works.002", "Formação"), pos: [{ x: 66, y: 8, r: 6 }, { x: 6, y: 36 }, { x: 34, y: 37, s: 0.8 }, { x: 34, y: 37, s: 0.8, o: 0 }] },
   { label: editorialText("how-it-works.003", "Experiências"), pos: [{ x: 38, y: 32, r: -3 }, { x: 37, y: 18 }, { x: 34, y: 48, s: 0.8 }, { x: 34, y: 48, s: 0.8, o: 0 }] },
@@ -18,20 +18,20 @@ const PIECES: { label: string; pos: [Pos, Pos, Pos, Pos] }[] = [
   { label: editorialText("how-it-works.005", "Projetos"), pos: [{ x: 12, y: 62, r: 5 }, { x: 68, y: 18 }, { x: 34, y: 70, s: 0.8 }, { x: 34, y: 70, s: 0.8, o: 0 }] },
   { label: editorialText("how-it-works.006", "Interesses"), pos: [{ x: 52, y: 70, r: -6 }, { x: 68, y: 36 }, { x: 54, y: 26, s: 0.8 }, { x: 54, y: 26, s: 0.8, o: 0 }] },
   { label: editorialText("how-it-works.007", "Objetivos"), pos: [{ x: 30, y: 84, r: 3 }, { x: 68, y: 54 }, { x: 54, y: 37, s: 0.8 }, { x: 54, y: 37, s: 0.8, o: 0 }] },
-];
+]));
 
-const GROUPS = [
+const GROUPS = liveEditorial(() => ([
   { label: editorialText("how-it-works.008", "Quem você é"), x: 6 },
   { label: editorialText("how-it-works.009", "O que construiu"), x: 37 },
   { label: editorialText("how-it-works.010", "Para onde vai"), x: 68 },
-];
+]));
 
-const OUTPUTS = [
+const OUTPUTS = liveEditorial(() => ([
   { icon: Globe, label: editorialText("how-it-works.011", "Página profissional"), c: "left-[4%] top-[12%]" },
   { icon: FileText, label: editorialText("how-it-works.012", "Documento PDF"), c: "right-[4%] top-[12%]" },
   { icon: Presentation, label: editorialText("how-it-works.013", "Material de apresentação"), c: "left-[4%] bottom-[12%]" },
   { icon: Link2, label: editorialText("how-it-works.014", "Endereço compartilhável"), c: "right-[4%] bottom-[12%]" },
-];
+]));
 
 function Stage({ step }: { step: number }) {
   return (

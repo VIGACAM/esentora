@@ -109,6 +109,7 @@ function AdminPage() {
     try {
       await save({ data: { data: draft as unknown as Record<string, unknown>, publish } });
       setDirty(false);
+      window.dispatchEvent(new Event("esentora-content-saved"));
       toast.success(publish ? "Alterações publicadas no site." : "Rascunho salvo sem alterar o site publicado.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar.");
@@ -161,16 +162,24 @@ async function resizeImage(file: File): Promise<string> {
 }
 
 function Field({ value, onChange, path }: { value: unknown; onChange: (v: unknown) => void; path: string[] }) {
+  const [search, setSearch] = useState("");
+  const [section, setSection] = useState("all");
   const key = path[path.length - 1] ?? "";
   const enumKey = `${path[0]}.${key}`;
 
+  if (key === "editorial" && value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string,string>);
+    const groups = Array.from(new Set(entries.map(([id])=>id.split(".")[0] ?? "")));
+    const groupNames: Record<string,string> = {hero:"Início",reflection:"Reflexão","name-story":"A ESENTORA",philosophy:"Filosofia",benefits:"Benefícios",trust:"Transparência","final-cta":"Chamada final","how-it-works":"Como funciona",faq:"Perguntas",creator:"Fundador",solutions:"Soluções","product-demos":"Demonstrações","hero-composition":"Exemplo do início","product-visuals":"Miniaturas",footer:"Rodapé"};
+    return <div><div className="mb-6 flex flex-wrap gap-3"><Input aria-label="Buscar texto editorial" className="min-w-0 flex-1" placeholder="Buscar uma frase ou seção" value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Seção do conteúdo" className="h-10 border border-input bg-background px-3 text-sm" value={section} onChange={e=>setSection(e.target.value)}><option value="all">Todas as seções</option>{groups.map(g=><option key={g} value={g}>{groupNames[g]??g}</option>)}</select></div><div className="grid gap-5">{entries.filter(([id,text])=>(section==="all"||id.startsWith(section+"."))&&`${id} ${text}`.toLowerCase().includes(search.toLowerCase())).map(([id,text])=><label key={id} className="block"><span className="mb-2 block text-xs text-muted-foreground">{groupNames[id.split(".")[0]??""]??id} · {text.slice(0,60)}</span><Textarea aria-label={id} rows={text.length>100?3:1} value={text} onChange={e=>onChange({...value,[id]:e.target.value})}/></label>)}</div></div>;
+  }
   if (key === "photo" || key === "image") {
     const src = typeof value === "string" ? value : "";
     return (
       <div className="flex items-center gap-4">
         {src ? <img src={src} alt="" className="size-24 rounded-xl object-cover" /> : <div className="grid size-24 place-items-center rounded-xl bg-secondary text-xs text-muted-foreground">Sem foto</div>}
         <div className="flex flex-col gap-2">
-          <Input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (f) onChange(await resizeImage(f)); }} />
+          <Input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size > 5000000) { toast.error("Use JPG, PNG ou WebP de até 5 MB."); return; } try { onChange(await resizeImage(f)); } catch { toast.error("Não foi possível preparar a foto."); } }} />
           {src && <Button variant="ghost" size="sm" onClick={() => onChange(null)}>Remover foto</Button>}
         </div>
       </div>

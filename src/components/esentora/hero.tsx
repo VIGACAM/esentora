@@ -1,4 +1,4 @@
-import { editorialText } from './editorial';
+import { editorialText, liveEditorial } from './editorial';
 import { useState, type CSSProperties } from "react";
 import { ArrowRight, BookOpen, FileText, FolderKanban, Globe, Play } from "lucide-react";
 
@@ -10,12 +10,12 @@ import { Particles } from "./motifs";
 
 const d = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
 
-const FORMATS = [
+const FORMATS = liveEditorial(() => ([
   { id: "curriculo", label: editorialText("hero.001", "Currículo"), icon: FileText },
   { id: "perfil", label: editorialText("hero.002", "Perfil"), icon: Globe },
   { id: "portfolio", label: editorialText("hero.003", "Portfólio"), icon: FolderKanban },
   { id: "identidade", label: editorialText("hero.004", "Identidade"), icon: BookOpen },
-] as const satisfies readonly { id: HeroFormat; label: string; icon: unknown }[];
+] as const satisfies readonly { id: HeroFormat; label: string; icon: unknown }[]));
 
 export function Hero() {
   const ref = useReveal<HTMLDivElement>({ threshold: 0.05 });
