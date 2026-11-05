@@ -1,34 +1,46 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { DAILY_AI_LIMIT, RESUME_INSTRUCTIONS, validateResumeInput } from "./resume-ai";
+import { canAdapt, RESUME_INSTRUCTIONS, validateAdaptInput } from "./resume-ai";
 
+/** Premium-only: AI suggestions to adapt one of the caller's resumes to a job. Never edits the resume. */
 export const adaptResume = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(validateResumeInput)
+  .inputValidator(validateAdaptInput)
   .handler(async ({ data, context }) => {
-    const since = new Date();
-    since.setUTCHours(0, 0, 0, 0);
-    const { count } = await context.supabase
-      .from("ai_usage")
+    const { supabase, userId } = context;
+    const { data: resume } = await supabase.from("resumes").select("id, content").eq("id", data.resumeId).maybeSingle();
+    if (!resume) return { ok: false as const, error: "Currículo não encontrado." };
+    if (resume.content.trim().length < 40)
+      return { ok: false as const, error: "Preencha seu currículo antes de pedir sugestões." };
+
+    const { data: premium } = await supabase.rpc("is_premium", { _user_id: userId });
+    const { count } = await supabase
+      .from("resume_adaptations")
       .select("id", { count: "exact", head: true })
-      .eq("user_id", context.userId)
-      .gte("created_at", since.toISOString());
-    const used = count ?? 0;
-    if (used >= DAILY_AI_LIMIT) {
-      return { ok: false as const, error: `Você já usou as ${DAILY_AI_LIMIT} adaptações de hoje. Volte amanhã.`, remaining: 0 };
+      .eq("resume_id", resume.id);
+    if (!canAdapt(premium === true, count ?? 0)) {
+      return {
+        ok: false as const,
+        error: premium ? "Este currículo já tem 5 adaptações." : "A adaptação para vagas é exclusiva do Premium.",
+      };
     }
 
     const { generateText, GatewayError } = await import("./ai-gateway.server");
+    let text: string;
     try {
-      const text = await generateText(
+      text = await generateText(
         RESUME_INSTRUCTIONS,
-        `TRAJETÓRIA PROFISSIONAL DO CANDIDATO:\n${data.trajectory}\n\nDESCRIÇÃO DA VAGA:\n${data.job}`,
+        `CURRÍCULO DO CANDIDATO:\n${resume.content}\n\nVAGA: ${data.jobTitle || "(sem título)"}\nDESCRIÇÃO DA VAGA:\n${data.job}`,
       );
-      await context.supabase.from("ai_usage").insert({ user_id: context.userId });
-      return { ok: true as const, text, remaining: DAILY_AI_LIMIT - used - 1 };
     } catch (error) {
-      const message = error instanceof GatewayError ? error.message : "Não foi possível gerar as sugestões agora.";
-      return { ok: false as const, error: message, remaining: DAILY_AI_LIMIT - used };
+      return { ok: false as const, error: error instanceof GatewayError ? error.message : "Não foi possível gerar as sugestões agora." };
     }
+    const { data: saved, error } = await supabase
+      .from("resume_adaptations")
+      .insert({ resume_id: resume.id, user_id: userId, job_title: data.jobTitle, job_description: data.job, suggestions: text })
+      .select("id")
+      .single();
+    if (error) return { ok: false as const, error: error.message.replace(/^[A-Z_]+:\s*/, "") };
+    return { ok: true as const, id: saved.id };
   });
