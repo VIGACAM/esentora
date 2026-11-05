@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-const TAB_LABELS: Record<keyof EditableContent, string> = {
+const TAB_LABELS: Record<Extract<keyof EditableContent, string>, string> = {
   contato: "Contato oficial",
   fundador: "Fundador",
   projetosDoFundador: "Projetos",
@@ -60,7 +60,7 @@ const label = (k: string) => LABELS[k] ?? k.replace(/([A-Z])/g, " $1").replace(/
 function AdminPage() {
   const { isAdmin, saved } = Route.useLoaderData();
   const save = useServerFn(saveSiteContent);
-  const [draft, setDraft] = useState<EditableContent>(() => mergeContent(saved as Partial<EditableContent>));
+  const [draft, setDraft] = useState<EditableContent>(() => mergeContent(JSON.parse(saved) as Partial<EditableContent>));
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
 
@@ -83,7 +83,7 @@ function AdminPage() {
   }
 
   const update = (key: keyof EditableContent, value: unknown) => {
-    setDraft((d) => ({ ...d, [key]: value }));
+    setDraft((d: EditableContent) => ({ ...d, [key]: value }));
     setDirty(true);
   };
 
@@ -114,11 +114,11 @@ function AdminPage() {
       <main className="mx-auto max-w-5xl px-4 py-8">
         <Tabs defaultValue="contato">
           <TabsList className="flex h-auto flex-wrap justify-start">
-            {(Object.keys(TAB_LABELS) as (keyof EditableContent)[]).map((k) => (
+            {(Object.keys(TAB_LABELS) as Extract<keyof EditableContent, string>[]).map((k) => (
               <TabsTrigger key={k} value={k}>{TAB_LABELS[k]}</TabsTrigger>
             ))}
           </TabsList>
-          {(Object.keys(TAB_LABELS) as (keyof EditableContent)[]).map((k) => (
+          {(Object.keys(TAB_LABELS) as Extract<keyof EditableContent, string>[]).map((k) => (
             <TabsContent key={k} value={k} className="mt-6">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="font-display text-2xl text-foreground">{TAB_LABELS[k]}</h2>

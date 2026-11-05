@@ -4,11 +4,11 @@ import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database, Json } from "@/integrations/supabase/types";
 
-/** Public read of the saved landing-page overrides (empty object when none). */
+/** Public read of the saved landing-page overrides, as a JSON string ("{}" when none). */
 export const getSiteContent = createServerFn({ method: "GET" }).handler(async () => {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return {} as Record<string, unknown>;
+  if (!url || !key) return "{}";
   const client = createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
     global: {
@@ -23,9 +23,9 @@ export const getSiteContent = createServerFn({ method: "GET" }).handler(async ()
   const { data, error } = await client.from("site_content").select("data").eq("id", "main").maybeSingle();
   if (error) {
     console.error("getSiteContent", error.message);
-    return {} as Record<string, unknown>;
+    return "{}";
   }
-  return (data?.data ?? {}) as Record<string, unknown>;
+  return JSON.stringify(data?.data ?? {});
 });
 
 /** Whether the signed-in user is an admin. */

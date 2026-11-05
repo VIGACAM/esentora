@@ -49,7 +49,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const saved = Route.useLoaderData();
   // Apply saved admin edits before any section reads the content.
-  applyContent(saved as Partial<EditableContent>);
+  applyContent(JSON.parse(saved) as Partial<EditableContent>);
   return (
     <RegionProvider>
       <AccessProvider>
