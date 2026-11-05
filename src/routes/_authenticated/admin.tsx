@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -30,6 +30,18 @@ export const Route = createFileRoute("/_authenticated/admin")({
     return { isAdmin, saved };
   },
   component: AdminPage,
+  errorComponent: ({ reset }) => {
+    const router = useRouter();
+    return (
+      <main className="grid min-h-screen place-items-center bg-background px-4 text-center">
+        <div>
+          <h1 className="font-display text-3xl text-foreground">Não foi possível carregar o painel</h1>
+          <p className="mt-2 text-muted-foreground">Verifique a conexão e tente novamente.</p>
+          <Button className="mt-6" onClick={() => { reset(); router.invalidate(); }}>Tentar novamente</Button>
+        </div>
+      </main>
+    );
+  },
 });
 
 const TAB_LABELS: Record<Extract<keyof EditableContent, string>, string> = {
