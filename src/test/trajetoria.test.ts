@@ -60,7 +60,18 @@ function fullStory(): Story {
       { id: uid(), name: "CRM", category: "Ferramentas", level: "intermediário", highlight: false },
     ],
     languages: [{ id: uid(), name: "Inglês", level: "intermediário", certification: "" }],
-    projects: [],
+    projects: [
+      {
+        id: uid(),
+        title: "Reorganização do atendimento",
+        description: "Mapeei o fluxo de atendimento e propus uma nova rotina de acompanhamento de clientes.",
+        period: "2021",
+        role: "",
+        tools: "",
+        results: "Rotina adotada pela equipe.",
+        link: "",
+      },
+    ],
   });
 }
 
