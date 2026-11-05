@@ -342,3 +342,12 @@ export const FAQ = [
     a: "Não. Trabalhamos com as informações fornecidas e aprovadas por você. Fazemos organização e curadoria editorial, não verificação oficial de credenciais.",
   },
 ];
+
+/** Defaults with saved overrides merged in (a fresh copy, used by the admin editor). */
+export function mergeContent(overrides: Partial<EditableContent> | null | undefined): EditableContent {
+  const base = defaultContent();
+  if (overrides) for (const key of Object.keys(base) as (keyof EditableContent)[]) {
+    if (overrides[key] !== undefined) assignInto(base[key], overrides[key]);
+  }
+  return base;
+}
