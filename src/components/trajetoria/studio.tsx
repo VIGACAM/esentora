@@ -192,7 +192,7 @@ export function ResumeStudio({
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (!f) return;
-                if (f.size > 5 * 1024 * 1024) return toast.error("A foto deve ter até 5 MB.");
+                if (f.size > 5 * 1024 * 1024) { toast.error("A foto deve ter até 5 MB."); return; }
                 const r = new FileReader();
                 r.onload = () => { setLocalPhoto(String(r.result)); setShowPhoto(true); };
                 r.readAsDataURL(f);

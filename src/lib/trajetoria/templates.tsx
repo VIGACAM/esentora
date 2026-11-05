@@ -76,7 +76,7 @@ function SkillBar({ level, color, track = "#e6ebe8" }: { level: string; color: s
   );
 }
 
-function Photo({ url, size, radius, border }: { url?: string | null; size: number; radius: number | string; border?: string }) {
+function Photo({ url, size, radius, border }: { url?: string | null | undefined; size: number; radius: number | string; border?: string }) {
   if (!url)
     return (
       <div
