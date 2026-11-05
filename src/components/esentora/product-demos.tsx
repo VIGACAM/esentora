@@ -1555,7 +1555,7 @@ function CareDemo() {
   );
 }
 
-const DEMOS: Record<ProductId | "care", () => React.JSX.Element> = {
+const DEMOS: Record<ProductId | "care", () => React.JSX.Element | null> = {
   vita: VitaDemo,
   perfil: PerfilDemo,
   portfolio: PortfolioDemo,
