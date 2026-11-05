@@ -40,7 +40,9 @@ export function ResumeStudio({
   const allowed = allowedTemplates(pro);
   const [template, setTemplate] = useState<TemplateId>(allowed[0] ?? "essencial");
   const [accent, setAccent] = useState(ACCENTS[0]?.value ?? "#173D3A");
-  const [showPhoto, setShowPhoto] = useState(false);
+  const [showPhoto, setShowPhoto] = useState(true);
+  const [localPhoto, setLocalPhoto] = useState<string | null>(null);
+  const photo = localPhoto ?? photoUrl;
   const [ats, setAts] = useState(false);
   const [zoom, setZoom] = useState(0.62);
   const [jobTitle, setJobTitle] = useState("");
@@ -95,6 +97,7 @@ export function ResumeStudio({
 </html>`);
     w.document.close();
     w.focus();
+    window.__lovableEvents?.track?.("project.resume_pdf_exported", { template, ats, with_photo: showPhoto && !!photo });
     setTimeout(() => w.print(), 600);
     toast.info("Na janela de impressão, escolha “Salvar como PDF”.");
   }
@@ -124,6 +127,7 @@ export function ResumeStudio({
                 onClick={() => {
                   setTemplate(t.id);
                   setAts(false);
+                  window.__lovableEvents?.track?.("project.resume_template_selected", { template: t.id, allowed: isAllowed });
                   if (!isAllowed) toast.info(`O modelo ${t.name} faz parte do Vita e do Premium.`);
                 }}
                 aria-pressed={isActive}
@@ -134,7 +138,7 @@ export function ResumeStudio({
               >
                 <div className="pointer-events-none h-40 overflow-hidden bg-white">
                   <div style={{ transform: "scale(0.19)", transformOrigin: "top left", width: A4_WIDTH }}>
-                    <ResumeDocument template={t.id} story={story} name={name} photoUrl={null} accent={accent} showPhoto={false} />
+                    <ResumeDocument template={t.id} story={story} name={name} photoUrl={photo} accent={accent} showPhoto />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-1 border-t border-border bg-card px-3 py-2">
@@ -175,14 +179,29 @@ export function ResumeStudio({
           </div>
           <label className="flex items-center justify-between gap-3 text-sm text-foreground">
             Incluir fotografia
-            <input type="checkbox" checked={showPhoto} onChange={(e) => setShowPhoto(e.target.checked)} disabled={!photoUrl} />
+            <input type="checkbox" checked={showPhoto} onChange={(e) => setShowPhoto(e.target.checked)} />
           </label>
-          {!photoUrl && (
-            <p className="-mt-3 text-[11px] text-muted-foreground">
-              Adicione uma foto em Configurações para usá-la aqui. A foto é sempre opcional — cada
-              mercado tem expectativas diferentes sobre ela.
-            </p>
-          )}
+          <label className="-mt-3 block text-[11px] text-muted-foreground">
+            <span className="font-semibold text-foreground underline underline-offset-2 cursor-pointer">
+              {photo ? "Trocar foto deste currículo" : "Escolher foto de perfil"}
+            </span>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                if (f.size > 5 * 1024 * 1024) return toast.error("A foto deve ter até 5 MB.");
+                const r = new FileReader();
+                r.onload = () => { setLocalPhoto(String(r.result)); setShowPhoto(true); };
+                r.readAsDataURL(f);
+              }}
+            />
+            <span className="mt-1 block">
+              {photo ? "" : "Sem foto, o modelo mostra o espaço reservado. "}A foto é opcional — desmarque para removê-la do documento.
+            </span>
+          </label>
           <label className="flex items-center justify-between gap-3 text-sm text-foreground">
             Versão ATS simplificada
             <input type="checkbox" checked={ats} onChange={(e) => setAts(e.target.checked)} />
@@ -257,7 +276,7 @@ export function ResumeStudio({
                     template={template}
                     story={story}
                     name={name}
-                    photoUrl={photoUrl}
+                    photoUrl={photo}
                     accent={accent}
                     ats={ats}
                     showPhoto={showPhoto}

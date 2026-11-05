@@ -76,7 +76,19 @@ function SkillBar({ level, color, track = "#e6ebe8" }: { level: string; color: s
   );
 }
 
-function Photo({ url, size, radius, border }: { url: string; size: number; radius: number | string; border?: string }) {
+function Photo({ url, size, radius, border }: { url?: string | null; size: number; radius: number | string; border?: string }) {
+  if (!url)
+    return (
+      <div
+        aria-label="Espaço para foto de perfil"
+        style={{ width: size, height: size, borderRadius: radius, border, background: "rgba(255,255,255,.18)", display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}
+      >
+        <svg viewBox="0 0 100 100" width={size * 0.8} height={size * 0.8} aria-hidden="true">
+          <circle cx="50" cy="38" r="18" fill="rgba(200,215,210,.9)" />
+          <path d="M14 100c4-22 18-34 36-34s32 12 36 34z" fill="rgba(200,215,210,.9)" />
+        </svg>
+      </div>
+    );
   return (
     <img
       src={url}
@@ -134,7 +146,7 @@ function Essencial({ story, name, photoUrl, accent = "#173D3A", showPhoto }: Tem
     <div style={page}>
       <div style={{ background: accent, color: "#f2f7f5", padding: "34px 48px 44px", borderRadius: "0 0 0 120px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
-          {showPhoto && photoUrl && <Photo url={photoUrl} size={92} radius="50%" border="3px solid rgba(255,255,255,.5)" />}
+          {showPhoto && <Photo url={photoUrl} size={92} radius="50%" border="3px solid rgba(255,255,255,.5)" />}
           <div>
             <div style={{ fontFamily: serif, fontSize: 30, letterSpacing: "0.02em" }}>{name}</div>
             {story.desiredRoles.trim() && <div style={{ fontSize: 13, opacity: 0.85, marginTop: 2 }}>{story.desiredRoles}</div>}
@@ -205,7 +217,7 @@ function Profissional({ story, name, photoUrl, accent = "#173D3A", showPhoto }: 
   return (
     <div style={{ ...page, display: "flex" }}>
       <div style={{ width: 260, background: accent, color: "#eef4f2", padding: "36px 26px", flexShrink: 0 }}>
-        {showPhoto && photoUrl && (
+        {showPhoto && (
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
             <Photo url={photoUrl} size={110} radius="50%" border="4px solid rgba(255,255,255,.35)" />
           </div>
@@ -283,7 +295,7 @@ function Executivo({ story, name, photoUrl, accent = "#1d3b2a", showPhoto }: Tem
     <div style={{ ...page, padding: "44px 52px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", borderBottom: `3px solid ${gold}`, paddingBottom: 20 }}>
         <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-          {showPhoto && photoUrl && <Photo url={photoUrl} size={86} radius={8} />}
+          {showPhoto && <Photo url={photoUrl} size={86} radius={8} />}
           <div>
             <div style={{ fontFamily: serif, fontSize: 30, color: accent, letterSpacing: "0.03em" }}>{name}</div>
             {story.desiredRoles.trim() && <div style={{ fontSize: 12.5, color: gold, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", marginTop: 4 }}>{story.desiredRoles}</div>}
@@ -362,7 +374,7 @@ function Criativo({ story, name, photoUrl, accent = "#0f766e", showPhoto }: Temp
         <div style={{ position: "absolute", right: -40, top: -40, width: 170, height: 170, borderRadius: "50%", background: orange, opacity: 0.85 }} />
         <div style={{ position: "absolute", right: 90, bottom: -60, width: 120, height: 120, borderRadius: "50%", background: purple, opacity: 0.7 }} />
         <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 20 }}>
-          {showPhoto && photoUrl && <Photo url={photoUrl} size={88} radius="26% 50% 50% 50%" border="3px solid rgba(255,255,255,.6)" />}
+          {showPhoto && <Photo url={photoUrl} size={88} radius="26% 50% 50% 50%" border="3px solid rgba(255,255,255,.6)" />}
           <div>
             <div style={{ fontFamily: serif, fontSize: 32 }}>{name}</div>
             {story.desiredRoles.trim() && <div style={{ fontSize: 13, opacity: 0.9 }}>{story.desiredRoles}</div>}
@@ -434,7 +446,7 @@ function Contemporaneo({ story, name, photoUrl, accent = "#123f3a", showPhoto }:
   return (
     <div style={page}>
       <div style={{ background: accent, color: "#eef6f4", padding: "30px 46px", display: "flex", alignItems: "center", gap: 20 }}>
-        {showPhoto && photoUrl && <Photo url={photoUrl} size={80} radius="50%" border={`3px solid ${aqua}`} />}
+        {showPhoto && <Photo url={photoUrl} size={80} radius="50%" border={`3px solid ${aqua}`} />}
         <div style={{ flex: 1 }}>
           <div style={{ fontFamily: serif, fontSize: 28 }}>{name}</div>
           {story.desiredRoles.trim() && <div style={{ fontSize: 12.5, color: aqua, fontWeight: 600 }}>{story.desiredRoles}</div>}
