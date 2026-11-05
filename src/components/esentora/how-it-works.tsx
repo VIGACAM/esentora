@@ -1,3 +1,4 @@
+import { editorialText } from './editorial';
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CheckCircle2, FileText, Globe, Link2, Mic, Presentation } from "lucide-react";
 
@@ -10,26 +11,26 @@ type Pos = { x: number; y: number; r?: number; o?: number; s?: number };
 
 /** Loose pieces of a trajectory. Each has a position per step (x/y in %). */
 const PIECES: { label: string; pos: [Pos, Pos, Pos, Pos] }[] = [
-  { label: "História", pos: [{ x: 8, y: 14, r: -8 }, { x: 6, y: 18 }, { x: 34, y: 26, s: 0.8 }, { x: 34, y: 26, s: 0.8, o: 0 }] },
-  { label: "Formação", pos: [{ x: 66, y: 8, r: 6 }, { x: 6, y: 36 }, { x: 34, y: 37, s: 0.8 }, { x: 34, y: 37, s: 0.8, o: 0 }] },
-  { label: "Experiências", pos: [{ x: 38, y: 32, r: -3 }, { x: 37, y: 18 }, { x: 34, y: 48, s: 0.8 }, { x: 34, y: 48, s: 0.8, o: 0 }] },
-  { label: "Competências", pos: [{ x: 74, y: 44, r: 9 }, { x: 37, y: 36 }, { x: 34, y: 59, s: 0.8 }, { x: 34, y: 59, s: 0.8, o: 0 }] },
-  { label: "Projetos", pos: [{ x: 12, y: 62, r: 5 }, { x: 68, y: 18 }, { x: 34, y: 70, s: 0.8 }, { x: 34, y: 70, s: 0.8, o: 0 }] },
-  { label: "Interesses", pos: [{ x: 52, y: 70, r: -6 }, { x: 68, y: 36 }, { x: 54, y: 26, s: 0.8 }, { x: 54, y: 26, s: 0.8, o: 0 }] },
-  { label: "Objetivos", pos: [{ x: 30, y: 84, r: 3 }, { x: 68, y: 54 }, { x: 54, y: 37, s: 0.8 }, { x: 54, y: 37, s: 0.8, o: 0 }] },
+  { label: editorialText("how-it-works.001", "História"), pos: [{ x: 8, y: 14, r: -8 }, { x: 6, y: 18 }, { x: 34, y: 26, s: 0.8 }, { x: 34, y: 26, s: 0.8, o: 0 }] },
+  { label: editorialText("how-it-works.002", "Formação"), pos: [{ x: 66, y: 8, r: 6 }, { x: 6, y: 36 }, { x: 34, y: 37, s: 0.8 }, { x: 34, y: 37, s: 0.8, o: 0 }] },
+  { label: editorialText("how-it-works.003", "Experiências"), pos: [{ x: 38, y: 32, r: -3 }, { x: 37, y: 18 }, { x: 34, y: 48, s: 0.8 }, { x: 34, y: 48, s: 0.8, o: 0 }] },
+  { label: editorialText("how-it-works.004", "Competências"), pos: [{ x: 74, y: 44, r: 9 }, { x: 37, y: 36 }, { x: 34, y: 59, s: 0.8 }, { x: 34, y: 59, s: 0.8, o: 0 }] },
+  { label: editorialText("how-it-works.005", "Projetos"), pos: [{ x: 12, y: 62, r: 5 }, { x: 68, y: 18 }, { x: 34, y: 70, s: 0.8 }, { x: 34, y: 70, s: 0.8, o: 0 }] },
+  { label: editorialText("how-it-works.006", "Interesses"), pos: [{ x: 52, y: 70, r: -6 }, { x: 68, y: 36 }, { x: 54, y: 26, s: 0.8 }, { x: 54, y: 26, s: 0.8, o: 0 }] },
+  { label: editorialText("how-it-works.007", "Objetivos"), pos: [{ x: 30, y: 84, r: 3 }, { x: 68, y: 54 }, { x: 54, y: 37, s: 0.8 }, { x: 54, y: 37, s: 0.8, o: 0 }] },
 ];
 
 const GROUPS = [
-  { label: "Quem você é", x: 6 },
-  { label: "O que construiu", x: 37 },
-  { label: "Para onde vai", x: 68 },
+  { label: editorialText("how-it-works.008", "Quem você é"), x: 6 },
+  { label: editorialText("how-it-works.009", "O que construiu"), x: 37 },
+  { label: editorialText("how-it-works.010", "Para onde vai"), x: 68 },
 ];
 
 const OUTPUTS = [
-  { icon: Globe, label: "Página profissional", c: "left-[4%] top-[12%]" },
-  { icon: FileText, label: "Documento PDF", c: "right-[4%] top-[12%]" },
-  { icon: Presentation, label: "Material de apresentação", c: "left-[4%] bottom-[12%]" },
-  { icon: Link2, label: "Endereço compartilhável", c: "right-[4%] bottom-[12%]" },
+  { icon: Globe, label: editorialText("how-it-works.011", "Página profissional"), c: "left-[4%] top-[12%]" },
+  { icon: FileText, label: editorialText("how-it-works.012", "Documento PDF"), c: "right-[4%] top-[12%]" },
+  { icon: Presentation, label: editorialText("how-it-works.013", "Material de apresentação"), c: "left-[4%] bottom-[12%]" },
+  { icon: Link2, label: editorialText("how-it-works.014", "Endereço compartilhável"), c: "right-[4%] bottom-[12%]" },
 ];
 
 function Stage({ step }: { step: number }) {
@@ -39,8 +40,7 @@ function Stage({ step }: { step: number }) {
 
       {/* Step 1 — interview */}
       <div className={cn("absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-deep px-3 py-1.5 text-xs font-semibold text-deep-foreground transition-all duration-700", step === 0 ? "opacity-100" : "translate-y-3 opacity-0")}>
-        <Mic className="size-3.5 text-aqua" /> Conversa sobre sua trajetória
-      </div>
+        <Mic className="size-3.5 text-aqua" /> {editorialText("how-it-works.015", "Conversa sobre sua trajetória")}</div>
 
       {/* Step 2 — group headings */}
       {GROUPS.map((g) => (
@@ -70,8 +70,7 @@ function Stage({ step }: { step: number }) {
             <span key={w} className="block h-1.5 rounded-full bg-foreground/15" style={{ width: w }} />
           ))}
           <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-aqua/20 px-2 py-1 text-[0.6rem] font-bold">
-            <CheckCircle2 className="size-3" /> Aprovado por você
-          </span>
+            <CheckCircle2 className="size-3" /> {editorialText("how-it-works.016", "Aprovado por você")}</span>
         </div>
       </div>
 
@@ -138,9 +137,9 @@ export function HowItWorks() {
     <section id="como-funciona" ref={ref} className="relative overflow-hidden py-20 sm:py-28" aria-labelledby="como-title">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <SectionHeading
-          eyebrow="Como funciona"
-          title={<span id="como-title">De informações soltas a uma presença completa.</span>}
-          sub="Você participa de cada etapa e aprova tudo antes de qualquer publicação."
+          eyebrow={editorialText("how-it-works.017", "Como funciona")}
+          title={<span id="como-title">{editorialText("how-it-works.018", "De informações soltas a uma presença completa.")}</span>}
+          sub={editorialText("how-it-works.019", "Você participa de cada etapa e aprova tudo antes de qualquer publicação.")}
         />
 
         <div
@@ -195,9 +194,8 @@ export function HowItWorks() {
 
         <div className="reveal mt-8 flex flex-col items-start gap-3 rounded-2xl bg-muted px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between" style={delay(300) as CSSProperties}>
           <span className="flex items-center gap-2 font-semibold">
-            <CheckCircle2 className="size-4 text-aqua-ink dark:text-aqua" /> Nada é publicado sem a sua aprovação.
-          </span>
-          <span className="text-muted-foreground">Vita, Perfil e Portfólio: você envia, nós organizamos. Identidade, Signature e Business: começam com uma entrevista.</span>
+            <CheckCircle2 className="size-4 text-aqua-ink dark:text-aqua" /> {editorialText("how-it-works.020", "Nada é publicado sem a sua aprovação.")}</span>
+          <span className="text-muted-foreground">{editorialText("how-it-works.021", "Vita, Perfil e Portfólio: você envia, nós organizamos. Identidade, Signature e Business: começam com uma entrevista.")}</span>
         </div>
       </div>
     </section>

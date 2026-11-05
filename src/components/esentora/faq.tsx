@@ -1,3 +1,4 @@
+import { editorialText } from './editorial';
 import { Plus } from "lucide-react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 
@@ -13,9 +14,9 @@ export function Faq() {
       <div className="mx-auto grid max-w-[1200px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading
-            eyebrow="Perguntas frequentes"
-            title={<span id="faq-title">Dúvidas comuns</span>}
-            sub="Respostas curtas sobre como a ESENTORA funciona."
+            eyebrow={editorialText("faq.001", "Perguntas frequentes")}
+            title={<span id="faq-title">{editorialText("faq.002", "Dúvidas comuns")}</span>}
+            sub={editorialText("faq.003", "Respostas curtas sobre como a ESENTORA funciona.")}
           />
         </div>
 

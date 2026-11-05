@@ -1,3 +1,4 @@
+import { editorialText } from './editorial';
 import type { CSSProperties, ReactNode } from "react";
 import { BookOpen, Camera, HeartHandshake, Leaf, Mail, Paintbrush, Route, Sparkles, Ticket } from "lucide-react";
 
@@ -9,7 +10,7 @@ import { Editable } from "./product-demos";
 
 const TIMELINE = [
   ...FOUNDER.journey.map((j) => ({ kind: j.kind, title: j.title })),
-  { kind: "Origem", title: "Nasce a ESENTORA", highlight: true },
+  { kind: "Origem", title: editorialText("creator.001", "Nasce a ESENTORA"), highlight: true },
 ];
 
 const MOTIF: Record<(typeof FOUNDER_PROJECTS)[number]["motif"], ReactNode> = {
@@ -40,13 +41,13 @@ export function Creator() {
                 <span className="grid size-16 place-items-center rounded-full border border-dashed border-aqua/60 text-aqua">
                   <Camera className="size-6" />
                 </span>
-                <p className="max-w-[12rem] text-xs text-deep-muted">Espaço reservado para a fotografia do fundador</p>
+                <p className="max-w-[12rem] text-xs text-deep-muted">{editorialText("creator.002", "Espaço reservado para a fotografia do fundador")}</p>
               </div>
             </div>
             )}
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep via-deep/70 to-transparent p-5">
               <p className="font-display text-2xl leading-none">{FOUNDER.name ?? FOUNDER.namePlaceholder}</p>
-              <p className="mt-1 text-xs text-deep-muted">Idealizador da ESENTORA</p>
+              <p className="mt-1 text-xs text-deep-muted">{editorialText("creator.003", "Idealizador da ESENTORA")}</p>
               <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-deep-muted">
                 <Mail className="size-3.5" />{" "}
                 {FOUNDER.email ? (
@@ -65,11 +66,9 @@ export function Creator() {
         <div className="max-w-2xl">
           <p className="eyebrow reveal flex items-center gap-3">
             <span className="h-px w-8 bg-aqua" aria-hidden />
-            Quem idealizou
-          </p>
+            {editorialText("creator.004", "Quem idealizou")}</p>
           <h2 id="fundador-title" className="reveal-mask mt-5 font-display text-[clamp(2.2rem,4.2vw,3.7rem)] leading-[1.03]" style={delay(100)}>
-            Por trás de cada trajetória, existe alguém que acredita no seu valor.
-          </h2>
+            {editorialText("creator.005", "Por trás de cada trajetória, existe alguém que acredita no seu valor.")}</h2>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
             {FOUNDER.story.map((s, i) => (
@@ -103,12 +102,11 @@ export function Creator() {
       <div className="mx-auto mt-20 max-w-[1320px] px-5 sm:px-8">
         <div className="reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-xl">
-            <p className="eyebrow">Projetos autorais</p>
+            <p className="eyebrow">{editorialText("creator.006", "Projetos autorais")}</p>
             <h3 className="mt-3 font-display text-[clamp(1.8rem,3vw,2.6rem)] leading-tight">
-              Antes da ESENTORA, a mesma ideia: transformar informações e ideias em algo organizado e significativo.
-            </h3>
+              {editorialText("creator.007", "Antes da ESENTORA, a mesma ideia: transformar informações e ideias em algo organizado e significativo.")}</h3>
           </div>
-          <p className="max-w-xs text-xs text-muted-foreground">Nome e proposta de cada projeto. Status, datas e resultados aparecem apenas quando confirmados.</p>
+          <p className="max-w-xs text-xs text-muted-foreground">{editorialText("creator.008", "Nome e proposta de cada projeto. Status, datas e resultados aparecem apenas quando confirmados.")}</p>
         </div>
 
         <div className="relative mt-10">
@@ -135,7 +133,7 @@ export function Creator() {
 
         <div className="reveal mt-12 flex flex-col items-center gap-3 border-t border-border pt-8 text-center">
           <span className="orb size-6" aria-hidden />
-          <p className="font-display text-2xl italic text-aqua-ink dark:text-aqua sm:text-3xl">Idealizada e criada por seu fundador.</p>
+          <p className="font-display text-2xl italic text-aqua-ink dark:text-aqua sm:text-3xl">{editorialText("creator.009", "Idealizada e criada por seu fundador.")}</p>
         </div>
       </div>
     </section>

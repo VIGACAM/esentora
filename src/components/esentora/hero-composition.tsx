@@ -1,3 +1,4 @@
+import { editorialText } from './editorial';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Award, BookOpen, Briefcase, FileText, FolderKanban, Globe, GraduationCap, MapPin, QrCode, Sparkles } from "lucide-react";
 
@@ -30,8 +31,7 @@ export type HeroFormat = "curriculo" | "perfil" | "portfolio" | "identidade";
 
 const Tag = () => (
   <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-deep/80 px-2 py-1 text-[0.5rem] font-bold uppercase tracking-[0.12em] text-deep-foreground backdrop-blur sm:text-[0.56rem]">
-    <Sparkles className="size-2.5 text-aqua" /> Exemplo ilustrativo
-  </span>
+    <Sparkles className="size-2.5 text-aqua" /> {editorialText("hero-composition.001", "Exemplo ilustrativo")}</span>
 );
 const Bar = ({ w, strong }: { w: string; strong?: boolean }) => (
   <span className={cn("block h-1 rounded-full sm:h-1.5", strong ? "bg-deep-foreground/70" : "bg-deep-foreground/20")} style={{ width: w }} />
@@ -43,8 +43,8 @@ function CentralCard({ format }: { format: HeroFormat }) {
       <div className="relative p-3 sm:p-5">
         <Tag />
         <FileText className="size-4 text-aqua sm:size-5" />
-        <p className="mt-2 font-display text-lg leading-none sm:text-2xl">Marina Alves</p>
-        <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">Gestora de Projetos e Inovação</p>
+        <p className="mt-2 font-display text-lg leading-none sm:text-2xl">{editorialText("hero-composition.002", "Marina Alves")}</p>
+        <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">{editorialText("hero-composition.003", "Gestora de Projetos e Inovação")}</p>
         {["Resumo", "Experiência", "Formação", "Competências"].map((t, i) => (
           <div key={t} className="mt-3 sm:mt-4">
             <p className="text-[0.5rem] font-bold uppercase tracking-[0.16em] text-aqua sm:text-[0.58rem]">{t}</p>
@@ -54,7 +54,7 @@ function CentralCard({ format }: { format: HeroFormat }) {
             </div>
           </div>
         ))}
-        <span className="mt-4 inline-block rounded bg-aqua px-1.5 py-0.5 text-[0.5rem] font-bold text-deep sm:text-[0.58rem]">PDF · ATS</span>
+        <span className="mt-4 inline-block rounded bg-aqua px-1.5 py-0.5 text-[0.5rem] font-bold text-deep sm:text-[0.58rem]">{editorialText("hero-composition.004", "PDF · ATS")}</span>
       </div>
     );
   if (format === "portfolio")
@@ -66,8 +66,8 @@ function CentralCard({ format }: { format: HeroFormat }) {
           <img src={projectB} alt="" className="aspect-square w-full rounded-lg object-cover" />
           <img src={heroPortrait} alt="" className="aspect-square w-full rounded-lg object-cover object-top" />
         </div>
-        <p className="mt-3 font-display text-lg leading-none sm:text-2xl">Projetos de Marina</p>
-        <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">Mentoria · Expansão regional · Inovação</p>
+        <p className="mt-3 font-display text-lg leading-none sm:text-2xl">{editorialText("hero-composition.005", "Projetos de Marina")}</p>
+        <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">{editorialText("hero-composition.006", "Mentoria · Expansão regional · Inovação")}</p>
       </div>
     );
   if (format === "identidade")
@@ -77,19 +77,18 @@ function CentralCard({ format }: { format: HeroFormat }) {
         <div className="flex items-center gap-3">
           <img src={heroPortrait} alt="" className="size-12 rounded-full object-cover object-top sm:size-16" />
           <div>
-            <p className="font-display text-lg leading-none sm:text-2xl">Marina Alves</p>
-            <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">Biografia profissional</p>
+            <p className="font-display text-lg leading-none sm:text-2xl">{editorialText("hero-composition.007", "Marina Alves")}</p>
+            <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">{editorialText("hero-composition.008", "Biografia profissional")}</p>
           </div>
         </div>
         <p className="mt-3 font-display text-sm italic leading-snug text-deep-foreground/90 sm:text-lg">
-          “Conecta pessoas, processos e ideias para tirar planos do papel.”
-        </p>
+          {editorialText("hero-composition.009", "“Conecta pessoas, processos e ideias para tirar planos do papel.”")}</p>
         <div className="mt-3 flex flex-wrap gap-1">
           {[
-            { i: <BookOpen />, t: "Biografia" },
-            { i: <FileText />, t: "Currículo" },
-            { i: <Globe />, t: "Página" },
-            { i: <QrCode />, t: "QR" },
+            { i: <BookOpen />, t: editorialText("hero-composition.010", "Biografia") },
+            { i: <FileText />, t: editorialText("hero-composition.011", "Currículo") },
+            { i: <Globe />, t: editorialText("hero-composition.012", "Página") },
+            { i: <QrCode />, t: editorialText("hero-composition.013", "QR") },
           ].map((c) => (
             <span key={c.t} className="inline-flex items-center gap-1 rounded-full bg-aqua/15 px-1.5 py-0.5 text-[0.5rem] font-semibold text-aqua sm:text-[0.6rem] [&_svg]:size-2.5">
               {c.i}
@@ -106,11 +105,10 @@ function CentralCard({ format }: { format: HeroFormat }) {
         <Tag />
       </div>
       <div className="p-3 sm:p-4">
-        <p className="font-display text-lg leading-none sm:text-2xl">Marina Alves</p>
-        <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">Gestora de Projetos e Inovação</p>
+        <p className="font-display text-lg leading-none sm:text-2xl">{editorialText("hero-composition.014", "Marina Alves")}</p>
+        <p className="mt-1 text-[0.6rem] text-deep-muted sm:text-xs">{editorialText("hero-composition.015", "Gestora de Projetos e Inovação")}</p>
         <p className="mt-1.5 hidden items-center gap-1 text-[0.62rem] text-deep-muted sm:flex">
-          <MapPin className="size-3" /> São Paulo, SP
-        </p>
+          <MapPin className="size-3" /> {editorialText("hero-composition.016", "São Paulo, SP")}</p>
         <div className="relative mt-3 flex justify-between text-[0.5rem] text-deep-muted sm:text-[0.56rem]">
           <span className="absolute inset-x-1 top-[3px] h-px bg-deep-foreground/20" aria-hidden />
           {["2012", "2016", "2019", "Hoje"].map((t, i) => (
@@ -267,22 +265,21 @@ export function HeroComposition({ format = "perfil" }: { format?: HeroFormat }) 
         <Layer depth={12} className="absolute left-[56%] top-[90%] z-20 hidden sm:block">
           <div className="reveal-scale" style={delay(1100)}>
             <div className="glass-node flex items-center gap-2 rounded-full !bg-deep/60 px-3 py-1.5 text-[0.62rem] font-semibold text-deep-foreground">
-              <Globe className="size-3 text-aqua" /> esentora / marina-alves
-            </div>
+              <Globe className="size-3 text-aqua" /> {editorialText("hero-composition.017", "esentora / marina-alves")}</div>
           </div>
         </Layer>
 
         {/* Trajectory nodes */}
         <Node x="0%" y="6%" depth={16} float="animate-float-a" floatDelay={0} revealMs={420} w="34%">
           <NodeLabel icon={<GraduationCap />} label="Formação" />
-          <p className="mt-2 text-[0.68rem] font-semibold leading-tight sm:text-sm">Pós em Gestão de Projetos</p>
-          <p className="mt-0.5 text-[0.58rem] text-deep-muted sm:text-xs">Concluída em 2019</p>
+          <p className="mt-2 text-[0.68rem] font-semibold leading-tight sm:text-sm">{editorialText("hero-composition.018", "Pós em Gestão de Projetos")}</p>
+          <p className="mt-0.5 text-[0.58rem] text-deep-muted sm:text-xs">{editorialText("hero-composition.019", "Concluída em 2019")}</p>
         </Node>
 
         <Node x="62%" y="17%" depth={-12} float="animate-float-b" floatDelay={-2} revealMs={560} w="34%">
           <NodeLabel icon={<Briefcase />} label="Experiência" />
-          <p className="mt-2 text-[0.68rem] font-semibold leading-tight sm:text-sm">Coordenadora de Projetos</p>
-          <p className="mt-0.5 text-[0.58rem] text-deep-muted sm:text-xs">2019 — atual</p>
+          <p className="mt-2 text-[0.68rem] font-semibold leading-tight sm:text-sm">{editorialText("hero-composition.020", "Coordenadora de Projetos")}</p>
+          <p className="mt-0.5 text-[0.58rem] text-deep-muted sm:text-xs">{editorialText("hero-composition.021", "2019 — atual")}</p>
         </Node>
 
         <Node x="0%" y="40%" depth={-18} float="animate-float-c" floatDelay={-4} revealMs={700} w="30%">
@@ -298,19 +295,19 @@ export function HeroComposition({ format = "perfil" }: { format?: HeroFormat }) 
 
         <Node x="60%" y="52%" depth={14} float="animate-float-a" floatDelay={-3} revealMs={840} w="32%">
           <NodeLabel icon={<Award />} label="Conquistas" tone="peach" />
-          <p className="mt-2 text-[0.68rem] font-semibold leading-tight sm:text-sm">Destaque em Inovação</p>
-          <p className="mt-0.5 text-[0.58rem] text-deep-muted sm:text-xs">Reconhecimento interno</p>
+          <p className="mt-2 text-[0.68rem] font-semibold leading-tight sm:text-sm">{editorialText("hero-composition.022", "Destaque em Inovação")}</p>
+          <p className="mt-0.5 text-[0.58rem] text-deep-muted sm:text-xs">{editorialText("hero-composition.023", "Reconhecimento interno")}</p>
         </Node>
 
         <Node x="12%" y="72%" depth={20} float="animate-float-b" floatDelay={-5} revealMs={980} w="40%">
           <div className="flex items-center justify-between gap-2">
             <NodeLabel icon={<FolderKanban />} label="Projetos" />
-            <span className="text-[0.52rem] font-semibold text-aqua sm:text-[0.62rem]">2 em destaque</span>
+            <span className="text-[0.52rem] font-semibold text-aqua sm:text-[0.62rem]">{editorialText("hero-composition.024", "2 em destaque")}</span>
           </div>
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             {[
-              { src: projectA, t: "Programa de Mentoria" },
-              { src: projectB, t: "Expansão Regional" },
+              { src: projectA, t: editorialText("hero-composition.025", "Programa de Mentoria") },
+              { src: projectB, t: editorialText("hero-composition.026", "Expansão Regional") },
             ].map((p) => (
               <div key={p.t} className="overflow-hidden rounded-lg bg-deep-foreground/5">
                 <img src={p.src} alt="" loading="lazy" className="aspect-[16/8] w-full object-cover opacity-80" />
