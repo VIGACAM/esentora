@@ -1,3 +1,4 @@
+import { editorialText } from './editorial';
 import { useEffect, useState, type ComponentType } from "react";
 import {
   ArrowLeft,
@@ -145,7 +146,7 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
             {/* Header */}
             <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-5 pb-4 pr-14 pt-5 sm:px-8">
               <div className="min-w-0">
-                <p className="eyebrow">ESENTORA</p>
+                <p className="eyebrow">{editorialText("solutions.001", "ESENTORA")}</p>
                 <DialogTitle className="mt-1 font-display text-4xl font-normal leading-none sm:text-5xl">{detail.name}</DialogTitle>
                 <DialogDescription className="mt-2 max-w-2xl text-sm leading-snug text-muted-foreground sm:text-base">{detail.phrase}</DialogDescription>
               </div>
@@ -183,10 +184,10 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
                 <div className="space-y-6 p-5 sm:p-6 md:overflow-y-auto">
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                      {detail.fromPrice && <p className="text-xs font-semibold text-muted-foreground">A partir de</p>}
+                      {detail.fromPrice && <p className="text-xs font-semibold text-muted-foreground">{editorialText("solutions.002", "A partir de")}</p>}
                       <p className="text-3xl font-semibold tracking-tight">
                         {fmt(detail.price)}
-                        {detail.monthly && <span className="text-base font-medium text-muted-foreground"> /mês</span>}
+                        {detail.monthly && <span className="text-base font-medium text-muted-foreground"> {editorialText("solutions.003", "/mês")}</span>}
                       </p>
                       <p className="mt-1 inline-flex rounded-full bg-aqua/20 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-aqua-ink dark:text-aqua">
                         {detail.monthly ? "Mensalidade" : "Pagamento único por projeto"}
@@ -196,12 +197,12 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
                   </div>
 
                   <div className="rounded-2xl bg-muted p-4">
-                    <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-aqua-ink dark:text-aqua">Para quem é</p>
+                    <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-aqua-ink dark:text-aqua">{editorialText("solutions.004", "Para quem é")}</p>
                     <p className="mt-1.5 text-sm leading-relaxed">{detail.ideal}</p>
                   </div>
 
                   <div>
-                    <h3 className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">O que inclui</h3>
+                    <h3 className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">{editorialText("solutions.005", "O que inclui")}</h3>
                     <ul className="mt-3 space-y-2">
                       {detail.deliverables.map((d) => {
                         const Icon = iconFor(d);
@@ -218,7 +219,7 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
                   </div>
 
                   <div>
-                    <h3 className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">Como funciona</h3>
+                    <h3 className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">{editorialText("solutions.006", "Como funciona")}</h3>
                     <ol className="mt-3 space-y-2">
                       {detail.process.map((s, i) => (
                         <li key={s} className="flex items-center gap-2.5 text-sm">
@@ -230,7 +231,7 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
                   </div>
 
                   <div>
-                    <h3 className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">O que será entregue</h3>
+                    <h3 className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">{editorialText("solutions.007", "O que será entregue")}</h3>
                     <p className="mt-2 text-sm leading-relaxed">{detail.receive}</p>
                   </div>
 
@@ -253,14 +254,14 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
 
             <footer className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-border bg-card/95 px-4 py-3 backdrop-blur sm:px-8">
               <Button variant="ghost" className="rounded-full px-3" onClick={close}>
-                <ArrowLeft /> <span className="hidden sm:inline">Voltar à página</span>
-                <span className="sm:hidden">Voltar</span>
+                <ArrowLeft /> <span className="hidden sm:inline">{editorialText("solutions.008", "Voltar à página")}</span>
+                <span className="sm:hidden">{editorialText("solutions.009", "Voltar")}</span>
               </Button>
               <Button variant="brand" className="sm:h-11 sm:px-6" onClick={() => {
                   window.__lovableEvents?.track?.("project.solution_cta_clicked", { product_id: detail.id });
                   openAccess({ product: detail.name });
                 }}>
-                Quero esta solução <ArrowRight />
+                {editorialText("solutions.010", "Quero esta solução")}<ArrowRight />
               </Button>
             </footer>
           </>
@@ -290,12 +291,11 @@ function ProductCard({ p, index, onOpen }: { p: Product; index: number; onOpen: 
       <div className={cn("relative flex items-center justify-between", wide && "lg:hidden")}>
         {featured ? (
           <span className="rounded-full bg-aqua/20 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-aqua-ink dark:text-aqua">
-            Experiência completa
-          </span>
+            {editorialText("solutions.011", "Experiência completa")}</span>
         ) : (
           <span />
         )}
-        <span className="text-xs font-semibold text-muted-foreground">0{index + 1}</span>
+        <span className="text-xs font-semibold text-muted-foreground">{editorialText("solutions.012", "0")}{index + 1}</span>
       </div>
 
       <ProductVisual
@@ -309,18 +309,18 @@ function ProductCard({ p, index, onOpen }: { p: Product; index: number; onOpen: 
 
       <div className={cn("relative flex flex-1 flex-col", wide && "lg:flex-row lg:items-center lg:justify-between lg:gap-10")}>
         <div>
-          <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-muted-foreground">ESENTORA</p>
+          <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-muted-foreground">{editorialText("solutions.013", "ESENTORA")}</p>
           <h3 className={cn("mt-1 font-display leading-none", featured ? "text-5xl lg:text-6xl" : "text-4xl")}>{p.name}</h3>
           <p className="mt-2 text-sm text-muted-foreground">{p.short}</p>
         </div>
 
         <div className={cn("mt-auto flex items-end justify-between gap-4 pt-6", wide && "lg:mt-0 lg:gap-10 lg:pt-0")}>
           <div>
-            {p.fromPrice && <p className="text-[0.66rem] font-semibold text-muted-foreground">A partir de</p>}
+            {p.fromPrice && <p className="text-[0.66rem] font-semibold text-muted-foreground">{editorialText("solutions.014", "A partir de")}</p>}
             <p className={cn("font-semibold tracking-tight", featured ? "text-2xl" : "text-xl")}>{fmt(p.price)}</p>
           </div>
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-secondary px-4 py-2 text-xs font-semibold text-secondary-foreground transition-colors duration-300 group-hover:bg-aqua group-hover:text-deep">
-            Conhecer solução <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+            {editorialText("solutions.015", "Conhecer solução")}<ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
           </span>
         </div>
       </div>
@@ -348,12 +348,12 @@ export function Solutions() {
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <SectionHeading
-            eyebrow="Soluções"
-            title={<span id="solucoes-title">Uma trajetória. Diferentes formas de apresentá-la.</span>}
+            eyebrow={editorialText("solutions.016", "Soluções")}
+            title={<span id="solucoes-title">{editorialText("solutions.017", "Uma trajetória. Diferentes formas de apresentá-la.")}</span>}
           />
           <div className="reveal flex flex-col items-start gap-2 text-sm text-muted-foreground lg:items-end" style={delay(250)}>
             <RegionSwitch />
-            <span className="text-xs">Valores por projeto · mesmo número em R$ e €</span>
+            <span className="text-xs">{editorialText("solutions.018", "Valores por projeto · mesmo número em R$ e €")}</span>
           </div>
         </div>
 
@@ -382,16 +382,16 @@ export function Solutions() {
               <Headset className="size-6" />
             </span>
             <div>
-              <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-aqua">ESENTORA Care</p>
-              <p className="mt-1 font-display text-2xl leading-tight sm:text-3xl">Sua presença continua evoluindo.</p>
+              <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-aqua">{editorialText("solutions.019", "ESENTORA Care")}</p>
+              <p className="mt-1 font-display text-2xl leading-tight sm:text-3xl">{editorialText("solutions.020", "Sua presença continua evoluindo.")}</p>
             </div>
           </div>
           <div className="relative flex items-center justify-between gap-6 sm:justify-end">
             <p className="text-xl font-semibold">
-              {fmt(CARE.price)} <span className="text-sm font-normal text-deep-muted">/mês</span>
+              {fmt(CARE.price)} <span className="text-sm font-normal text-deep-muted">{editorialText("solutions.021", "/mês")}</span>
             </p>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-deep-foreground/25 px-4 py-2 text-xs font-semibold transition-colors duration-300 group-hover:border-aqua group-hover:bg-aqua group-hover:text-deep">
-              Conhecer solução <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+              {editorialText("solutions.022", "Conhecer solução")}<ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
             </span>
           </div>
         </button>

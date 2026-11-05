@@ -1,3 +1,4 @@
+import { editorialText } from './editorial';
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight, Award, FileText, GraduationCap, Link2, Newspaper, Presentation } from "lucide-react";
 
@@ -45,18 +46,15 @@ export function Reflection() {
       <div className="mx-auto grid max-w-[1320px] items-center gap-16 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="max-w-lg">
           <h2 id="reflexao-title" className="reveal font-display text-[clamp(2.3rem,4.4vw,3.9rem)] leading-[1.02] tracking-[-0.015em]">
-            Quantas partes importantes da sua trajetória ainda permanecem desconhecidas?
-          </h2>
+            {editorialText("reflection.001", "Quantas partes importantes da sua trajetória ainda permanecem desconhecidas?")}</h2>
           <p className="reveal mt-6 text-lg leading-relaxed text-muted-foreground" style={delay(150)}>
-            Sua trajetória é muito mais do que um cargo, um diploma ou um documento.
-          </p>
+            {editorialText("reflection.002", "Sua trajetória é muito mais do que um cargo, um diploma ou um documento.")}</p>
           <a
             href="#a-esentora"
             className="reveal group mt-9 inline-flex items-center gap-3 font-semibold"
             style={delay(400)}
           >
-            Imagine toda a sua trajetória em um só lugar.
-            <span className="grid size-8 place-items-center rounded-full bg-deep text-deep-foreground transition-transform group-hover:translate-x-1 dark:bg-aqua dark:text-deep">
+            {editorialText("reflection.003", "Imagine toda a sua trajetória em um só lugar.")}<span className="grid size-8 place-items-center rounded-full bg-deep text-deep-foreground transition-transform group-hover:translate-x-1 dark:bg-aqua dark:text-deep">
               <ArrowRight className="size-4" />
             </span>
           </a>
@@ -86,7 +84,7 @@ export function Reflection() {
                 <div className="mx-auto grid size-12 place-items-center rounded-full bg-aqua/20">
                   <div className="orb size-7" />
                 </div>
-                <p className="mt-3 text-center font-display text-lg leading-tight">Uma só apresentação</p>
+                <p className="mt-3 text-center font-display text-lg leading-tight">{editorialText("reflection.004", "Uma só apresentação")}</p>
                 <div className="mt-3 space-y-1.5">
                   <div className="h-1.5 rounded-full bg-aqua/60" />
                   <div className="h-1.5 w-4/5 rounded-full bg-deep-foreground/25" />

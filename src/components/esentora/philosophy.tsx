@@ -1,3 +1,4 @@
+import { editorialText } from './editorial';
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Award, Briefcase, FolderKanban, GraduationCap, Sparkles, UserRound } from "lucide-react";
 
@@ -58,20 +59,16 @@ export function Philosophy() {
         <div className="max-w-xl">
           <p className="eyebrow reveal flex items-center gap-3">
             <span className="h-px w-8 bg-aqua" aria-hidden />
-            Nossa filosofia
-          </p>
+            {editorialText("philosophy.001", "Nossa filosofia")}</p>
           <h2 id="filosofia-title" className="reveal-mask mt-5 font-display text-[clamp(2.3rem,4.4vw,3.9rem)] leading-[1.02]" style={delay(100)}>
-            Você é muito mais do que aquilo que está escrito sobre você.
-          </h2>
+            {editorialText("philosophy.002", "Você é muito mais do que aquilo que está escrito sobre você.")}</h2>
           <blockquote className="reveal mt-9 border-l-2 border-aqua pl-6" style={delay(320)}>
             <p className="font-display text-[clamp(1.4rem,2.2vw,1.9rem)] leading-snug">
-              “Não queremos apenas apresentar o que você faz. Queremos ajudar a revelar a história de{" "}
-              <em className="text-aqua-ink dark:text-aqua">quem você é.</em>”
-            </p>
+              {editorialText("philosophy.003", "“Não queremos apenas apresentar o que você faz. Queremos ajudar a revelar a história de")}{" "}
+              <em className="text-aqua-ink dark:text-aqua">{editorialText("philosophy.004", "quem você é.")}</em>{editorialText("philosophy.005", "”")}</p>
           </blockquote>
           <p className="reveal mt-6 text-muted-foreground" style={delay(420)}>
-            Não criamos uma história artificial. Organizamos, valorizamos e apresentamos o que já faz parte da sua trajetória.
-          </p>
+            {editorialText("philosophy.006", "Não criamos uma história artificial. Organizamos, valorizamos e apresentamos o que já faz parte da sua trajetória.")}</p>
         </div>
 
         <div ref={boxRef} className="reveal-scale" style={delay(200)}>
@@ -131,8 +128,7 @@ export function Philosophy() {
                   </div>
                   {c.link && (
                     <p className={cn("mt-1 pl-12 text-[0.62rem] italic text-aqua-ink transition-opacity duration-700 dark:text-aqua", traj ? "opacity-100" : "opacity-0")} style={{ transitionDelay: traj ? `${900 + i * 120}ms` : "0ms" }}>
-                      {c.link}…
-                    </p>
+                      {c.link}{editorialText("philosophy.007", "…")}</p>
                   )}
                 </div>
               );
@@ -149,12 +145,12 @@ export function Philosophy() {
               <div className="flex items-center gap-3 rounded-full bg-deep px-5 py-3 text-deep-foreground shadow-float dark:bg-aqua dark:text-deep">
                 <UserRound className="size-5 text-aqua dark:text-deep" />
                 <span className="font-display text-xl leading-none">
-                  Sua identidade <em>profissional</em>
+                  {editorialText("philosophy.008", "Sua identidade")}<em>{editorialText("philosophy.009", "profissional")}</em>
                 </span>
               </div>
             </div>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">As mesmas informações. Em lista, ficam soltas. Em trajetória, ganham sentido.</p>
+          <p className="mt-3 text-xs text-muted-foreground">{editorialText("philosophy.010", "As mesmas informações. Em lista, ficam soltas. Em trajetória, ganham sentido.")}</p>
         </div>
       </div>
     </section>

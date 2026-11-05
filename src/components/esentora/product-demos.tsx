@@ -1,3 +1,4 @@
+import { editorialText } from './editorial';
 import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import {
   ArrowDown,
@@ -41,7 +42,7 @@ import { useRegion } from "./region";
 export function Editable({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
-      title="Campo editável — preenchido com as informações do cliente"
+      title={editorialText("product-demos.001", "Campo editável — preenchido com as informações do cliente")}
       className={cn("rounded border border-dashed border-aqua/70 bg-aqua/10 px-1 text-[0.95em] italic", className)}
     >
       {children}
@@ -123,7 +124,7 @@ const CV_PAGES = 2;
 
 const CV_EXPERIENCE = [
   {
-    role: "Suporte técnico",
+    role: editorialText("product-demos.002", "Suporte técnico"),
     bullets: [
       "Atendimento a usuários, com registro e acompanhamento de cada solicitação até a solução.",
       "Diagnóstico de problemas e identificação de causas recorrentes para propor ajustes.",
@@ -131,7 +132,7 @@ const CV_EXPERIENCE = [
     ],
   },
   {
-    role: "Rotinas administrativas e operacionais",
+    role: editorialText("product-demos.003", "Rotinas administrativas e operacionais"),
     bullets: [
       "Organização de rotinas e controle de informações da operação.",
       "Análise de etapas do processo para reduzir retrabalho e apoiar a melhoria contínua.",
@@ -166,9 +167,9 @@ function CvPage({ page, plain = false }: { page: number; plain?: boolean }) {
           <h4 className="text-lg font-bold tracking-tight sm:text-xl">
             <Editable>{founderName()}</Editable>
           </h4>
-          <p className="mt-0.5 font-semibold">Analista de Processos e Suporte Técnico</p>
+          <p className="mt-0.5 font-semibold">{editorialText("product-demos.004", "Analista de Processos e Suporte Técnico")}</p>
           <p className="mt-1 text-muted-foreground">
-            <Editable>e-mail</Editable> · <Editable>telefone</Editable> · <Editable>cidade</Editable> · <Editable>LinkedIn</Editable>
+            <Editable>{editorialText("product-demos.005", "e-mail")}</Editable> {editorialText("product-demos.006", "·")}<Editable>{editorialText("product-demos.007", "telefone")}</Editable> {editorialText("product-demos.008", "·")}<Editable>{editorialText("product-demos.009", "cidade")}</Editable> {editorialText("product-demos.010", "·")}<Editable>{editorialText("product-demos.011", "LinkedIn")}</Editable>
           </p>
         </header>
       ) : (
@@ -176,34 +177,34 @@ function CvPage({ page, plain = false }: { page: number; plain?: boolean }) {
           <span className="font-semibold">
             <Editable>{founderName()}</Editable>
           </span>
-          <span>Currículo</span>
+          <span>{editorialText("product-demos.012", "Currículo")}</span>
         </header>
       )}
 
       <div className="flex-1">
         {page === 1 ? (
           <>
-            <CvSection title="Resumo profissional" plain={plain}>
+            <CvSection title={editorialText("product-demos.013", "Resumo profissional")} plain={plain}>
               <p>{FOUNDER.summary}</p>
             </CvSection>
-            <CvSection title="Competências técnicas" plain={plain}>
-              <p>Suporte técnico · Análise de processos · Organização de informações · Sistemas · Dados</p>
+            <CvSection title={editorialText("product-demos.014", "Competências técnicas")} plain={plain}>
+              <p>{editorialText("product-demos.015", "Suporte técnico · Análise de processos · Organização de informações · Sistemas · Dados")}</p>
             </CvSection>
-            <CvSection title="Experiência profissional" plain={plain}>
+            <CvSection title={editorialText("product-demos.016", "Experiência profissional")} plain={plain}>
               {CV_EXPERIENCE.map((e) => (
                 <div key={e.role} className="mt-2 first:mt-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <p className="font-semibold">
-                      {e.role} — <Editable>Empresa</Editable>
+                      {e.role} {editorialText("product-demos.017", "—")}<Editable>{editorialText("product-demos.018", "Empresa")}</Editable>
                     </p>
                     <p className="text-muted-foreground">
-                      <Editable>mm/aaaa</Editable> – <Editable>mm/aaaa</Editable>
+                      <Editable>{editorialText("product-demos.019", "mm/aaaa")}</Editable> {editorialText("product-demos.020", "–")}<Editable>{editorialText("product-demos.021", "mm/aaaa")}</Editable>
                     </p>
                   </div>
                   <ul className="mt-0.5 space-y-0.5">
                     {e.bullets.map((b) => (
                       <li key={b} className="flex gap-1.5">
-                        <span aria-hidden>•</span> {b}
+                        <span aria-hidden>{editorialText("product-demos.022", "•")}</span> {b}
                       </li>
                     ))}
                   </ul>
@@ -213,29 +214,29 @@ function CvPage({ page, plain = false }: { page: number; plain?: boolean }) {
           </>
         ) : (
           <>
-            <CvSection title="Formação acadêmica" plain={plain}>
+            <CvSection title={editorialText("product-demos.023", "Formação acadêmica")} plain={plain}>
               <p className="font-semibold">{FOUNDER.education}</p>
               <p className="text-muted-foreground">
-                <Editable>Instituição</Editable> · <Editable>ano de conclusão</Editable>
+                <Editable>{editorialText("product-demos.024", "Instituição")}</Editable> {editorialText("product-demos.025", "·")}<Editable>{editorialText("product-demos.026", "ano de conclusão")}</Editable>
               </p>
             </CvSection>
-            <CvSection title="Competências comportamentais" plain={plain}>
-              <p>Resolução de problemas · Melhoria contínua · Atendimento a pessoas · Comunicação</p>
+            <CvSection title={editorialText("product-demos.027", "Competências comportamentais")} plain={plain}>
+              <p>{editorialText("product-demos.028", "Resolução de problemas · Melhoria contínua · Atendimento a pessoas · Comunicação")}</p>
             </CvSection>
-            <CvSection title="Ferramentas" plain={plain}>
+            <CvSection title={editorialText("product-demos.029", "Ferramentas")} plain={plain}>
               <p>
-                <Editable>ferramentas confirmadas pelo cliente</Editable>
+                <Editable>{editorialText("product-demos.030", "ferramentas confirmadas pelo cliente")}</Editable>
               </p>
             </CvSection>
-            <CvSection title="Cursos e certificações" plain={plain}>
-              <p className="text-muted-foreground">Incluídos somente quando informados e confirmados.</p>
+            <CvSection title={editorialText("product-demos.031", "Cursos e certificações")} plain={plain}>
+              <p className="text-muted-foreground">{editorialText("product-demos.032", "Incluídos somente quando informados e confirmados.")}</p>
             </CvSection>
-            <CvSection title="Idiomas" plain={plain}>
+            <CvSection title={editorialText("product-demos.033", "Idiomas")} plain={plain}>
               <p>
-                <Editable>idioma · nível</Editable>
+                <Editable>{editorialText("product-demos.034", "idioma · nível")}</Editable>
               </p>
             </CvSection>
-            <CvSection title="Interesses profissionais" plain={plain}>
+            <CvSection title={editorialText("product-demos.035", "Interesses profissionais")} plain={plain}>
               <p>{FOUNDER.interests.join(" · ")}</p>
             </CvSection>
           </>
@@ -245,7 +246,7 @@ function CvPage({ page, plain = false }: { page: number; plain?: boolean }) {
       <footer className="mt-5 flex items-center justify-between border-t border-foreground/10 pt-2 text-[0.6rem] text-muted-foreground">
         <span>{plain ? "Arquivo de candidatura" : "Prévia visual"}</span>
         <span>
-          Página {page} de {CV_PAGES}
+          {editorialText("product-demos.036", "Página")}{page} {editorialText("product-demos.037", "de")}{CV_PAGES}
         </span>
       </footer>
     </article>
@@ -257,34 +258,34 @@ const ATS = ["Uma coluna", "Seções convencionais", "Texto selecionável", "Con
 const CAREER_STAGES = [
   {
     id: "inicio",
-    label: "Início de carreira",
+    label: editorialText("product-demos.038", "Início de carreira"),
     order: ["Resumo e objetivo", "Formação", "Cursos e projetos acadêmicos", "Competências", "Estágios e voluntariado"],
-    tip: "A formação e os projetos vêm antes: mostram potencial quando a experiência ainda é curta.",
+    tip: editorialText("product-demos.039", "A formação e os projetos vêm antes: mostram potencial quando a experiência ainda é curta."),
   },
   {
     id: "experiente",
-    label: "Experiente",
+    label: editorialText("product-demos.040", "Experiente"),
     order: ["Resumo profissional", "Experiências", "Competências", "Formação", "Cursos e idiomas"],
-    tip: "As experiências lideram, com atividades e conhecimentos aplicados em cada função.",
+    tip: editorialText("product-demos.041", "As experiências lideram, com atividades e conhecimentos aplicados em cada função."),
   },
   {
     id: "especialista",
-    label: "Especialista",
+    label: editorialText("product-demos.042", "Especialista"),
     order: ["Resumo de especialidade", "Áreas de atuação", "Experiências relevantes", "Certificações e publicações", "Formação"],
-    tip: "A especialidade ganha destaque e só entra o que reforça a área de atuação.",
+    tip: editorialText("product-demos.043", "A especialidade ganha destaque e só entra o que reforça a área de atuação."),
   },
   {
     id: "transicao",
-    label: "Em transição",
+    label: editorialText("product-demos.044", "Em transição"),
     order: ["Objetivo na nova área", "Competências transferíveis", "Cursos na nova área", "Experiências conectadas", "Formação"],
-    tip: "O foco está no que conecta a trajetória anterior à nova direção — sem inventar experiência.",
+    tip: editorialText("product-demos.045", "O foco está no que conecta a trajetória anterior à nova direção — sem inventar experiência."),
   },
 ] as const;
 
 const JOBS = [
   {
     id: "processos",
-    label: "Analista de processos",
+    label: editorialText("product-demos.046", "Analista de processos"),
     text: ["Buscamos pessoa para ", "mapear processos", ", propor ", "melhoria contínua", " e apoiar na ", "resolução de problemas", " operacionais. Desejável trabalhar com ", "indicadores e dados", ". Diferencial: ", "certificação Lean", "."],
     keys: [
       { k: "Mapeamento de processos", ok: true },
@@ -293,11 +294,11 @@ const JOBS = [
       { k: "Indicadores e dados", ok: "partial" as const },
       { k: "Certificação Lean", ok: false },
     ],
-    summary: "Profissional com formação em Análise e Desenvolvimento de Sistemas e experiência em análise de processos, resolução de problemas e melhoria contínua em rotinas operacionais.",
+    summary: editorialText("product-demos.047", "Profissional com formação em Análise e Desenvolvimento de Sistemas e experiência em análise de processos, resolução de problemas e melhoria contínua em rotinas operacionais."),
   },
   {
     id: "suporte",
-    label: "Suporte técnico",
+    label: editorialText("product-demos.048", "Suporte técnico"),
     text: ["Vaga para ", "atendimento a usuários", ", ", "registro de chamados", " e ", "diagnóstico de problemas", " em ", "sistemas de TI", ". Desejável ", "inglês avançado", "."],
     keys: [
       { k: "Atendimento a usuários", ok: true },
@@ -306,11 +307,11 @@ const JOBS = [
       { k: "Sistemas de TI", ok: true },
       { k: "Inglês avançado", ok: false },
     ],
-    summary: "Profissional de suporte técnico com experiência no atendimento a usuários, registro e acompanhamento de solicitações e diagnóstico de problemas, com formação em sistemas.",
+    summary: editorialText("product-demos.049", "Profissional de suporte técnico com experiência no atendimento a usuários, registro e acompanhamento de solicitações e diagnóstico de problemas, com formação em sistemas."),
   },
   {
     id: "administrativo",
-    label: "Assistente administrativo",
+    label: editorialText("product-demos.050", "Assistente administrativo"),
     text: ["Procuramos apoio em ", "rotinas administrativas", ", ", "organização de informações", " e ", "atendimento", ". Atividades de ", "controle de documentos", ". Requisito: ", "pacote de escritório avançado", "."],
     keys: [
       { k: "Rotinas administrativas", ok: true },
@@ -319,7 +320,7 @@ const JOBS = [
       { k: "Controle de documentos", ok: "partial" as const },
       { k: "Pacote de escritório avançado", ok: false },
     ],
-    summary: "Profissional com experiência em rotinas administrativas e operacionais, organização de informações e atendimento a pessoas, com foco em processos e melhoria contínua.",
+    summary: editorialText("product-demos.051", "Profissional com experiência em rotinas administrativas e operacionais, organização de informações e atendimento a pessoas, com foco em processos e melhoria contínua."),
   },
 ] as const;
 
@@ -341,10 +342,10 @@ function VitaDemo() {
         value={view}
         onChange={setView}
         options={[
-          { id: "cv", label: "Currículo", icon: <FileText /> },
-          { id: "perfil", label: "Estrutura por perfil", icon: <Users /> },
-          { id: "compare", label: "Antes × depois", icon: <Sparkles /> },
-          { id: "job", label: "Adaptar à vaga", icon: <Check /> },
+          { id: "cv", label: editorialText("product-demos.052", "Currículo"), icon: <FileText /> },
+          { id: "perfil", label: editorialText("product-demos.053", "Estrutura por perfil"), icon: <Users /> },
+          { id: "compare", label: editorialText("product-demos.054", "Antes × depois"), icon: <Sparkles /> },
+          { id: "job", label: editorialText("product-demos.055", "Adaptar à vaga"), icon: <Check /> },
         ]}
       />
 
@@ -379,8 +380,8 @@ function VitaDemo() {
                 value={plain ? "ats" : "visual"}
                 onChange={(v) => setPlain(v === "ats")}
                 options={[
-                  { id: "visual", label: "Prévia visual" },
-                  { id: "ats", label: "Arquivo ATS" },
+                  { id: "visual", label: editorialText("product-demos.056", "Prévia visual") },
+                  { id: "ats", label: editorialText("product-demos.057", "Arquivo ATS") },
                 ]}
               />
               <button type="button" onClick={() => setAll((a) => !a)} className="press rounded-full bg-muted px-2.5 py-1 text-[0.68rem] font-semibold hover:text-foreground">
@@ -405,8 +406,7 @@ function VitaDemo() {
               ))}
             </ul>
             <p className="mt-3 text-xs text-muted-foreground">
-              Na entrega: PDF com texto selecionável, pronto para enviar e imprimir. Versão editável em DOCX quando prevista na solução.
-            </p>
+              {editorialText("product-demos.058", "Na entrega: PDF com texto selecionável, pronto para enviar e imprimir. Versão editável em DOCX quando prevista na solução.")}</p>
           </div>
         </Fade>
       )}
@@ -416,7 +416,7 @@ function VitaDemo() {
           <Seg size="sm" label="Momento de carreira" value={stage} onChange={setStage} options={CAREER_STAGES.map((s) => ({ id: s.id, label: s.label }))} />
           <div className="grid gap-4 md:grid-cols-[1fr_0.9fr]">
             <ol key={stage} className="space-y-2 rounded-2xl border border-border bg-card p-5">
-              <Kicker className="mb-3">Ordem das seções</Kicker>
+              <Kicker className="mb-3">{editorialText("product-demos.059", "Ordem das seções")}</Kicker>
               {currentStage.order.map((s, i) => (
                 <li
                   key={s}
@@ -435,7 +435,7 @@ function VitaDemo() {
                 <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aqua">{currentStage.label}</p>
                 <p key={stage} className="swap-in mt-3 font-display text-2xl leading-snug">{currentStage.tip}</p>
               </div>
-              <p className="text-xs text-deep-muted">A mesma base técnica, organizada de acordo com o momento e o objetivo de cada pessoa.</p>
+              <p className="text-xs text-deep-muted">{editorialText("product-demos.060", "A mesma base técnica, organizada de acordo com o momento e o objetivo de cada pessoa.")}</p>
             </div>
           </div>
         </Fade>
@@ -445,8 +445,8 @@ function VitaDemo() {
         <Fade k="compare" className="flex flex-col gap-4">
           <div className="grid items-stretch gap-3 md:grid-cols-[1fr_auto_1fr]">
             <div className="rounded-2xl border border-dashed border-foreground/25 bg-muted/60 p-5">
-              <Kicker>Descrição genérica</Kicker>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Responsável pelo suporte. Atendimento de chamados. Ajudava em outras tarefas quando precisava.</p>
+              <Kicker>{editorialText("product-demos.061", "Descrição genérica")}</Kicker>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{editorialText("product-demos.062", "Responsável pelo suporte. Atendimento de chamados. Ajudava em outras tarefas quando precisava.")}</p>
             </div>
             <div className="grid place-items-center">
               <span className="grid size-9 place-items-center rounded-full bg-aqua text-deep">
@@ -455,30 +455,26 @@ function VitaDemo() {
               </span>
             </div>
             <div className="rounded-2xl border border-aqua/50 bg-card p-5 shadow-soft">
-              <Kicker className="text-aqua-ink dark:text-aqua">Descrição estruturada</Kicker>
+              <Kicker className="text-aqua-ink dark:text-aqua">{editorialText("product-demos.063", "Descrição estruturada")}</Kicker>
               <p key={rewritten} className="mt-3 text-sm leading-relaxed">
-                <mark className="type-in inline rounded bg-aqua/25 px-0.5 text-foreground">Prestou suporte técnico</mark> a usuários,{" "}
+                <mark className="type-in inline rounded bg-aqua/25 px-0.5 text-foreground">{editorialText("product-demos.064", "Prestou suporte técnico")}</mark> {editorialText("product-demos.065", "a usuários,")}{" "}
                 <mark className="type-in inline rounded bg-sage/35 px-0.5 text-foreground" style={{ animationDelay: "350ms" }}>
-                  registrando e acompanhando cada solicitação até a solução
-                </mark>
-                , e{" "}
+                  {editorialText("product-demos.066", "registrando e acompanhando cada solicitação até a solução")}</mark>
+                {editorialText("product-demos.067", ", e")}{" "}
                 <mark className="type-in inline rounded bg-peach/35 px-0.5 text-foreground" style={{ animationDelay: "700ms" }}>
-                  identificou causas recorrentes para propor ajustes no processo
-                </mark>
-                .
-              </p>
+                  {editorialText("product-demos.068", "identificou causas recorrentes para propor ajustes no processo")}</mark>
+                {editorialText("product-demos.069", ".")}</p>
               <div className="mt-4 flex flex-wrap gap-3 text-[0.62rem] font-semibold text-muted-foreground">
-                <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-aqua" /> Atividade</span>
-                <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-sage" /> Responsabilidade</span>
-                <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-peach" /> Conhecimento aplicado</span>
+                <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-aqua" /> {editorialText("product-demos.070", "Atividade")}</span>
+                <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-sage" /> {editorialText("product-demos.071", "Responsabilidade")}</span>
+                <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-peach" /> {editorialText("product-demos.072", "Conhecimento aplicado")}</span>
               </div>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">O mesmo histórico, com mais clareza e contexto. Resultados e números entram apenas quando são reais.</p>
+            <p className="text-xs text-muted-foreground">{editorialText("product-demos.073", "O mesmo histórico, com mais clareza e contexto. Resultados e números entram apenas quando são reais.")}</p>
             <button type="button" onClick={() => setRewritten((r) => r + 1)} className="press inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold">
-              <RotateCcw className="size-3.5" /> Reescrever de novo
-            </button>
+              <RotateCcw className="size-3.5" /> {editorialText("product-demos.074", "Reescrever de novo")}</button>
           </div>
         </Fade>
       )}
@@ -487,11 +483,11 @@ function VitaDemo() {
         <Fade k="job" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Seg size="sm" label="Vagas de exemplo" value={job} onChange={setJob} options={JOBS.map((j) => ({ id: j.id, label: j.label }))} />
-            <DemoTag>Vaga fictícia</DemoTag>
+            <DemoTag>{editorialText("product-demos.075", "Vaga fictícia")}</DemoTag>
           </div>
           <Fade k={job} className="grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-dashed border-foreground/25 bg-muted/50 p-5">
-              <Kicker>1 · Requisitos da vaga</Kicker>
+              <Kicker>{editorialText("product-demos.076", "1 · Requisitos da vaga")}</Kicker>
               <p className="mt-3 text-sm leading-relaxed">
                 {currentJob.text.map((t, i) =>
                   i % 2 === 1 ? (
@@ -503,30 +499,29 @@ function VitaDemo() {
               </p>
             </div>
             <div className="rounded-2xl border border-border bg-card p-5">
-              <Kicker>2 · Requisitos × trajetória real</Kicker>
+              <Kicker>{editorialText("product-demos.077", "2 · Requisitos × trajetória real")}</Kicker>
               <ul className="mt-3 space-y-1.5">
                 {currentJob.keys.map(({ k, ok }) => (
                   <li key={k} className="flex items-center justify-between gap-3 rounded-xl bg-muted/60 px-3 py-1.5 text-[0.8rem]">
                     <span className="font-medium">{k}</span>
                     {ok === true ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[0.7rem] font-semibold text-aqua-ink dark:text-aqua"><Check className="size-3.5" /> Conecta</span>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[0.7rem] font-semibold text-aqua-ink dark:text-aqua"><Check className="size-3.5" /> {editorialText("product-demos.078", "Conecta")}</span>
                     ) : ok === "partial" ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[0.7rem] font-semibold text-muted-foreground"><Minus className="size-3.5" /> Confirmar</span>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[0.7rem] font-semibold text-muted-foreground"><Minus className="size-3.5" /> {editorialText("product-demos.079", "Confirmar")}</span>
                     ) : (
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[0.7rem] font-semibold text-muted-foreground"><X className="size-3.5" /> Não consta</span>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[0.7rem] font-semibold text-muted-foreground"><X className="size-3.5" /> {editorialText("product-demos.080", "Não consta")}</span>
                     )}
                   </li>
                 ))}
               </ul>
             </div>
             <div className="rounded-2xl bg-deep p-5 text-deep-foreground md:col-span-2">
-              <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aqua">3 · Resumo direcionado</p>
+              <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aqua">{editorialText("product-demos.081", "3 · Resumo direcionado")}</p>
               <p className="mt-2 text-sm leading-relaxed">{currentJob.summary}</p>
             </div>
           </Fade>
           <p className="text-xs text-muted-foreground">
-            Só entra o que existe na sua trajetória: o que não consta não é inventado. Um bom currículo comunica melhor suas qualificações, mas não garante contratação.
-          </p>
+            {editorialText("product-demos.082", "Só entra o que existe na sua trajetória: o que não consta não é inventado. Um bom currículo comunica melhor suas qualificações, mas não garante contratação.")}</p>
         </Fade>
       )}
     </div>
@@ -561,10 +556,10 @@ function FakeQr({ className }: { className?: string }) {
 /* ---------------------------------------------------------------- Perfil */
 
 const PROFILE_SECTIONS = [
-  { id: "sobre", label: "Sobre" },
-  { id: "trajetoria", label: "Trajetória" },
-  { id: "competencias", label: "Competências" },
-  { id: "compartilhar", label: "Compartilhar" },
+  { id: "sobre", label: editorialText("product-demos.083", "Sobre") },
+  { id: "trajetoria", label: editorialText("product-demos.084", "Trajetória") },
+  { id: "competencias", label: editorialText("product-demos.085", "Competências") },
+  { id: "compartilhar", label: editorialText("product-demos.086", "Compartilhar") },
 ] as const;
 
 function Portrait({ className }: { className?: string }) {
@@ -597,8 +592,8 @@ function PerfilDemo() {
           value={device}
           onChange={setDevice}
           options={[
-            { id: "desktop", label: "Computador", icon: <Monitor /> },
-            { id: "mobile", label: "Celular", icon: <Smartphone /> },
+            { id: "desktop", label: editorialText("product-demos.087", "Computador"), icon: <Monitor /> },
+            { id: "mobile", label: editorialText("product-demos.088", "Celular"), icon: <Smartphone /> },
           ]}
         />
         <Seg size="sm" label="Seções da página" value={active} onChange={go} options={PROFILE_SECTIONS} />
@@ -614,7 +609,7 @@ function PerfilDemo() {
           {mobile ? <span className="mx-auto h-1.5 w-14 rounded-full bg-foreground/15" /> : <Globe className="size-3.5 text-muted-foreground" />}
           {!mobile && (
             <span className="truncate text-[0.68rem] font-semibold text-muted-foreground">
-              esentora.com/<Editable>seu-nome</Editable>
+              {editorialText("product-demos.089", "esentora.com/")}<Editable>{editorialText("product-demos.090", "seu-nome")}</Editable>
             </span>
           )}
         </div>
@@ -636,7 +631,7 @@ function PerfilDemo() {
           </div>
           <div className="space-y-7 p-5">
             <section data-sec="trajetoria">
-              <h5 className="eyebrow">Linha do tempo</h5>
+              <h5 className="eyebrow">{editorialText("product-demos.091", "Linha do tempo")}</h5>
               <ol className={cn("relative mt-4", mobile ? "space-y-3 border-l border-aqua/50 pl-4" : "grid grid-cols-4 gap-2")}>
                 {!mobile && <span className="absolute left-3 right-3 top-[11px] h-px bg-aqua/50" aria-hidden />}
                 {FOUNDER.journey.map((j, i) => (
@@ -652,14 +647,14 @@ function PerfilDemo() {
                     <p className={cn("text-[0.58rem] font-bold uppercase tracking-[0.14em] text-aqua-ink dark:text-aqua", !mobile && "mt-2")}>{j.kind}</p>
                     <p className="text-[0.8rem] font-semibold leading-snug">{j.title}</p>
                     <p className="text-[0.68rem] text-muted-foreground">
-                      <Editable>período</Editable>
+                      <Editable>{editorialText("product-demos.092", "período")}</Editable>
                     </p>
                   </li>
                 ))}
               </ol>
             </section>
             <section data-sec="competencias">
-              <h5 className="eyebrow">Competências e especialidades</h5>
+              <h5 className="eyebrow">{editorialText("product-demos.093", "Competências e especialidades")}</h5>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {FOUNDER.skills.map((s) => (
                   <span key={s} className="rounded-full bg-aqua/15 px-2.5 py-1 text-xs font-semibold transition-transform duration-300 hover:-translate-y-0.5">{s}</span>
@@ -669,22 +664,22 @@ function PerfilDemo() {
                 <GraduationCap className="size-5 shrink-0 text-aqua-ink dark:text-aqua" />
                 <div>
                   <p className="text-sm font-semibold">{FOUNDER.education}</p>
-                  <p className="text-xs text-muted-foreground"><Editable>instituição</Editable></p>
+                  <p className="text-xs text-muted-foreground"><Editable>{editorialText("product-demos.094", "instituição")}</Editable></p>
                 </div>
               </div>
             </section>
             <section data-sec="compartilhar" className="pb-4">
-              <h5 className="eyebrow">Compartilhar</h5>
+              <h5 className="eyebrow">{editorialText("product-demos.095", "Compartilhar")}</h5>
               <div className={cn("mt-3 grid items-center gap-4 rounded-2xl bg-deep p-4 text-deep-foreground", !mobile && "sm:grid-cols-[auto_1fr]")}>
                 <FakeQr className={cn("w-28 ring-1 ring-deep-foreground/20", mobile && "mx-auto")} />
                 <div className={cn(mobile && "text-center")}>
-                  <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aqua">Endereço próprio</p>
-                  <p className="mt-1 font-display text-xl">esentora.com/<span className="italic">seu-nome</span></p>
-                  <p className="mt-2 text-xs text-deep-muted">No cartão, no e-mail ou na apresentação: quem escaneia chega direto à sua página.</p>
+                  <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aqua">{editorialText("product-demos.096", "Endereço próprio")}</p>
+                  <p className="mt-1 font-display text-xl">{editorialText("product-demos.097", "esentora.com/")}<span className="italic">{editorialText("product-demos.098", "seu-nome")}</span></p>
+                  <p className="mt-2 text-xs text-deep-muted">{editorialText("product-demos.099", "No cartão, no e-mail ou na apresentação: quem escaneia chega direto à sua página.")}</p>
                   <div className={cn("mt-3 flex gap-2", mobile && "justify-center")}>
                     {[
-                      { i: <Mail className="size-4" />, t: "E-mail" },
-                      { i: <Linkedin className="size-4" />, t: "LinkedIn" },
+                      { i: <Mail className="size-4" />, t: editorialText("product-demos.100", "E-mail") },
+                      { i: <Linkedin className="size-4" />, t: editorialText("product-demos.101", "LinkedIn") },
                     ].map((b) => (
                       <span key={b.t} className="inline-flex items-center gap-1.5 rounded-full bg-deep-foreground/10 px-3 py-1.5 text-[0.68rem] font-semibold">
                         {b.i}
@@ -698,7 +693,7 @@ function PerfilDemo() {
           </div>
         </div>
       </div>
-      <p className="text-center text-xs text-muted-foreground">Um único endereço para compartilhar sua trajetória — no celular e no computador. QR Code ilustrativo; o real é gerado na entrega.</p>
+      <p className="text-center text-xs text-muted-foreground">{editorialText("product-demos.102", "Um único endereço para compartilhar sua trajetória — no celular e no computador. QR Code ilustrativo; o real é gerado na entrega.")}</p>
     </div>
   );
 }
@@ -773,7 +768,7 @@ function PosterArt() {
     <div className="flex h-full items-center justify-center gap-3 p-4">
       <div className="flex h-[85%] aspect-[3/4] flex-col justify-between rounded-lg bg-deep p-2 text-deep-foreground shadow-soft">
         <span className="size-4 rounded-full bg-peach" />
-        <span className="font-display text-sm italic leading-none">Encontro</span>
+        <span className="font-display text-sm italic leading-none">{editorialText("product-demos.103", "Encontro")}</span>
       </div>
       <div className="flex h-[70%] aspect-square items-center justify-center rounded-lg bg-aqua/30">
         <span className="size-6 rotate-45 rounded-sm border-2 border-deep/60" />
@@ -800,82 +795,82 @@ type Project = {
 const PROJECTS: Project[] = [
   {
     id: "tencolors",
-    title: "TEN COLORS",
+    title: editorialText("product-demos.104", "TEN COLORS"),
     area: "Tecnologia",
     founder: true,
     art: PaintArt,
-    context: "Projeto relacionado a uma loja de tintas.",
-    goal: "Sistema de gestão e relacionamento.",
-    challenge: <Editable>a confirmar com o fundador</Editable>,
-    role: <Editable>a confirmar com o fundador</Editable>,
+    context: editorialText("product-demos.105", "Projeto relacionado a uma loja de tintas."),
+    goal: editorialText("product-demos.106", "Sistema de gestão e relacionamento."),
+    challenge: <Editable>{editorialText("product-demos.107", "a confirmar com o fundador")}</Editable>,
+    role: <Editable>{editorialText("product-demos.108", "a confirmar com o fundador")}</Editable>,
     process: ["Etapas a confirmar com o fundador"],
     tools: ["Gestão", "Relacionamento com clientes"],
-    result: <Editable>preenchido apenas com dados reais</Editable>,
+    result: <Editable>{editorialText("product-demos.109", "preenchido apenas com dados reais")}</Editable>,
   },
   {
     id: "processo",
-    title: "Mapeamento de um processo administrativo",
+    title: editorialText("product-demos.110", "Mapeamento de um processo administrativo"),
     area: "Administrativo",
     art: FlowArt,
-    context: "Uma rotina com etapas pouco claras e retrabalho frequente.",
-    goal: "Tornar o fluxo visível e identificar onde ajustar.",
-    challenge: "Cada pessoa executava a rotina de um jeito, sem registro comum.",
-    role: "Levantamento das etapas, conversa com as pessoas envolvidas e proposta de melhoria.",
+    context: editorialText("product-demos.111", "Uma rotina com etapas pouco claras e retrabalho frequente."),
+    goal: editorialText("product-demos.112", "Tornar o fluxo visível e identificar onde ajustar."),
+    challenge: editorialText("product-demos.113", "Cada pessoa executava a rotina de um jeito, sem registro comum."),
+    role: editorialText("product-demos.114", "Levantamento das etapas, conversa com as pessoas envolvidas e proposta de melhoria."),
     process: ["Entrevistas", "Desenho do fluxo", "Pontos de retrabalho", "Proposta"],
     tools: ["Análise de processos", "Fluxogramas", "Melhoria contínua"],
-    result: "Fluxo documentado e compartilhado com a equipe.",
+    result: editorialText("product-demos.115", "Fluxo documentado e compartilhado com a equipe."),
   },
   {
     id: "suporte",
-    title: "Organização da base de atendimento",
+    title: editorialText("product-demos.116", "Organização da base de atendimento"),
     area: "Tecnologia",
     art: BoardArt,
-    context: "Solicitações recorrentes registradas de forma dispersa.",
-    goal: "Acompanhar cada caso até a solução.",
-    challenge: "Sem categorias, era difícil perceber problemas repetidos.",
-    role: "Padronização das categorias e acompanhamento das soluções.",
+    context: editorialText("product-demos.117", "Solicitações recorrentes registradas de forma dispersa."),
+    goal: editorialText("product-demos.118", "Acompanhar cada caso até a solução."),
+    challenge: editorialText("product-demos.119", "Sem categorias, era difícil perceber problemas repetidos."),
+    role: editorialText("product-demos.120", "Padronização das categorias e acompanhamento das soluções."),
     process: ["Levantamento", "Categorias", "Acompanhamento", "Revisão"],
     tools: ["Suporte técnico", "Resolução de problemas", "Atendimento"],
-    result: "Casos organizados por categoria, com histórico de solução.",
+    result: editorialText("product-demos.121", "Casos organizados por categoria, com histórico de solução."),
   },
   {
     id: "trilha",
-    title: "Trilha de formação para novos colaboradores",
+    title: editorialText("product-demos.122", "Trilha de formação para novos colaboradores"),
     area: "Educacional",
     art: PathArt,
-    context: "Pessoas novas aprendiam a rotina de forma desigual.",
-    goal: "Criar uma sequência clara de aprendizado.",
-    challenge: "Conteúdos espalhados e sem ordem definida.",
-    role: "Organização dos conteúdos e definição das etapas.",
+    context: editorialText("product-demos.123", "Pessoas novas aprendiam a rotina de forma desigual."),
+    goal: editorialText("product-demos.124", "Criar uma sequência clara de aprendizado."),
+    challenge: editorialText("product-demos.125", "Conteúdos espalhados e sem ordem definida."),
+    role: editorialText("product-demos.126", "Organização dos conteúdos e definição das etapas."),
     process: ["Mapeamento de conteúdos", "Sequência", "Materiais", "Avaliação"],
     tools: ["Didática", "Organização de conteúdo", "Comunicação"],
-    result: "Uma trilha única, revisada com a equipe.",
+    result: editorialText("product-demos.127", "Uma trilha única, revisada com a equipe."),
   },
   {
     id: "diagnostico",
-    title: "Diagnóstico para um pequeno negócio",
+    title: editorialText("product-demos.128", "Diagnóstico para um pequeno negócio"),
     area: "Consultoria",
     art: ChartArt,
-    context: "Um negócio local com informações espalhadas em controles diferentes.",
-    goal: "Reunir os dados e apontar prioridades.",
-    challenge: "Separar o essencial do acessório com poucos dados.",
-    role: "Coleta, organização e apresentação das prioridades.",
+    context: editorialText("product-demos.129", "Um negócio local com informações espalhadas em controles diferentes."),
+    goal: editorialText("product-demos.130", "Reunir os dados e apontar prioridades."),
+    challenge: editorialText("product-demos.131", "Separar o essencial do acessório com poucos dados."),
+    role: editorialText("product-demos.132", "Coleta, organização e apresentação das prioridades."),
     process: ["Escuta", "Coleta de dados", "Análise", "Recomendações"],
     tools: ["Dados", "Análise", "Apresentação"],
-    result: "Relatório com prioridades acordadas com o cliente.",
+    result: editorialText("product-demos.133", "Relatório com prioridades acordadas com o cliente."),
   },
   {
     id: "evento",
-    title: "Identidade de um encontro comunitário",
+    title: editorialText("product-demos.134", "Identidade de um encontro comunitário"),
     area: "Criativo",
     art: PosterArt,
-    context: "Um encontro local precisava de uma comunicação reconhecível.",
-    goal: "Criar peças coerentes para divulgar o evento.",
-    challenge: "Pouco tempo e muitos formatos diferentes.",
-    role: "Conceito visual e adaptação das peças.",
+    context: editorialText("product-demos.135", "Um encontro local precisava de uma comunicação reconhecível."),
+    goal: editorialText("product-demos.136", "Criar peças coerentes para divulgar o evento."),
+    challenge: editorialText("product-demos.137", "Pouco tempo e muitos formatos diferentes."),
+    role: editorialText("product-demos.138", "Conceito visual e adaptação das peças."),
     process: ["Conceito", "Peças principais", "Adaptações", "Entrega"],
     tools: ["Criação", "Comunicação visual", "Organização"],
-    result: "Conjunto de peças com a mesma linguagem visual.",
+    result: editorialText("product-demos.139", "Conjunto de peças com a mesma linguagem visual."),
   },
 ];
 
@@ -896,7 +891,7 @@ function ProjectFrame({ p, frame }: { p: Project; frame: number }) {
   return (
     <div className="flex h-full items-center justify-center p-4">
       <div className="max-w-sm rounded-xl bg-deep px-5 py-4 text-center text-deep-foreground shadow-soft">
-        <p className="text-[0.58rem] font-bold uppercase tracking-[0.16em] text-aqua">Resultado</p>
+        <p className="text-[0.58rem] font-bold uppercase tracking-[0.16em] text-aqua">{editorialText("product-demos.140", "Resultado")}</p>
         <p className="mt-1 text-sm">{p.result}</p>
       </div>
     </div>
@@ -929,8 +924,7 @@ function PortfolioDemo() {
               <ProjectFrame p={p} frame={frame} />
             </Fade>
             <button type="button" onClick={() => setOpen(null)} className="press absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-card px-3 py-1.5 text-xs font-semibold shadow-soft">
-              <ArrowLeft className="size-3.5" /> Todos os projetos
-            </button>
+              <ArrowLeft className="size-3.5" /> {editorialText("product-demos.141", "Todos os projetos")}</button>
             <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5" role="tablist" aria-label="Imagens do projeto">
               {["Visão geral", "Processo", "Resultado"].map((f, i) => (
                 <button
@@ -948,7 +942,7 @@ function PortfolioDemo() {
           <div className="p-5">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aqua-ink dark:text-aqua">{p.area}</p>
-              {p.founder ? <Chip className="text-[0.6rem]">Projeto do fundador</Chip> : <DemoTag className="py-0.5">Demonstrativo</DemoTag>}
+              {p.founder ? <Chip className="text-[0.6rem]">{editorialText("product-demos.142", "Projeto do fundador")}</Chip> : <DemoTag className="py-0.5">{editorialText("product-demos.143", "Demonstrativo")}</DemoTag>}
             </div>
             <h4 className="mt-1 font-display text-3xl leading-tight">{p.title}</h4>
             <dl className="mt-4 grid gap-2.5 text-sm sm:grid-cols-2">
@@ -967,20 +961,19 @@ function PortfolioDemo() {
               ))}
             </dl>
             <div className="mt-3 rounded-xl bg-muted/60 p-3">
-              <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">Ferramentas e conhecimentos aplicados</p>
+              <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">{editorialText("product-demos.144", "Ferramentas e conhecimentos aplicados")}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {p.tools.map((t) => (
                   <Chip key={t}>{t}</Chip>
                 ))}
               </div>
             </div>
-            {p.founder && <p className="mt-3 text-xs text-muted-foreground">Somente nome e proposta estão confirmados. Os demais campos serão preenchidos com o fundador.</p>}
+            {p.founder && <p className="mt-3 text-xs text-muted-foreground">{editorialText("product-demos.145", "Somente nome e proposta estão confirmados. Os demais campos serão preenchidos com o fundador.")}</p>}
             <div className="mt-5 flex justify-between">
               <button type="button" onClick={() => step(-1)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                <ChevronLeft className="size-4" /> Anterior
-              </button>
+                <ChevronLeft className="size-4" /> {editorialText("product-demos.146", "Anterior")}</button>
               <button type="button" onClick={() => step(1)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                Próximo <ChevronRight className="size-4" />
+                {editorialText("product-demos.147", "Próximo")}<ChevronRight className="size-4" />
               </button>
             </div>
           </div>
@@ -1003,11 +996,11 @@ function PortfolioDemo() {
                     <div className="p-4">
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">{pr.area}</p>
-                        {pr.founder && <span className="text-[0.58rem] font-bold uppercase tracking-wider text-aqua-ink dark:text-aqua">Fundador</span>}
+                        {pr.founder && <span className="text-[0.58rem] font-bold uppercase tracking-wider text-aqua-ink dark:text-aqua">{editorialText("product-demos.148", "Fundador")}</span>}
                       </div>
                       <p className="mt-1 font-semibold leading-snug">{pr.title}</p>
                       <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-aqua-ink dark:text-aqua">
-                        Abrir projeto <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                        {editorialText("product-demos.149", "Abrir projeto")}<ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                       </span>
                     </div>
                   </button>
@@ -1015,7 +1008,7 @@ function PortfolioDemo() {
               ))}
             </ul>
           </Fade>
-          <p className="text-xs text-muted-foreground">Exceto os marcados como do fundador, os projetos são demonstrativos: mostram como apresentar trabalhos de qualquer área com contexto.</p>
+          <p className="text-xs text-muted-foreground">{editorialText("product-demos.150", "Exceto os marcados como do fundador, os projetos são demonstrativos: mostram como apresentar trabalhos de qualquer área com contexto.")}</p>
         </>
       )}
     </div>
@@ -1025,23 +1018,23 @@ function PortfolioDemo() {
 /* ---------------------------------------------------------------- Identidade */
 
 const ID_VIEWS = [
-  { id: "conexoes", label: "Conexões", icon: <Sparkles /> },
-  { id: "biografia", label: "Biografia", icon: <BookOpen /> },
-  { id: "curriculo", label: "Currículo", icon: <FileText /> },
-  { id: "pagina", label: "Página", icon: <Globe /> },
-  { id: "portfolio", label: "Portfólio", icon: <FolderKanban /> },
-  { id: "qr", label: "QR Code", icon: <QrCode /> },
+  { id: "conexoes", label: editorialText("product-demos.151", "Conexões"), icon: <Sparkles /> },
+  { id: "biografia", label: editorialText("product-demos.152", "Biografia"), icon: <BookOpen /> },
+  { id: "curriculo", label: editorialText("product-demos.153", "Currículo"), icon: <FileText /> },
+  { id: "pagina", label: editorialText("product-demos.154", "Página"), icon: <Globe /> },
+  { id: "portfolio", label: editorialText("product-demos.155", "Portfólio"), icon: <FolderKanban /> },
+  { id: "qr", label: editorialText("product-demos.156", "QR Code"), icon: <QrCode /> },
 ] as const;
 type IdView = (typeof ID_VIEWS)[number]["id"];
 
 const HUB: { label: string; icon: ReactNode; to: IdView; x: number; y: number }[] = [
-  { label: "Currículo", icon: <FileText />, to: "curriculo", x: 50, y: 8 },
-  { label: "Biografia", icon: <BookOpen />, to: "biografia", x: 84, y: 22 },
-  { label: "Experiências", icon: <Briefcase />, to: "curriculo", x: 92, y: 56 },
-  { label: "Projetos", icon: <FolderKanban />, to: "portfolio", x: 74, y: 88 },
-  { label: "QR Code", icon: <QrCode />, to: "qr", x: 26, y: 88 },
-  { label: "Página", icon: <Globe />, to: "pagina", x: 8, y: 56 },
-  { label: "Formação", icon: <GraduationCap />, to: "pagina", x: 16, y: 22 },
+  { label: editorialText("product-demos.157", "Currículo"), icon: <FileText />, to: "curriculo", x: 50, y: 8 },
+  { label: editorialText("product-demos.158", "Biografia"), icon: <BookOpen />, to: "biografia", x: 84, y: 22 },
+  { label: editorialText("product-demos.159", "Experiências"), icon: <Briefcase />, to: "curriculo", x: 92, y: 56 },
+  { label: editorialText("product-demos.160", "Projetos"), icon: <FolderKanban />, to: "portfolio", x: 74, y: 88 },
+  { label: editorialText("product-demos.161", "QR Code"), icon: <QrCode />, to: "qr", x: 26, y: 88 },
+  { label: editorialText("product-demos.162", "Página"), icon: <Globe />, to: "pagina", x: 8, y: 56 },
+  { label: editorialText("product-demos.163", "Formação"), icon: <GraduationCap />, to: "pagina", x: 16, y: 22 },
 ];
 
 function IdentidadeDemo() {
@@ -1053,7 +1046,7 @@ function IdentidadeDemo() {
       <div className="min-h-[380px] rounded-2xl border border-border bg-card p-5 sm:p-6">
         {view === "conexoes" && (
           <Fade k="h">
-            <Kicker>Uma única trajetória alimenta todos os formatos — toque para abrir</Kicker>
+            <Kicker>{editorialText("product-demos.164", "Uma única trajetória alimenta todos os formatos — toque para abrir")}</Kicker>
             <div className="relative mx-auto mt-4 aspect-square w-full max-w-[400px]">
               <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" aria-hidden>
                 {HUB.map((n, i) => (
@@ -1071,8 +1064,8 @@ function IdentidadeDemo() {
               </svg>
               <div className="absolute left-1/2 top-1/2 grid size-28 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-deep p-3 text-center text-deep-foreground shadow-float ring-4 ring-aqua/25">
                 <div>
-                  <p className="text-[0.55rem] font-bold uppercase tracking-[0.16em] text-aqua">Sua</p>
-                  <p className="font-display text-xl leading-none">trajetória</p>
+                  <p className="text-[0.55rem] font-bold uppercase tracking-[0.16em] text-aqua">{editorialText("product-demos.165", "Sua")}</p>
+                  <p className="font-display text-xl leading-none">{editorialText("product-demos.166", "trajetória")}</p>
                 </div>
               </div>
               {HUB.map((n, i) => (
@@ -1092,14 +1085,12 @@ function IdentidadeDemo() {
         )}
         {view === "biografia" && (
           <Fade k="b" className="max-w-xl">
-            <p className="eyebrow">Biografia profissional</p>
+            <p className="eyebrow">{editorialText("product-demos.167", "Biografia profissional")}</p>
             <p className="mt-4 font-display text-2xl leading-snug">
-              <Editable className="not-italic">{founderName()}</Editable> une formação em {FOUNDER.education} a uma trajetória construída entre rotinas administrativas, operação e suporte técnico.
-            </p>
+              <Editable className="not-italic">{founderName()}</Editable> {editorialText("product-demos.168", "une formação em")}{FOUNDER.education} {editorialText("product-demos.169", "a uma trajetória construída entre rotinas administrativas, operação e suporte técnico.")}</p>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Ao lidar com pessoas e processos no dia a dia, desenvolveu o olhar para entender problemas, organizar informações e buscar melhorias contínuas — com interesse por tecnologia, dados e relacionamento com pessoas.
-            </p>
-            <p className="mt-4 text-xs text-muted-foreground">Texto demonstrativo, escrito a partir de informações conhecidas e aprovado pelo cliente antes de publicar.</p>
+              {editorialText("product-demos.170", "Ao lidar com pessoas e processos no dia a dia, desenvolveu o olhar para entender problemas, organizar informações e buscar melhorias contínuas — com interesse por tecnologia, dados e relacionamento com pessoas.")}</p>
+            <p className="mt-4 text-xs text-muted-foreground">{editorialText("product-demos.171", "Texto demonstrativo, escrito a partir de informações conhecidas e aprovado pelo cliente antes de publicar.")}</p>
           </Fade>
         )}
         {view === "curriculo" && (
@@ -1134,26 +1125,26 @@ function IdentidadeDemo() {
                 <p className="p-3 text-xs font-semibold">{pr.title}</p>
               </div>
             ))}
-            <p className="text-xs text-muted-foreground sm:col-span-3">TEN COLORS é um projeto do fundador; os demais são demonstrativos.</p>
+            <p className="text-xs text-muted-foreground sm:col-span-3">{editorialText("product-demos.172", "TEN COLORS é um projeto do fundador; os demais são demonstrativos.")}</p>
           </Fade>
         )}
         {view === "qr" && (
           <Fade k="q" className="flex flex-col items-center gap-4 py-4 text-center">
             <FakeQr className="w-40 ring-1 ring-border" />
-            <p className="text-sm font-semibold">Um QR Code leva à página completa — currículo, biografia e projetos juntos.</p>
-            <p className="text-xs text-muted-foreground">Ilustração — o código real é gerado na entrega.</p>
+            <p className="text-sm font-semibold">{editorialText("product-demos.173", "Um QR Code leva à página completa — currículo, biografia e projetos juntos.")}</p>
+            <p className="text-xs text-muted-foreground">{editorialText("product-demos.174", "Ilustração — o código real é gerado na entrega.")}</p>
           </Fade>
         )}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-dashed border-foreground/25 p-4">
-          <Kicker>Um currículo isolado</Kicker>
-          <p className="mt-2 text-sm text-muted-foreground">Um documento. Cada novo formato começa do zero e as informações se desencontram.</p>
+          <Kicker>{editorialText("product-demos.175", "Um currículo isolado")}</Kicker>
+          <p className="mt-2 text-sm text-muted-foreground">{editorialText("product-demos.176", "Um documento. Cada novo formato começa do zero e as informações se desencontram.")}</p>
         </div>
         <div className="rounded-2xl bg-deep p-4 text-deep-foreground">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aqua">Uma identidade integrada</p>
-          <p className="mt-2 text-sm text-deep-foreground/85">A ESENTORA organiza e contextualiza tudo uma vez — e cada formato conta a mesma história, de forma coerente.</p>
+          <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aqua">{editorialText("product-demos.177", "Uma identidade integrada")}</p>
+          <p className="mt-2 text-sm text-deep-foreground/85">{editorialText("product-demos.178", "A ESENTORA organiza e contextualiza tudo uma vez — e cada formato conta a mesma história, de forma coerente.")}</p>
         </div>
       </div>
     </div>
@@ -1163,35 +1154,35 @@ function IdentidadeDemo() {
 /* ---------------------------------------------------------------- Signature */
 
 const CHAPTERS = [
-  { n: "I", t: "Origem", h: "Uma formação em sistemas.", s: "Uma trajetória entre pessoas, processos e tecnologia." },
-  { n: "II", t: "Método", h: "Entender antes de resolver.", s: "Escutar, analisar e organizar — o mesmo olhar aplicado a cada desafio." },
-  { n: "III", t: "Trabalho", h: "Projetos em destaque.", s: "Cada entrega apresentada com contexto, participação e propósito." },
-  { n: "IV", t: "Visão", h: "O que vem a seguir.", s: "Um posicionamento claro sobre onde a trajetória quer chegar." },
+  { n: "I", t: editorialText("product-demos.179", "Origem"), h: editorialText("product-demos.180", "Uma formação em sistemas."), s: editorialText("product-demos.181", "Uma trajetória entre pessoas, processos e tecnologia.") },
+  { n: "II", t: editorialText("product-demos.182", "Método"), h: editorialText("product-demos.183", "Entender antes de resolver."), s: editorialText("product-demos.184", "Escutar, analisar e organizar — o mesmo olhar aplicado a cada desafio.") },
+  { n: "III", t: editorialText("product-demos.185", "Trabalho"), h: editorialText("product-demos.186", "Projetos em destaque."), s: editorialText("product-demos.187", "Cada entrega apresentada com contexto, participação e propósito.") },
+  { n: "IV", t: editorialText("product-demos.188", "Visão"), h: editorialText("product-demos.189", "O que vem a seguir."), s: editorialText("product-demos.190", "Um posicionamento claro sobre onde a trajetória quer chegar.") },
 ];
 
 const CONSULTING = [
-  { t: "Entrevista", icon: <Mic />, d: "Conversas aprofundadas para entender histórias, escolhas e objetivos." },
-  { t: "Investigação", icon: <BookOpen />, d: "Experiências e projetos revisitados para encontrar o que realmente diferencia." },
-  { t: "Narrativa", icon: <Sparkles />, d: "A trajetória organizada em capítulos, com começo, desenvolvimento e direção." },
-  { t: "Posicionamento", icon: <Briefcase />, d: "Uma frase clara sobre quem você é, o que faz e para quem." },
-  { t: "Identidade visual", icon: <FolderKanban />, d: "Tipografia, cores e composição exclusivas — não um modelo." },
-  { t: "Site e materiais", icon: <Globe />, d: "Site individual e materiais de apresentação coerentes entre si." },
+  { t: editorialText("product-demos.191", "Entrevista"), icon: <Mic />, d: editorialText("product-demos.192", "Conversas aprofundadas para entender histórias, escolhas e objetivos.") },
+  { t: editorialText("product-demos.193", "Investigação"), icon: <BookOpen />, d: editorialText("product-demos.194", "Experiências e projetos revisitados para encontrar o que realmente diferencia.") },
+  { t: editorialText("product-demos.195", "Narrativa"), icon: <Sparkles />, d: editorialText("product-demos.196", "A trajetória organizada em capítulos, com começo, desenvolvimento e direção.") },
+  { t: editorialText("product-demos.197", "Posicionamento"), icon: <Briefcase />, d: editorialText("product-demos.198", "Uma frase clara sobre quem você é, o que faz e para quem.") },
+  { t: editorialText("product-demos.199", "Identidade visual"), icon: <FolderKanban />, d: editorialText("product-demos.200", "Tipografia, cores e composição exclusivas — não um modelo.") },
+  { t: editorialText("product-demos.201", "Site e materiais"), icon: <Globe />, d: editorialText("product-demos.202", "Site individual e materiais de apresentação coerentes entre si.") },
 ];
 
 const SIG_TEXTS = [
   {
     id: "pessoal",
-    label: "Biografia pessoal",
+    label: editorialText("product-demos.203", "Biografia pessoal"),
     text: "Entre rotinas, pessoas e sistemas, aprendeu que todo problema começa a ser resolvido quando alguém decide entendê-lo de verdade.",
   },
   {
     id: "institucional",
-    label: "Biografia institucional",
+    label: editorialText("product-demos.204", "Biografia institucional"),
     text: `Formado(a) em ${FOUNDER.education}, atua na interseção entre suporte técnico, análise de processos e melhoria contínua.`,
   },
   {
     id: "posicionamento",
-    label: "Posicionamento",
+    label: editorialText("product-demos.205", "Posicionamento"),
     text: "Tecnologia a serviço de pessoas e processos: organizar o que é complexo para que outros possam avançar.",
   },
 ] as const;
@@ -1217,13 +1208,12 @@ function SignatureDemo() {
         <div className="relative grid h-full gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-10">
           <Fade k={c.n} className="flex flex-col justify-end">
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-aqua">
-              Capítulo {c.n} · {c.t}
+              {editorialText("product-demos.206", "Capítulo")}{c.n} {editorialText("product-demos.207", "·")}{c.t}
             </p>
             <h4 className="mt-4 font-display text-[clamp(2rem,4vw,3.4rem)] italic leading-[1]">{c.h}</h4>
             <p className="mt-4 max-w-md text-deep-foreground/80">{c.s}</p>
             <p className="mt-6 text-[0.62rem] uppercase tracking-[0.2em] text-deep-muted">
-              <Editable className="not-italic">{founderName()}</Editable> · texto demonstrativo
-            </p>
+              <Editable className="not-italic">{founderName()}</Editable> {editorialText("product-demos.208", "· texto demonstrativo")}</p>
           </Fade>
           <nav aria-label="Capítulos" className="flex gap-2 sm:flex-col sm:justify-center">
             {CHAPTERS.map((ch, k) => (
@@ -1243,16 +1233,15 @@ function SignatureDemo() {
       </div>
       <div className="flex items-center justify-between">
         <button type="button" onClick={() => setI((i + CHAPTERS.length - 1) % CHAPTERS.length)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
-          <ChevronLeft className="size-4" /> Capítulo anterior
-        </button>
+          <ChevronLeft className="size-4" /> {editorialText("product-demos.209", "Capítulo anterior")}</button>
         <button type="button" onClick={() => setI((i + 1) % CHAPTERS.length)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
-          Próximo capítulo <ChevronRight className="size-4" />
+          {editorialText("product-demos.210", "Próximo capítulo")}<ChevronRight className="size-4" />
         </button>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl bg-muted p-4">
-          <Kicker>O trabalho consultivo por trás</Kicker>
+          <Kicker>{editorialText("product-demos.211", "O trabalho consultivo por trás")}</Kicker>
           <ol className="mt-3 flex flex-wrap gap-1.5">
             {CONSULTING.map((x, k) => (
               <li key={x.t}>
@@ -1276,17 +1265,16 @@ function SignatureDemo() {
           </Fade>
         </div>
         <div className="rounded-2xl border border-border bg-card p-4">
-          <Kicker>Exemplos de texto</Kicker>
+          <Kicker>{editorialText("product-demos.212", "Exemplos de texto")}</Kicker>
           <Seg size="sm" className="mt-3" label="Tipos de texto" value={txt} onChange={setTxt} options={SIG_TEXTS.map((x) => ({ id: x.id, label: x.label }))} />
           <Fade k={txt}>
-            <p className="mt-3 font-display text-xl italic leading-snug">“{t.text}”</p>
+            <p className="mt-3 font-display text-xl italic leading-snug">{editorialText("product-demos.213", "“")}{t.text}{editorialText("product-demos.214", "”")}</p>
           </Fade>
-          <p className="mt-2 text-[0.68rem] text-muted-foreground">Demonstrativo, escrito a partir dos fatos conhecidos do fundador.</p>
+          <p className="mt-2 text-[0.68rem] text-muted-foreground">{editorialText("product-demos.215", "Demonstrativo, escrito a partir dos fatos conhecidos do fundador.")}</p>
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        A diferença para a Identidade não está no número de páginas: está na profundidade das entrevistas, no posicionamento e em uma identidade visual feita só para você.
-      </p>
+        {editorialText("product-demos.216", "A diferença para a Identidade não está no número de páginas: está na profundidade das entrevistas, no posicionamento e em uma identidade visual feita só para você.")}</p>
     </div>
   );
 }
@@ -1310,20 +1298,20 @@ type Brand = {
 const BRANDS: Brand[] = [
   {
     id: "esentora",
-    label: "ESENTORA",
+    label: editorialText("product-demos.217", "ESENTORA"),
     fictional: false,
     name: (
       <span className="text-sm font-semibold tracking-[0.3em]">
-        ESENTOR<span className="text-aqua">Λ</span>
+        {editorialText("product-demos.218", "ESENTOR")}<span className="text-aqua">{editorialText("product-demos.219", "Λ")}</span>
       </span>
     ),
     kind: "Presença pessoal e profissional",
     headline: (
       <>
-        Sua história merece uma <em className="text-aqua-ink dark:text-aqua">presença.</em>
+        {editorialText("product-demos.220", "Sua história merece uma")}<em className="text-aqua-ink dark:text-aqua">{editorialText("product-demos.221", "presença.")}</em>
       </>
     ),
-    about: "A ESENTORA nasceu da ideia de que uma pessoa não deveria ser resumida a cargos, diplomas ou linhas em um currículo.",
+    about: editorialText("product-demos.222", "A ESENTORA nasceu da ideia de que uma pessoa não deveria ser resumida a cargos, diplomas ou linhas em um currículo."),
     services: [],
     specialties: ["Para todas as profissões", "Aprovação antes de publicar", "Curadoria editorial", "Mesmo número em R$ e €"],
     head: "bg-deep text-deep-foreground",
@@ -1331,12 +1319,12 @@ const BRANDS: Brand[] = [
   },
   {
     id: "clinica",
-    label: "Clínica",
+    label: editorialText("product-demos.223", "Clínica"),
     fictional: true,
-    name: <span className="font-display text-lg">Clínica Aurora</span>,
+    name: <span className="font-display text-lg">{editorialText("product-demos.224", "Clínica Aurora")}</span>,
     kind: "Saúde e bem-estar",
     headline: "Cuidado próximo, do primeiro contato ao acompanhamento.",
-    about: "Uma clínica de bairro que apresenta suas especialidades, sua equipe e a forma como acolhe cada paciente.",
+    about: editorialText("product-demos.225", "Uma clínica de bairro que apresenta suas especialidades, sua equipe e a forma como acolhe cada paciente."),
     services: ["Consultas", "Exames", "Acompanhamento", "Orientação"],
     specialties: ["Atendimento humanizado", "Equipe multidisciplinar", "Agendamento simples", "Localização acessível"],
     head: "bg-sage/40 text-foreground",
@@ -1344,12 +1332,12 @@ const BRANDS: Brand[] = [
   },
   {
     id: "escritorio",
-    label: "Escritório",
+    label: editorialText("product-demos.226", "Escritório"),
     fictional: true,
-    name: <span className="font-display text-lg tracking-wide">Ramos & Lima</span>,
+    name: <span className="font-display text-lg tracking-wide">{editorialText("product-demos.227", "Ramos & Lima")}</span>,
     kind: "Advocacia e consultoria jurídica",
     headline: "Orientação clara para decisões importantes.",
-    about: "Um escritório que mostra suas áreas de atuação, como trabalha e como o cliente pode iniciar o atendimento.",
+    about: editorialText("product-demos.228", "Um escritório que mostra suas áreas de atuação, como trabalha e como o cliente pode iniciar o atendimento."),
     services: ["Consultoria", "Contratos", "Família", "Empresarial"],
     specialties: ["Linguagem clara", "Atendimento agendado", "Áreas bem definidas", "Sigilo"],
     head: "bg-foreground text-background",
@@ -1357,12 +1345,12 @@ const BRANDS: Brand[] = [
   },
   {
     id: "consultoria",
-    label: "Consultoria",
+    label: editorialText("product-demos.229", "Consultoria"),
     fictional: true,
-    name: <span className="text-sm font-bold uppercase tracking-[0.2em]">Norte Consultoria</span>,
+    name: <span className="text-sm font-bold uppercase tracking-[0.2em]">{editorialText("product-demos.230", "Norte Consultoria")}</span>,
     kind: "Gestão e processos",
     headline: "Processos organizados, decisões mais seguras.",
-    about: "Uma consultoria que apresenta método, projetos realizados e as pessoas responsáveis por cada frente.",
+    about: editorialText("product-demos.231", "Uma consultoria que apresenta método, projetos realizados e as pessoas responsáveis por cada frente."),
     services: ["Diagnóstico", "Processos", "Indicadores", "Treinamento"],
     specialties: ["Método próprio", "Projetos documentados", "Acompanhamento", "Atendimento remoto"],
     head: "bg-aqua/30 text-foreground",
@@ -1371,11 +1359,11 @@ const BRANDS: Brand[] = [
 ];
 
 const BIZ_PAGES = [
-  { id: "inicio", label: "Início" },
-  { id: "sobre", label: "Sobre" },
-  { id: "servicos", label: "Serviços" },
-  { id: "equipe", label: "Equipe" },
-  { id: "contato", label: "Contato" },
+  { id: "inicio", label: editorialText("product-demos.232", "Início") },
+  { id: "sobre", label: editorialText("product-demos.233", "Sobre") },
+  { id: "servicos", label: editorialText("product-demos.234", "Serviços") },
+  { id: "equipe", label: editorialText("product-demos.235", "Equipe") },
+  { id: "contato", label: editorialText("product-demos.236", "Contato") },
 ] as const;
 
 function BusinessDemo() {
@@ -1397,7 +1385,7 @@ function BusinessDemo() {
           }}
           options={BRANDS.map((x) => ({ id: x.id, label: x.label, icon: x.id === "esentora" ? <Sparkles /> : <Building2 /> }))}
         />
-        {b.fictional ? <DemoTag>Empresa fictícia</DemoTag> : <span className="text-xs text-muted-foreground">A própria ESENTORA como exemplo</span>}
+        {b.fictional ? <DemoTag>{editorialText("product-demos.237", "Empresa fictícia")}</DemoTag> : <span className="text-xs text-muted-foreground">{editorialText("product-demos.238", "A própria ESENTORA como exemplo")}</span>}
       </div>
       <div key={brandId} className="swap-in overflow-hidden rounded-2xl border border-border bg-background shadow-float">
         <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-2">
@@ -1407,7 +1395,7 @@ function BusinessDemo() {
             ))}
           </span>
           <span className="ml-2 truncate text-[0.68rem] font-semibold text-muted-foreground">
-            {esentora ? "esentora.com" : <Editable>dominio-da-empresa.com</Editable>}
+            {esentora ? "esentora.com" : <Editable>{editorialText("product-demos.239", "dominio-da-empresa.com")}</Editable>}
           </span>
         </div>
         <div className={cn("flex flex-wrap items-center justify-between gap-2 px-4 py-3", b.head)}>
@@ -1437,8 +1425,7 @@ function BusinessDemo() {
                   {esentora ? "Ver soluções" : "Ver serviços"} <ArrowRight className="size-3.5" />
                 </button>
                 <button type="button" onClick={() => setPg("contato")} className="press rounded-full border border-border px-4 py-2 text-xs font-semibold">
-                  Atendimento
-                </button>
+                  {editorialText("product-demos.240", "Atendimento")}</button>
               </div>
             </Fade>
           )}
@@ -1469,7 +1456,7 @@ function BusinessDemo() {
                         <p className="text-xs text-muted-foreground">{p.short}</p>
                       </div>
                       <p className="text-sm font-semibold">
-                        {p.fromPrice && <span className="text-[0.6rem] font-normal text-muted-foreground">a partir de </span>}
+                        {p.fromPrice && <span className="text-[0.6rem] font-normal text-muted-foreground">{editorialText("product-demos.241", "a partir de")}</span>}
                         {fmt(p.price)}
                       </p>
                     </div>
@@ -1491,8 +1478,8 @@ function BusinessDemo() {
                 {[0, 1, 2, 3].map((k) => (
                   <div key={k} className="rounded-xl border border-dashed border-foreground/25 p-3 text-center">
                     <Portrait className="mx-auto size-14 rounded-full" />
-                    <p className="mt-2 text-xs font-semibold"><Editable>nome</Editable></p>
-                    <p className="text-[0.65rem] text-muted-foreground"><Editable>função</Editable></p>
+                    <p className="mt-2 text-xs font-semibold"><Editable>{editorialText("product-demos.242", "nome")}</Editable></p>
+                    <p className="text-[0.65rem] text-muted-foreground"><Editable>{editorialText("product-demos.243", "função")}</Editable></p>
                   </div>
                 ))}
               </div>
@@ -1504,38 +1491,38 @@ function BusinessDemo() {
           {pg === "contato" && (
             <Fade k={`c-${brandId}`} className="grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="eyebrow">Atendimento</p>
-                <p className="mt-2 font-display text-3xl">Vamos conversar?</p>
+                <p className="eyebrow">{editorialText("product-demos.244", "Atendimento")}</p>
+                <p className="mt-2 font-display text-3xl">{editorialText("product-demos.245", "Vamos conversar?")}</p>
                 <ul className="mt-4 space-y-2 text-sm">
                   <li className="flex items-center gap-2">
                     <Mail className="size-4 text-aqua-ink dark:text-aqua" />{" "}
-                    {esentora ? CONTACT.email ?? <span className="text-muted-foreground">canal oficial em configuração</span> : <Editable>e-mail</Editable>}
+                    {esentora ? CONTACT.email ?? <span className="text-muted-foreground">{editorialText("product-demos.246", "canal oficial em configuração")}</span> : <Editable>{editorialText("product-demos.247", "e-mail")}</Editable>}
                   </li>
                   <li className="flex items-center gap-2">
-                    <MessageCircle className="size-4 text-aqua-ink dark:text-aqua" /> {esentora ? <span className="text-muted-foreground">WhatsApp não configurado</span> : <Editable>WhatsApp</Editable>}
+                    <MessageCircle className="size-4 text-aqua-ink dark:text-aqua" /> {esentora ? <span className="text-muted-foreground">{editorialText("product-demos.248", "WhatsApp não configurado")}</span> : <Editable>{editorialText("product-demos.249", "WhatsApp")}</Editable>}
                   </li>
                   {!esentora && (
                     <li className="flex items-center gap-2">
-                      <MapPin className="size-4 text-aqua-ink dark:text-aqua" /> <Editable>endereço e mapa</Editable>
+                      <MapPin className="size-4 text-aqua-ink dark:text-aqua" /> <Editable>{editorialText("product-demos.250", "endereço e mapa")}</Editable>
                     </li>
                   )}
                   <li className="flex items-center gap-2">
-                    <Clock className="size-4 text-aqua-ink dark:text-aqua" /> <Editable>horário de atendimento</Editable>
+                    <Clock className="size-4 text-aqua-ink dark:text-aqua" /> <Editable>{editorialText("product-demos.251", "horário de atendimento")}</Editable>
                   </li>
                 </ul>
               </div>
               <div className="rounded-xl bg-muted/70 p-4" aria-hidden>
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">Formulário (ilustração)</p>
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">{editorialText("product-demos.252", "Formulário (ilustração)")}</p>
                 {["Nome", "E-mail", "Mensagem"].map((f) => (
                   <div key={f} className={cn("mt-2 rounded-lg border border-border bg-card px-3 text-xs text-muted-foreground", f === "Mensagem" ? "h-14 py-2" : "py-2")}>{f}</div>
                 ))}
-                <div className={cn("mt-2 rounded-full py-2 text-center text-xs font-semibold", b.accent)}>Enviar</div>
+                <div className={cn("mt-2 rounded-full py-2 text-center text-xs font-semibold", b.accent)}>{editorialText("product-demos.253", "Enviar")}</div>
               </div>
             </Fade>
           )}
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">Formulário e WhatsApp funcionam no site entregue. Aqui são apenas ilustração.</p>
+      <p className="text-xs text-muted-foreground">{editorialText("product-demos.254", "Formulário e WhatsApp funcionam no site entregue. Aqui são apenas ilustração.")}</p>
     </div>
   );
 }
@@ -1545,12 +1532,12 @@ function BusinessDemo() {
 function CareDemo() {
   return (
     <div className="flex h-full flex-col gap-4">
-      <DemoTag>Exemplo de acompanhamento</DemoTag>
+      <DemoTag>{editorialText("product-demos.255", "Exemplo de acompanhamento")}</DemoTag>
       <ol className="space-y-3">
         {[
-          { t: "Atualizar uma experiência recente", s: "Feito" },
-          { t: "Corrigir um link de contato", s: "Feito" },
-          { t: "Trocar a fotografia do perfil", s: "Em andamento" },
+          { t: editorialText("product-demos.256", "Atualizar uma experiência recente"), s: editorialText("product-demos.257", "Feito") },
+          { t: editorialText("product-demos.258", "Corrigir um link de contato"), s: editorialText("product-demos.259", "Feito") },
+          { t: editorialText("product-demos.260", "Trocar a fotografia do perfil"), s: editorialText("product-demos.261", "Em andamento") },
         ].map((r, i) => (
           <li key={r.t} className="swap-in lift flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3" style={{ animationDelay: `${i * 90}ms` }}>
             <span className="flex items-center gap-3 text-sm font-medium">
@@ -1560,7 +1547,7 @@ function CareDemo() {
           </li>
         ))}
       </ol>
-      <p className="text-xs text-muted-foreground">Pequenos ajustes dentro dos limites contratados — não inclui alterações ilimitadas.</p>
+      <p className="text-xs text-muted-foreground">{editorialText("product-demos.262", "Pequenos ajustes dentro dos limites contratados — não inclui alterações ilimitadas.")}</p>
     </div>
   );
 }

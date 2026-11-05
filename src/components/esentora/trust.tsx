@@ -1,13 +1,14 @@
+import { editorialText } from './editorial';
 import { Eye, FileCheck2, PenLine, ShieldCheck } from "lucide-react";
 
 import { useReveal } from "@/hooks/use-reveal";
 import { delay, SectionHeading } from "./section-heading";
 
 const ITEMS = [
-  { icon: FileCheck2, title: "Suas informações, sua aprovação", text: "Nada é publicado sem a sua autorização." },
-  { icon: PenLine, title: "Curadoria, não verificação", text: "Não fazemos verificação oficial de diplomas ou vínculos." },
-  { icon: Eye, title: "Você decide o que aparece", text: "Só aparece o que você escolher mostrar." },
-  { icon: ShieldCheck, title: "Cuidado com a privacidade", text: "Discrição em cada etapa da construção." },
+  { icon: FileCheck2, title: editorialText("trust.001", "Suas informações, sua aprovação"), text: "Nada é publicado sem a sua autorização." },
+  { icon: PenLine, title: editorialText("trust.002", "Curadoria, não verificação"), text: "Não fazemos verificação oficial de diplomas ou vínculos." },
+  { icon: Eye, title: editorialText("trust.003", "Você decide o que aparece"), text: "Só aparece o que você escolher mostrar." },
+  { icon: ShieldCheck, title: editorialText("trust.004", "Cuidado com a privacidade"), text: "Discrição em cada etapa da construção." },
 ];
 
 export function Trust() {
@@ -17,9 +18,9 @@ export function Trust() {
     <section ref={ref} className="py-24 sm:py-32" aria-labelledby="confianca-title">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <SectionHeading
-          eyebrow="Transparência"
+          eyebrow={editorialText("trust.005", "Transparência")}
           align="center"
-          title={<span id="confianca-title">Sua história, contada com responsabilidade.</span>}
+          title={<span id="confianca-title">{editorialText("trust.006", "Sua história, contada com responsabilidade.")}</span>}
         />
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {ITEMS.map((it, i) => (

@@ -5,6 +5,9 @@ import { Copy, Download, FileText, LogOut, Plus, Printer, Sparkles, Trash2 } fro
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { SpaceShell } from "@/components/ecosystem/shell";
+import { getMemberSpace } from "@/lib/ecosystem.functions";
+import { trajectorySchema, trajectoryText } from "@/lib/ecosystem";
 import { RegionSwitch } from "@/components/esentora/header";
 import { Logo } from "@/components/esentora/logo";
 import { RegionProvider, useRegion } from "@/components/esentora/region";
@@ -53,6 +56,8 @@ function ResumesPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const { fmt } = useRegion();
+  const fetchSpace = useServerFn(getMemberSpace);
+  const space = useQuery({ queryKey: ["member-space"], queryFn: () => fetchSpace() });
   const [selected, setSelected] = useState<string | null>(null);
 
   const sub = useQuery({
@@ -68,7 +73,7 @@ function ResumesPage() {
     },
   });
 
-  const premium = isPremiumActive(sub.data);
+  const premium = space.data?.premium ?? isPremiumActive(sub.data);
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
@@ -111,17 +116,7 @@ function ResumesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
-          <Link to="/"><Logo /></Link>
-          <div className="flex items-center gap-3">
-            <RegionSwitch />
-            <span className="hidden text-sm text-muted-foreground sm:inline">{user.email}</span>
-            <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="size-4" /> Sair</Button>
-          </div>
-        </div>
-      </header>
+    <SpaceShell title="Seus currículos simples." subtitle="Organize, revise e apresente apenas o que faz parte da sua história.">
 
       <main className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[280px_1fr]">
         <aside className="space-y-6">
@@ -184,18 +179,18 @@ function ResumesPage() {
         </aside>
 
         {current ? (
-          <ResumeEditor key={current.id} resume={current} premium={premium} />
+          <ResumeEditor key={current.id} resume={current} premium={premium} trajectory={space.data ? trajectoryText(trajectorySchema.parse(space.data.profile.trajectory)) : ""} />
         ) : (
           <div className="grid place-items-center rounded-2xl border border-dashed border-border p-12 text-center text-muted-foreground">
             Crie seu primeiro currículo para começar.
           </div>
         )}
       </main>
-    </div>
+    </SpaceShell>
   );
 }
 
-function ResumeEditor({ resume, premium }: { resume: Resume; premium: boolean }) {
+function ResumeEditor({ resume, premium, trajectory }: { resume: Resume; premium: boolean; trajectory: string }) {
   const qc = useQueryClient();
   const [title, setTitle] = useState(resume.title);
   const [content, setContent] = useState(resume.content);
@@ -290,6 +285,7 @@ function ResumeEditor({ resume, premium }: { resume: Resume; premium: boolean })
           aria-label="Conteúdo do currículo"
         />
         <div className="flex flex-wrap gap-2">
+          {trajectory && <Button variant="outline" onClick={() => { if (!content.trim() || confirm("Substituir o texto atual pela sua trajetória?")) setContent(trajectory); }}>Usar minha trajetória</Button>}
           <Button onClick={() => save.mutate()} disabled={!dirty || save.isPending}>Salvar</Button>
           <Button variant="outline" onClick={download}><Download className="size-4" /> Baixar (.txt)</Button>
           <Button variant="outline" onClick={print}><Printer className="size-4" /> Imprimir / PDF</Button>

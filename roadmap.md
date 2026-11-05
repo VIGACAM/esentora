@@ -1,5 +1,16 @@
 # Roadmap — ESENTORA 2.0 (refinamento, credibilidade e conversão)
 
+## ESENTORA 3.0 — reconstrução integrada
+- [ ] Autenticação, cadastro e recuperação de senha com identidade ESENTORA
+- [ ] Perfil, onboarding, área de membros, trajetória persistente e exportação
+- [ ] Produtos e acessos centralizados; 2 currículos simples gratuitos separados do Vita
+- [ ] CRM administrativo, acessos manuais com motivo, auditoria e registros reais
+- [ ] Conteúdo e demonstrações: rascunho, prévia, publicação e histórico
+- [ ] Suporte e notificações persistentes
+- [ ] Contratações preparadas sem simular pagamento; integração depende de conta comercial
+- [ ] Armazenamento institucional separado de dados privados
+- [ ] Testes de segurança, persistência, navegação e telas pequenas
+
 - [x] Contato: remover e-mail fictício; janela de contratação transparente com resumo da solução
 - [x] Transições mais perceptíveis entre demonstrações (hero e janelas)
 - [x] Vita: currículo de referência em 2 páginas, prévia × ATS, estrutura por perfil, antes × depois animado, vaga fictícia

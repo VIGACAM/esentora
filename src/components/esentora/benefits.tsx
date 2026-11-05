@@ -1,3 +1,4 @@
+import { editorialText } from './editorial';
 import type { CSSProperties } from "react";
 import { Fingerprint, Layers, Presentation, Share2, Waypoints } from "lucide-react";
 
@@ -6,11 +7,11 @@ import { delay } from "./section-heading";
 import { Orbits, Particles } from "./motifs";
 
 const ITEMS = [
-  { icon: Layers, label: "Centralização", hint: "tudo em um só lugar" },
-  { icon: Fingerprint, label: "Identidade", hint: "a sua forma de ser" },
-  { icon: Waypoints, label: "Organização", hint: "cada parte no lugar" },
-  { icon: Share2, label: "Compartilhamento", hint: "link, QR Code ou PDF" },
-  { icon: Presentation, label: "Apresentação profissional", hint: "clareza para quem lê" },
+  { icon: Layers, label: editorialText("benefits.001", "Centralização"), hint: "tudo em um só lugar" },
+  { icon: Fingerprint, label: editorialText("benefits.002", "Identidade"), hint: "a sua forma de ser" },
+  { icon: Waypoints, label: editorialText("benefits.003", "Organização"), hint: "cada parte no lugar" },
+  { icon: Share2, label: editorialText("benefits.004", "Compartilhamento"), hint: "link, QR Code ou PDF" },
+  { icon: Presentation, label: editorialText("benefits.005", "Apresentação profissional"), hint: "clareza para quem lê" },
 ];
 
 export function Benefits() {
@@ -22,8 +23,7 @@ export function Benefits() {
         <Particles count={14} seed={31} className="opacity-50" />
         <div className="relative grid items-center gap-14 lg:grid-cols-[0.8fr_1.2fr]">
           <h2 id="beneficios-title" className="reveal-mask font-display text-[clamp(2.3rem,4.4vw,3.9rem)] leading-[1.02]">
-            Uma história. <em className="text-aqua">Muitas formas</em> de ser conhecida.
-          </h2>
+            {editorialText("benefits.006", "Uma história.")}<em className="text-aqua">{editorialText("benefits.007", "Muitas formas")}</em> {editorialText("benefits.008", "de ser conhecida.")}</h2>
 
           {/* Orbital composition (desktop) */}
           <div className="relative mx-auto hidden aspect-square w-full max-w-[520px] sm:block">

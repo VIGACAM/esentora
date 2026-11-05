@@ -1,3 +1,4 @@
+import { editorialText } from './editorial';
 import type { CSSProperties } from "react";
 
 import { useReveal } from "@/hooks/use-reveal";
@@ -22,12 +23,11 @@ export function NameStory() {
         <div className="relative mx-auto max-w-5xl">
           <div ref={ref} className="mx-auto max-w-2xl text-center">
             <p className="eyebrow reveal flex items-center justify-center gap-3 !text-aqua">
-              <span className="h-px w-8 bg-aqua" aria-hidden />A ESENTORA
-            </p>
+              <span className="h-px w-8 bg-aqua" aria-hidden />{editorialText("name-story.001", "A ESENTORA")}</p>
             <h2 id="nome-title" className="mt-5 font-display text-[clamp(2.4rem,4.8vw,4.4rem)] leading-[1.02]">
-              <span className="reveal-mask inline-block" style={delay(100)}>Toda grande história</span>{" "}
+              <span className="reveal-mask inline-block" style={delay(100)}>{editorialText("name-story.002", "Toda grande história")}</span>{" "}
               <span className="reveal-mask inline-block" style={delay(260)}>
-                começa com uma <em className="text-aqua">essência.</em>
+                {editorialText("name-story.003", "começa com uma")}<em className="text-aqua">{editorialText("name-story.004", "essência.")}</em>
               </span>
             </h2>
           </div>
@@ -35,9 +35,9 @@ export function NameStory() {
           {/* ESEN —— TORA, appearing in distinct moments and joined by a line */}
           <div ref={partsRef} className="relative mx-auto mt-16 grid max-w-4xl grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
             <div className="reveal-left text-center" style={delay(150)}>
-              <p className="font-display text-[clamp(2.6rem,7vw,5rem)] leading-none tracking-[0.04em] text-aqua">ESEN</p>
-              <p className="mt-3 text-[0.62rem] font-bold uppercase tracking-[0.24em] sm:text-[0.7rem]">Essência</p>
-              <p className="mx-auto mt-2 hidden max-w-[14rem] text-sm text-deep-muted sm:block">o que você é</p>
+              <p className="font-display text-[clamp(2.6rem,7vw,5rem)] leading-none tracking-[0.04em] text-aqua">{editorialText("name-story.005", "ESEN")}</p>
+              <p className="mt-3 text-[0.62rem] font-bold uppercase tracking-[0.24em] sm:text-[0.7rem]">{editorialText("name-story.006", "Essência")}</p>
+              <p className="mx-auto mt-2 hidden max-w-[14rem] text-sm text-deep-muted sm:block">{editorialText("name-story.007", "o que você é")}</p>
             </div>
 
             <div className="relative h-16 w-16 sm:w-40" aria-hidden>
@@ -51,9 +51,9 @@ export function NameStory() {
             </div>
 
             <div className="reveal-right text-center" style={delay(1000)}>
-              <p className="font-display text-[clamp(2.6rem,7vw,5rem)] leading-none tracking-[0.04em] text-sage">TORA</p>
-              <p className="mt-3 text-[0.62rem] font-bold uppercase tracking-[0.24em] sm:text-[0.7rem]">Percurso</p>
-              <p className="mx-auto mt-2 hidden max-w-[14rem] text-sm text-deep-muted sm:block">descoberta e orientação</p>
+              <p className="font-display text-[clamp(2.6rem,7vw,5rem)] leading-none tracking-[0.04em] text-sage">{editorialText("name-story.008", "TORA")}</p>
+              <p className="mt-3 text-[0.62rem] font-bold uppercase tracking-[0.24em] sm:text-[0.7rem]">{editorialText("name-story.009", "Percurso")}</p>
+              <p className="mx-auto mt-2 hidden max-w-[14rem] text-sm text-deep-muted sm:block">{editorialText("name-story.010", "descoberta e orientação")}</p>
             </div>
           </div>
 
@@ -62,11 +62,10 @@ export function NameStory() {
             <Orbits className="absolute left-1/2 top-[42%] size-[min(560px,120%)] -translate-x-1/2 -translate-y-1/2 opacity-70" />
             <div className="relative mx-auto inline-block">
               <p className="font-sans text-[clamp(2.4rem,9vw,7rem)] font-medium leading-none tracking-[0.18em]" aria-label="ESENTORA">
-                <span className="merge-l" aria-hidden>ESEN</span>
+                <span className="merge-l" aria-hidden>{editorialText("name-story.011", "ESEN")}</span>
                 <span className="merge-gap" aria-hidden />
                 <span className="merge-r" aria-hidden>
-                  TOR
-                  <svg viewBox="0 0 12 14" className="ml-[0.02em] inline-block h-[0.72em] w-auto align-baseline" aria-hidden>
+                  {editorialText("name-story.012", "TOR")}<svg viewBox="0 0 12 14" className="ml-[0.02em] inline-block h-[0.72em] w-auto align-baseline" aria-hidden>
                     <path d="M1 13.5 L6 0.8 L11 13.5" fill="none" strokeWidth="1.5" className="stroke-aqua" />
                   </svg>
                 </span>
@@ -76,12 +75,11 @@ export function NameStory() {
               </svg>
             </div>
             <p className="relative mt-10 font-display text-[clamp(2rem,4.4vw,3.6rem)] italic leading-[1.05] text-aqua">
-              <span className="reveal-mask inline-block" style={delay(1700)}>A essência por trás</span>{" "}
-              <span className="reveal-mask inline-block" style={delay(1900)}>de cada trajetória.</span>
+              <span className="reveal-mask inline-block" style={delay(1700)}>{editorialText("name-story.013", "A essência por trás")}</span>{" "}
+              <span className="reveal-mask inline-block" style={delay(1900)}>{editorialText("name-story.014", "de cada trajetória.")}</span>
             </p>
             <p className="reveal mx-auto mt-16 max-w-md text-center text-xs leading-relaxed text-deep-muted/80" style={delay(2200)}>
-              Um nome autoral. ESEN e TORA são referências conceituais da sua criação, não traduções literais.
-            </p>
+              {editorialText("name-story.015", "Um nome autoral. ESEN e TORA são referências conceituais da sua criação, não traduções literais.")}</p>
           </div>
         </div>
       </div>
