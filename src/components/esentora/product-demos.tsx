@@ -1060,11 +1060,9 @@ function IdentidadeDemo() {
                   <path
                     key={n.label}
                     d={`M50 50 Q ${(50 + n.x) / 2 + (i % 2 ? 6 : -6)} ${(50 + n.y) / 2} ${n.x} ${n.y}`}
-                    pathLength={1}
                     fill="none"
-                    className="draw-line stroke-aqua/60"
+                    className="stroke-aqua/60"
                     strokeWidth="0.5"
-                    data-revealed="true"
                   />
                 ))}
                 {HUB.map((n) => (
