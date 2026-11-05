@@ -12,4 +12,8 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    // Pre-bundle admin-only UI deps so first visit to /admin doesn't trigger a reload that aborts loader requests.
+    optimizeDeps: { include: ["@radix-ui/react-switch", "@radix-ui/react-tabs"] },
+  },
 });
