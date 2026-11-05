@@ -21,6 +21,58 @@
         }
       }
     },
+    "project.resume_pdf_exported": {
+      "event_schema_version": 1,
+      "description": "A member opened the PDF export/print of a résumé from the studio.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "template",
+          "ats",
+          "with_photo"
+        ],
+        "properties": {
+          "template": {
+            "type": "string"
+          },
+          "ats": {
+            "type": "boolean"
+          },
+          "with_photo": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "project.resume_template_selected": {
+      "event_schema_version": 1,
+      "description": "A member picked one of the five résumé models in the studio.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "template",
+          "allowed"
+        ],
+        "properties": {
+          "template": {
+            "type": "string"
+          },
+          "allowed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
     "project.solution_cta_clicked": {
       "event_schema_version": 1,
       "description": "A visitor clicked \"Quero esta solução\" inside a product window.",

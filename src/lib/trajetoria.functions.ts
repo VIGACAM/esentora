@@ -7,6 +7,7 @@ import { parseStory, storySchema, storyToText, CHAPTERS } from "./trajetoria/sto
 import { hasResumePro } from "./trajetoria/plans";
 
 const TRUTH_RULES = `Regras obrigatórias:
+- Responda e escreva sempre em português do Brasil, inclusive o resumo profissional.
 - Nunca invente empresas, cargos, datas, números, resultados, certificações, ferramentas, idiomas ou competências.
 - Use SOMENTE informações que a pessoa forneceu. Se algo estiver vago, pergunte em vez de presumir.
 - Não prometa contratação, aprovação em processos seletivos ou resultados profissionais.
