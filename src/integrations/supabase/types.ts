@@ -176,6 +176,45 @@ export type Database = {
         }
         Relationships: []
       }
+      job_applications: {
+        Row: {
+          company: string
+          created_at: string
+          id: string
+          link: string
+          notes: string
+          resume_id: string | null
+          role: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          company?: string
+          created_at?: string
+          id?: string
+          link?: string
+          notes?: string
+          resume_id?: string | null
+          role?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          id?: string
+          link?: string
+          notes?: string
+          resume_id?: string | null
+          role?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       member_materials: {
         Row: {
           content: Json
@@ -244,6 +283,7 @@ export type Database = {
           preferences: Json
           professional_area: string
           professional_status: string
+          story: Json
           suspended: boolean
           trajectory: Json
           updated_at: string
@@ -258,6 +298,7 @@ export type Database = {
           preferences?: Json
           professional_area?: string
           professional_status?: string
+          story?: Json
           suspended?: boolean
           trajectory?: Json
           updated_at?: string
@@ -272,6 +313,7 @@ export type Database = {
           preferences?: Json
           professional_area?: string
           professional_status?: string
+          story?: Json
           suspended?: boolean
           trajectory?: Json
           updated_at?: string
@@ -320,7 +362,11 @@ export type Database = {
         Row: {
           content: string
           created_at: string
+          data: Json | null
           id: string
+          job_title: string | null
+          model: string | null
+          score: number | null
           title: string
           updated_at: string
           user_id: string
@@ -328,7 +374,11 @@ export type Database = {
         Insert: {
           content?: string
           created_at?: string
+          data?: Json | null
           id?: string
+          job_title?: string | null
+          model?: string | null
+          score?: number | null
           title?: string
           updated_at?: string
           user_id?: string
@@ -336,7 +386,11 @@ export type Database = {
         Update: {
           content?: string
           created_at?: string
+          data?: Json | null
           id?: string
+          job_title?: string | null
+          model?: string | null
+          score?: number | null
           title?: string
           updated_at?: string
           user_id?: string
@@ -358,6 +412,39 @@ export type Database = {
           data?: Json
           id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      story_suggestions: {
+        Row: {
+          chapter: string
+          created_at: string
+          field: string
+          id: string
+          original: string
+          status: string
+          suggestion: string
+          user_id: string
+        }
+        Insert: {
+          chapter?: string
+          created_at?: string
+          field?: string
+          id?: string
+          original?: string
+          status?: string
+          suggestion?: string
+          user_id: string
+        }
+        Update: {
+          chapter?: string
+          created_at?: string
+          field?: string
+          id?: string
+          original?: string
+          status?: string
+          suggestion?: string
+          user_id?: string
         }
         Relationships: []
       }

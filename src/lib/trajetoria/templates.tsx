@@ -1,0 +1,590 @@
+import type { CSSProperties, ReactNode } from "react";
+import type { Story } from "./story";
+import type { TemplateId } from "./plans";
+
+/**
+ * The five ESENTORA resume models (brief §32). Real A4 documents rendered
+ * with inline styles only, so the printed/exported PDF matches the preview
+ * exactly and the text stays selectable. Photo is always optional.
+ */
+
+export type TemplateProps = {
+  story: Story;
+  name: string;
+  photoUrl?: string | null;
+  accent?: string;
+  ats?: boolean;
+  showPhoto?: boolean;
+};
+
+const A4W = 794;
+const A4H = 1123;
+
+const page: CSSProperties = {
+  width: A4W,
+  minHeight: A4H,
+  background: "#ffffff",
+  color: "#1c2b28",
+  fontFamily: "'Work Sans','Segoe UI',Arial,sans-serif",
+  fontSize: 12.5,
+  lineHeight: 1.55,
+  overflow: "hidden",
+  position: "relative",
+  textAlign: "left",
+};
+
+const serif = "'DM Serif Display',Georgia,serif";
+
+function period(start: string, end: string, current: boolean) {
+  if (!start && !end) return "";
+  return `${start || "—"} — ${current ? "atual" : end || "—"}`;
+}
+
+function contactLine(story: Story): string[] {
+  const c = story.contact;
+  return [c.city, c.phone, c.email, c.linkedin, c.site].map((s) => s.trim()).filter(Boolean);
+}
+
+function SectionTitle({ children, color, line = true }: { children: ReactNode; color: string; line?: boolean }) {
+  return (
+    <div style={{ margin: "18px 0 8px" }}>
+      <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color }}>{children}</div>
+      {line && <div style={{ height: 2, width: 44, background: color, marginTop: 4, borderRadius: 2 }} />}
+    </div>
+  );
+}
+
+function SkillDots({ level, color }: { level: string; color: string }) {
+  const idx = ["iniciante", "básico", "intermediário", "avançado", "especialista"].indexOf(level);
+  const filled = idx < 0 ? 3 : idx + 1;
+  return (
+    <span style={{ display: "inline-flex", gap: 3, marginLeft: 6, verticalAlign: "middle" }}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span key={i} style={{ width: 7, height: 7, borderRadius: 99, background: i <= filled ? color : "#d8dedb", display: "inline-block" }} />
+      ))}
+    </span>
+  );
+}
+
+function SkillBar({ level, color, track = "#e6ebe8" }: { level: string; color: string; track?: string }) {
+  const idx = ["iniciante", "básico", "intermediário", "avançado", "especialista"].indexOf(level);
+  const pct = idx < 0 ? 60 : (idx + 1) * 20;
+  return (
+    <span style={{ display: "block", height: 5, background: track, borderRadius: 4, marginTop: 4, overflow: "hidden" }}>
+      <span style={{ display: "block", height: "100%", width: `${pct}%`, background: color, borderRadius: 4 }} />
+    </span>
+  );
+}
+
+function Photo({ url, size, radius, border }: { url: string; size: number; radius: number | string; border?: string }) {
+  return (
+    <img
+      src={url}
+      alt=""
+      style={{ width: size, height: size, borderRadius: radius, objectFit: "cover", border, display: "block" }}
+    />
+  );
+}
+
+function ExperienceBlock({ story, color, muted }: { story: Story; color: string; muted: string }) {
+  return (
+    <>
+      {story.experiences.map((e) => (
+        <div key={e.id} style={{ marginBottom: 12, breakInside: "avoid" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+            <strong style={{ fontSize: 13 }}>{e.role || "Cargo"}</strong>
+            <span style={{ fontSize: 11, color: muted }}>{period(e.start, e.end, e.current)}</span>
+          </div>
+          <div style={{ fontSize: 12, color, fontWeight: 600 }}>
+            {e.company}
+            {e.location ? ` · ${e.location}` : ""}
+            {e.bond ? ` · ${e.bond}` : ""}
+          </div>
+          {e.description.trim() && <p style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>{e.description.trim()}</p>}
+          {e.results.trim() && <p style={{ margin: "3px 0 0", fontSize: 12 }}><strong>Resultados:</strong> {e.results.trim()}</p>}
+          {e.tools.trim() && <p style={{ margin: "3px 0 0", fontSize: 11.5, color: muted }}><strong>Ferramentas:</strong> {e.tools.trim()}</p>}
+        </div>
+      ))}
+    </>
+  );
+}
+
+function EducationBlock({ story, muted }: { story: Story; muted: string }) {
+  return (
+    <>
+      {story.education.map((e) => (
+        <div key={e.id} style={{ marginBottom: 8, breakInside: "avoid" }}>
+          <strong style={{ fontSize: 12.5 }}>{e.course}</strong>
+          <div style={{ fontSize: 12, color: muted }}>
+            {e.institution}
+            {e.level ? ` · ${e.level}` : ""}
+            {e.end ? ` · ${e.end}` : ""}
+            {e.status ? ` · ${e.status}` : ""}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/* ---------- 01 · ESSENCIAL — single column, green curved header ---------- */
+function Essencial({ story, name, photoUrl, accent = "#173D3A", showPhoto }: TemplateProps) {
+  const contacts = contactLine(story);
+  return (
+    <div style={page}>
+      <div style={{ background: accent, color: "#f2f7f5", padding: "34px 48px 44px", borderRadius: "0 0 0 120px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+          {showPhoto && photoUrl && <Photo url={photoUrl} size={92} radius="50%" border="3px solid rgba(255,255,255,.5)" />}
+          <div>
+            <div style={{ fontFamily: serif, fontSize: 30, letterSpacing: "0.02em" }}>{name}</div>
+            {story.desiredRoles.trim() && <div style={{ fontSize: 13, opacity: 0.85, marginTop: 2 }}>{story.desiredRoles}</div>}
+            {!!contacts.length && <div style={{ fontSize: 11, opacity: 0.75, marginTop: 8 }}>{contacts.join("  ·  ")}</div>}
+          </div>
+        </div>
+      </div>
+      <div style={{ padding: "26px 48px 40px" }}>
+        {story.summary.trim() && (
+          <>
+            <SectionTitle color={accent}>Resumo profissional</SectionTitle>
+            <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>
+          </>
+        )}
+        {!!story.experiences.length && (
+          <>
+            <SectionTitle color={accent}>Experiência profissional</SectionTitle>
+            <ExperienceBlock story={story} color={accent} muted="#5d6b67" />
+          </>
+        )}
+        {!!story.education.length && (
+          <>
+            <SectionTitle color={accent}>Formação</SectionTitle>
+            <EducationBlock story={story} muted="#5d6b67" />
+          </>
+        )}
+        {!!story.skills.length && (
+          <>
+            <SectionTitle color={accent}>Competências</SectionTitle>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px" }}>
+              {story.skills.filter((s) => s.name.trim()).map((s) => (
+                <span key={s.id} style={{ fontSize: 12 }}>
+                  {s.name}
+                  <SkillDots level={s.level} color={accent} />
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+        {!!story.languages.length && (
+          <>
+            <SectionTitle color={accent}>Idiomas</SectionTitle>
+            <p style={{ margin: 0, fontSize: 12 }}>
+              {story.languages.filter((l) => l.name.trim()).map((l) => `${l.name} — ${l.level}${l.certification ? ` (${l.certification})` : ""}`).join("  ·  ")}
+            </p>
+          </>
+        )}
+        {!!story.projects.length && (
+          <>
+            <SectionTitle color={accent}>Projetos e realizações</SectionTitle>
+            {story.projects.map((p) => (
+              <div key={p.id} style={{ marginBottom: 8 }}>
+                <strong style={{ fontSize: 12.5 }}>{p.title}</strong>
+                {p.period && <span style={{ fontSize: 11, color: "#5d6b67" }}> · {p.period}</span>}
+                {p.description.trim() && <p style={{ margin: "2px 0 0", whiteSpace: "pre-wrap" }}>{p.description.trim()}</p>}
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 02 · PROFISSIONAL — dark sidebar + light main column ---------- */
+function Profissional({ story, name, photoUrl, accent = "#173D3A", showPhoto }: TemplateProps) {
+  const contacts = contactLine(story);
+  return (
+    <div style={{ ...page, display: "flex" }}>
+      <div style={{ width: 260, background: accent, color: "#eef4f2", padding: "36px 26px", flexShrink: 0 }}>
+        {showPhoto && photoUrl && (
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
+            <Photo url={photoUrl} size={110} radius="50%" border="4px solid rgba(255,255,255,.35)" />
+          </div>
+        )}
+        <div style={{ fontFamily: serif, fontSize: 24, textAlign: "center", lineHeight: 1.2 }}>{name}</div>
+        {story.desiredRoles.trim() && <div style={{ fontSize: 11.5, textAlign: "center", opacity: 0.8, marginTop: 6 }}>{story.desiredRoles}</div>}
+        {!!contacts.length && (
+          <>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", margin: "24px 0 8px", opacity: 0.9 }}>Contato</div>
+            {contacts.map((c) => (
+              <div key={c} style={{ fontSize: 11, opacity: 0.8, marginBottom: 4, wordBreak: "break-word" }}>{c}</div>
+            ))}
+          </>
+        )}
+        {!!story.skills.length && (
+          <>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", margin: "24px 0 10px", opacity: 0.9 }}>Competências</div>
+            {story.skills.filter((s) => s.name.trim()).map((s) => (
+              <div key={s.id} style={{ marginBottom: 9 }}>
+                <div style={{ fontSize: 11.5 }}>{s.name}</div>
+                <SkillBar level={s.level} color="#55D6C2" track="rgba(255,255,255,.18)" />
+              </div>
+            ))}
+          </>
+        )}
+        {!!story.languages.length && (
+          <>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", margin: "24px 0 8px", opacity: 0.9 }}>Idiomas</div>
+            {story.languages.filter((l) => l.name.trim()).map((l) => (
+              <div key={l.id} style={{ fontSize: 11.5, opacity: 0.85, marginBottom: 3 }}>{l.name} — {l.level}</div>
+            ))}
+          </>
+        )}
+      </div>
+      <div style={{ flex: 1, padding: "36px 34px" }}>
+        {story.summary.trim() && (
+          <>
+            <SectionTitle color={accent}>Perfil profissional</SectionTitle>
+            <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>
+          </>
+        )}
+        {!!story.experiences.length && (
+          <>
+            <SectionTitle color={accent}>Experiência</SectionTitle>
+            <ExperienceBlock story={story} color={accent} muted="#5d6b67" />
+          </>
+        )}
+        {!!story.education.length && (
+          <>
+            <SectionTitle color={accent}>Formação</SectionTitle>
+            <EducationBlock story={story} muted="#5d6b67" />
+          </>
+        )}
+        {!!story.projects.length && (
+          <>
+            <SectionTitle color={accent}>Projetos</SectionTitle>
+            {story.projects.map((p) => (
+              <div key={p.id} style={{ marginBottom: 8 }}>
+                <strong style={{ fontSize: 12.5 }}>{p.title}</strong>
+                {p.description.trim() && <p style={{ margin: "2px 0 0", whiteSpace: "pre-wrap" }}>{p.description.trim()}</p>}
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 03 · EXECUTIVO — forest green + gold, institutional ---------- */
+function Executivo({ story, name, photoUrl, accent = "#1d3b2a", showPhoto }: TemplateProps) {
+  const gold = "#b9975b";
+  const contacts = contactLine(story);
+  return (
+    <div style={{ ...page, padding: "44px 52px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", borderBottom: `3px solid ${gold}`, paddingBottom: 20 }}>
+        <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+          {showPhoto && photoUrl && <Photo url={photoUrl} size={86} radius={8} />}
+          <div>
+            <div style={{ fontFamily: serif, fontSize: 30, color: accent, letterSpacing: "0.03em" }}>{name}</div>
+            {story.desiredRoles.trim() && <div style={{ fontSize: 12.5, color: gold, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", marginTop: 4 }}>{story.desiredRoles}</div>}
+          </div>
+        </div>
+        {!!contacts.length && (
+          <div style={{ fontSize: 10.5, color: "#55635c", textAlign: "right", lineHeight: 1.7 }}>
+            {contacts.map((c) => (
+              <div key={c}>{c}</div>
+            ))}
+          </div>
+        )}
+      </div>
+      {story.summary.trim() && (
+        <>
+          <SectionTitle color={accent}>Resumo executivo</SectionTitle>
+          <p style={{ margin: 0, fontSize: 13, whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>
+        </>
+      )}
+      {!!story.experiences.length && (
+        <>
+          <SectionTitle color={accent}>Trajetória executiva</SectionTitle>
+          <ExperienceBlock story={story} color={accent} muted="#55635c" />
+        </>
+      )}
+      {!!story.projects.length && (
+        <>
+          <SectionTitle color={accent}>Conquistas e projetos</SectionTitle>
+          {story.projects.map((p) => (
+            <div key={p.id} style={{ marginBottom: 9, paddingLeft: 12, borderLeft: `2px solid ${gold}` }}>
+              <strong style={{ fontSize: 12.5 }}>{p.title}</strong>
+              {p.results.trim() && <p style={{ margin: "2px 0 0", fontSize: 12 }}>{p.results.trim()}</p>}
+              {p.description.trim() && <p style={{ margin: "2px 0 0", fontSize: 12, color: "#55635c" }}>{p.description.trim()}</p>}
+            </div>
+          ))}
+        </>
+      )}
+      {!!story.skills.length && (
+        <>
+          <SectionTitle color={accent}>Competências de liderança</SectionTitle>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
+            {story.skills.filter((s) => s.name.trim()).map((s) => (
+              <span key={s.id} style={{ fontSize: 11.5, border: `1px solid ${gold}`, color: accent, borderRadius: 99, padding: "3px 12px" }}>{s.name}</span>
+            ))}
+          </div>
+        </>
+      )}
+      <div style={{ display: "flex", gap: 36 }}>
+        {!!story.education.length && (
+          <div style={{ flex: 1 }}>
+            <SectionTitle color={accent}>Formação</SectionTitle>
+            <EducationBlock story={story} muted="#55635c" />
+          </div>
+        )}
+        {!!story.languages.length && (
+          <div style={{ width: 200 }}>
+            <SectionTitle color={accent}>Idiomas</SectionTitle>
+            {story.languages.filter((l) => l.name.trim()).map((l) => (
+              <div key={l.id} style={{ fontSize: 12, marginBottom: 3 }}>{l.name} — {l.level}</div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 04 · CRIATIVO — expressive teal/orange/purple, projects first ---------- */
+function Criativo({ story, name, photoUrl, accent = "#0f766e", showPhoto }: TemplateProps) {
+  const orange = "#e8722a";
+  const purple = "#7c5cbf";
+  const contacts = contactLine(story);
+  return (
+    <div style={page}>
+      <div style={{ position: "relative", padding: "38px 46px 26px", background: `linear-gradient(120deg, ${accent} 0%, #0d5a53 70%)`, color: "#fff", overflow: "hidden" }}>
+        <div style={{ position: "absolute", right: -40, top: -40, width: 170, height: 170, borderRadius: "50%", background: orange, opacity: 0.85 }} />
+        <div style={{ position: "absolute", right: 90, bottom: -60, width: 120, height: 120, borderRadius: "50%", background: purple, opacity: 0.7 }} />
+        <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 20 }}>
+          {showPhoto && photoUrl && <Photo url={photoUrl} size={88} radius="26% 50% 50% 50%" border="3px solid rgba(255,255,255,.6)" />}
+          <div>
+            <div style={{ fontFamily: serif, fontSize: 32 }}>{name}</div>
+            {story.desiredRoles.trim() && <div style={{ fontSize: 13, opacity: 0.9 }}>{story.desiredRoles}</div>}
+            {!!contacts.length && <div style={{ fontSize: 10.5, opacity: 0.75, marginTop: 6 }}>{contacts.join("  ·  ")}</div>}
+          </div>
+        </div>
+      </div>
+      <div style={{ padding: "24px 46px 36px" }}>
+        {story.summary.trim() && <p style={{ margin: "0 0 6px", fontSize: 13, fontStyle: "italic", color: "#3d4f4a", whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>}
+        {!!story.projects.length && (
+          <>
+            <SectionTitle color={orange}>Projetos em destaque</SectionTitle>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              {story.projects.map((p) => (
+                <div key={p.id} style={{ flex: "1 1 45%", border: `1.5px solid ${purple}33`, borderRadius: 10, padding: "10px 12px", breakInside: "avoid" }}>
+                  <strong style={{ fontSize: 12.5, color: purple }}>{p.title}</strong>
+                  {p.description.trim() && <p style={{ margin: "3px 0 0", fontSize: 11.5 }}>{p.description.trim()}</p>}
+                  {p.tools.trim() && <p style={{ margin: "3px 0 0", fontSize: 10.5, color: "#6b7a75" }}>{p.tools.trim()}</p>}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {!!story.experiences.length && (
+          <>
+            <SectionTitle color={accent}>Experiência</SectionTitle>
+            <ExperienceBlock story={story} color={accent} muted="#5d6b67" />
+          </>
+        )}
+        <div style={{ display: "flex", gap: 30 }}>
+          {!!story.skills.length && (
+            <div style={{ flex: 1 }}>
+              <SectionTitle color={orange}>Competências</SectionTitle>
+              {story.skills.filter((s) => s.name.trim()).map((s) => (
+                <div key={s.id} style={{ marginBottom: 8 }}>
+                  <span style={{ fontSize: 11.5 }}>{s.name}</span>
+                  <SkillBar level={s.level} color={purple} />
+                </div>
+              ))}
+            </div>
+          )}
+          <div style={{ width: 220 }}>
+            {!!story.education.length && (
+              <>
+                <SectionTitle color={accent}>Formação</SectionTitle>
+                <EducationBlock story={story} muted="#5d6b67" />
+              </>
+            )}
+            {!!story.languages.length && (
+              <>
+                <SectionTitle color={orange}>Idiomas</SectionTitle>
+                {story.languages.filter((l) => l.name.trim()).map((l) => (
+                  <div key={l.id} style={{ fontSize: 11.5, marginBottom: 3 }}>{l.name} — {l.level}</div>
+                ))}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 05 · CONTEMPORÂNEO — dark teal header, tools & highlights ---------- */
+function Contemporaneo({ story, name, photoUrl, accent = "#123f3a", showPhoto }: TemplateProps) {
+  const aqua = "#55D6C2";
+  const contacts = contactLine(story);
+  const tools = story.experiences.map((e) => e.tools.trim()).filter(Boolean).join(" · ");
+  return (
+    <div style={page}>
+      <div style={{ background: accent, color: "#eef6f4", padding: "30px 46px", display: "flex", alignItems: "center", gap: 20 }}>
+        {showPhoto && photoUrl && <Photo url={photoUrl} size={80} radius="50%" border={`3px solid ${aqua}`} />}
+        <div style={{ flex: 1 }}>
+          <div style={{ fontFamily: serif, fontSize: 28 }}>{name}</div>
+          {story.desiredRoles.trim() && <div style={{ fontSize: 12.5, color: aqua, fontWeight: 600 }}>{story.desiredRoles}</div>}
+        </div>
+        {!!contacts.length && (
+          <div style={{ fontSize: 10.5, opacity: 0.75, textAlign: "right", lineHeight: 1.7 }}>
+            {contacts.map((c) => (
+              <div key={c}>{c}</div>
+            ))}
+          </div>
+        )}
+      </div>
+      <div style={{ padding: "24px 46px 36px" }}>
+        {story.summary.trim() && (
+          <>
+            <SectionTitle color={accent}>Resumo</SectionTitle>
+            <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>
+          </>
+        )}
+        {!!story.experiences.length && (
+          <>
+            <SectionTitle color={accent}>Experiência</SectionTitle>
+            <ExperienceBlock story={story} color={accent} muted="#5d6b67" />
+          </>
+        )}
+        {!!story.skills.length && (
+          <>
+            <SectionTitle color={accent}>Competências</SectionTitle>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px 26px" }}>
+              {story.skills.filter((s) => s.name.trim()).map((s) => (
+                <div key={s.id}>
+                  <span style={{ fontSize: 11.5 }}>{s.name}</span>
+                  <SkillBar level={s.level} color={aqua} />
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {!!tools && (
+          <>
+            <SectionTitle color={accent}>Ferramentas e tecnologias</SectionTitle>
+            <p style={{ margin: 0, fontSize: 12 }}>{tools}</p>
+          </>
+        )}
+        {!!story.projects.length && (
+          <>
+            <SectionTitle color={accent}>Destaques</SectionTitle>
+            {story.projects.map((p) => (
+              <div key={p.id} style={{ marginBottom: 7 }}>
+                <strong style={{ fontSize: 12.5 }}>{p.title}</strong>
+                {p.results.trim() && <span style={{ fontSize: 12 }}> — {p.results.trim()}</span>}
+              </div>
+            ))}
+          </>
+        )}
+        <div style={{ display: "flex", gap: 30 }}>
+          {!!story.education.length && (
+            <div style={{ flex: 1 }}>
+              <SectionTitle color={accent}>Formação</SectionTitle>
+              <EducationBlock story={story} muted="#5d6b67" />
+            </div>
+          )}
+          {!!story.languages.length && (
+            <div style={{ width: 200 }}>
+              <SectionTitle color={accent}>Idiomas</SectionTitle>
+              {story.languages.filter((l) => l.name.trim()).map((l) => (
+                <div key={l.id} style={{ fontSize: 12, marginBottom: 3 }}>{l.name} — {l.level}</div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- ATS linear version (shared fallback for every model) ---------- */
+function AtsLinear({ story, name }: TemplateProps) {
+  const contacts = contactLine(story);
+  return (
+    <div style={{ ...page, padding: "46px 54px", fontFamily: "Georgia,'Times New Roman',serif" }}>
+      <div style={{ fontSize: 22, fontWeight: 700 }}>{name}</div>
+      {story.desiredRoles.trim() && <div style={{ fontSize: 12.5, marginTop: 2 }}>{story.desiredRoles}</div>}
+      {!!contacts.length && <div style={{ fontSize: 11.5, marginTop: 6 }}>{contacts.join(" · ")}</div>}
+      {story.summary.trim() && (
+        <>
+          <SectionTitle color="#1c2b28">Resumo profissional</SectionTitle>
+          <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>
+        </>
+      )}
+      {story.objective.trim() && (
+        <>
+          <SectionTitle color="#1c2b28">Objetivo</SectionTitle>
+          <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{story.objective.trim()}</p>
+        </>
+      )}
+      {!!story.experiences.length && (
+        <>
+          <SectionTitle color="#1c2b28">Experiência profissional</SectionTitle>
+          <ExperienceBlock story={story} color="#1c2b28" muted="#4a5752" />
+        </>
+      )}
+      {!!story.education.length && (
+        <>
+          <SectionTitle color="#1c2b28">Formação</SectionTitle>
+          <EducationBlock story={story} muted="#4a5752" />
+        </>
+      )}
+      {!!story.skills.length && (
+        <>
+          <SectionTitle color="#1c2b28">Competências</SectionTitle>
+          <p style={{ margin: 0 }}>{story.skills.filter((s) => s.name.trim()).map((s) => `${s.name} (${s.level})`).join(" · ")}</p>
+        </>
+      )}
+      {!!story.languages.length && (
+        <>
+          <SectionTitle color="#1c2b28">Idiomas</SectionTitle>
+          <p style={{ margin: 0 }}>{story.languages.filter((l) => l.name.trim()).map((l) => `${l.name} — ${l.level}`).join(" · ")}</p>
+        </>
+      )}
+      {!!story.projects.length && (
+        <>
+          <SectionTitle color="#1c2b28">Projetos</SectionTitle>
+          {story.projects.map((p) => (
+            <div key={p.id} style={{ marginBottom: 7 }}>
+              <strong>{p.title}</strong>
+              {p.description.trim() && <p style={{ margin: "2px 0 0", whiteSpace: "pre-wrap" }}>{p.description.trim()}</p>}
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function ResumeDocument(props: TemplateProps & { template: TemplateId }) {
+  if (props.ats) return <AtsLinear {...props} />;
+  switch (props.template) {
+    case "profissional":
+      return <Profissional {...props} />;
+    case "executivo":
+      return <Executivo {...props} />;
+    case "criativo":
+      return <Criativo {...props} />;
+    case "contemporaneo":
+      return <Contemporaneo {...props} />;
+    default:
+      return <Essencial {...props} />;
+  }
+}
+
+export const A4_WIDTH = A4W;
+export const A4_HEIGHT = A4H;

@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { SpaceShell, type SpaceTab } from "@/components/ecosystem/shell";
 import { MemberOverview } from "@/components/ecosystem/member-overview";
+import { TrajetoriaPage } from "@/components/trajetoria/trajetoria-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,7 +45,6 @@ import {
   trajectoryText,
   professionalStatuses,
   goals,
-  type Trajectory,
 } from "@/lib/ecosystem";
 import { supabase } from "@/integrations/supabase/client";
 import { PREMIUM_PRICES } from "@/lib/resume-ai";
@@ -129,7 +129,14 @@ function MemberPage() {
       }
     >
       {tab === "overview" && <MemberOverview data={query.data} onTab={setTab} />}
-      {tab === "trajectory" && <TrajectoryEditor profile={profile} />}{" "}
+      {tab === "trajectory" && (
+        <TrajetoriaPage
+          profile={profile}
+          premium={query.data.premium}
+          grants={query.data.grants}
+          photoUrl={query.data.photoUrl}
+        />
+      )}{" "}
       {tab === "products" && <ProductsPanel data={query.data} />}{" "}
       {tab === "support" && <SupportPanel tickets={query.data.tickets} />}{" "}
       {tab === "notifications" && <Notifications rows={query.data.notifications} />}{" "}
@@ -246,75 +253,6 @@ function Onboarding({ profile }: { profile: Profile }) {
         </Button>
       </div>
     </section>
-  );
-}
-const fields: Record<keyof Trajectory, string> = {
-  introduction: "Sua apresentação",
-  experiences: "Experiências profissionais",
-  education: "Formação e conhecimentos",
-  skills: "Competências e idiomas",
-  projects: "Projetos e realizações",
-  objectives: "Objetivos profissionais",
-};
-function TrajectoryEditor({ profile }: { profile: Profile }) {
-  const [t, setT] = useState(() => trajectorySchema.parse(profile.trajectory));
-  const [field, setField] = useState<keyof Trajectory>("introduction");
-  const save = useSaveProfile();
-  return (
-    <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
-      <nav className="flex flex-wrap gap-2 lg:flex-col">
-        {Object.entries(fields).map(([key, label]) => (
-          <Button
-            key={key}
-            variant={field === key ? "secondary" : "ghost"}
-            className="justify-start whitespace-normal text-left"
-            onClick={() => setField(key as keyof Trajectory)}
-          >
-            {t[key as keyof Trajectory].trim() && <Check className="text-aqua-ink" />}
-            {label}
-          </Button>
-        ))}
-      </nav>
-      <section className="min-w-0">
-        <Label htmlFor="trajectory-content" className="font-display text-2xl">
-          {fields[field]}
-        </Label>
-        <Textarea
-          id="trajectory-content"
-          className="mt-5 min-h-80 text-base leading-relaxed"
-          maxLength={20000}
-          value={t[field]}
-          onChange={(e) => setT({ ...t, [field]: e.target.value })}
-        />
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Button
-            disabled={save.isPending}
-            onClick={() =>
-              save.mutate({
-                data: {
-                  name: profile.name,
-                  professional_area: profile.professional_area,
-                  professional_status: profile.professional_status,
-                  goal: profile.goal,
-                  onboarding_complete: true,
-                  trajectory: t,
-                },
-              })
-            }
-          >
-            <Save />
-            {save.isPending ? "Salvando…" : "Salvar trajetória"}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => downloadText(trajectoryText(t), "minha-trajetoria.txt")}
-          >
-            <Download />
-            Exportar meus dados
-          </Button>
-        </div>
-      </section>
-    </div>
   );
 }
 function downloadText(body: string, name: string) {

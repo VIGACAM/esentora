@@ -29,6 +29,13 @@
       "when": 1793883152700,
       "tag": "0003_member_media_and_account_security",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793911821729,
+      "tag": "0004_trajetoria_engine",
+      "breakpoints": true
     }
   ]
 }
