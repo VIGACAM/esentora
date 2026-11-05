@@ -21,11 +21,23 @@ function ThemeToggle({ onDark }: { onDark: boolean }) {
       aria-label={dark ? "Ativar tema claro" : "Ativar tema escuro"}
       className={cn(
         "relative grid size-10 place-items-center overflow-hidden rounded-full border transition-colors hover:border-aqua",
-        onDark ? "border-deep-foreground/20 text-deep-foreground" : "border-border bg-surface/60 text-foreground",
+        onDark
+          ? "border-deep-foreground/20 text-deep-foreground"
+          : "border-border bg-surface/60 text-foreground",
       )}
     >
-      <Sun className={cn("absolute size-[18px] transition-all duration-500", dark ? "-translate-y-6 rotate-90 opacity-0" : "opacity-100")} />
-      <Moon className={cn("absolute size-[18px] transition-all duration-500", dark ? "opacity-100" : "translate-y-6 -rotate-90 opacity-0")} />
+      <Sun
+        className={cn(
+          "absolute size-[18px] transition-all duration-500",
+          dark ? "-translate-y-6 rotate-90 opacity-0" : "opacity-100",
+        )}
+      />
+      <Moon
+        className={cn(
+          "absolute size-[18px] transition-all duration-500",
+          dark ? "opacity-100" : "translate-y-6 -rotate-90 opacity-0",
+        )}
+      />
     </button>
   );
 }
@@ -68,7 +80,9 @@ export function RegionSwitch({ onDark, className }: { onDark?: boolean; classNam
 
 export function Header() {
   const [signedIn, setSignedIn] = useState(false);
-  useEffect(() => { supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user)); }, []);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user));
+  }, []);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("inicio");
@@ -81,7 +95,9 @@ export function Header() {
   }, []);
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
+    const sections = NAV_ITEMS.map((n) => document.getElementById(n.id)).filter(
+      Boolean,
+    ) as HTMLElement[];
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: "-45% 0px -50% 0px" },
@@ -106,7 +122,9 @@ export function Header() {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-40 transition-all duration-500",
-          onDark ? "border-b border-transparent bg-transparent" : "border-b border-border bg-background/80 backdrop-blur-md",
+          onDark
+            ? "border-b border-transparent bg-transparent"
+            : "border-b border-border bg-background/80 backdrop-blur-md",
         )}
       >
         <div className="mx-auto flex h-18 max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8">
@@ -147,7 +165,12 @@ export function Header() {
           <div className="flex items-center gap-2">
             <RegionSwitch onDark={onDark} className="hidden md:inline-flex" />
             <ThemeToggle onDark={onDark} />
-            <Button variant="ghost" size="sm" className="hidden rounded-full md:inline-flex" asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden rounded-full md:inline-flex"
+              asChild
+            >
               <Link to="/membros">{signedIn ? "Meu espaço" : "Entrar"}</Link>
             </Button>
             <Button variant="aqua" size="pill" className="hidden sm:inline-flex" asChild>
@@ -180,25 +203,42 @@ export function Header() {
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
-        <div className="orb animate-float-b absolute -right-16 bottom-24 size-56 opacity-40" aria-hidden />
-        <div className="blob animate-morph absolute -left-24 top-1/3 size-64 bg-aqua/15" aria-hidden />
+        <div
+          className="orb animate-float-b absolute -right-16 bottom-24 size-56 opacity-40"
+          aria-hidden
+        />
+        <div
+          className="blob animate-morph absolute -left-24 top-1/3 size-64 bg-aqua/15"
+          aria-hidden
+        />
         <nav aria-label="Menu móvel" className="relative flex h-full flex-col px-6 pb-8 pt-6">
           <ul className="flex flex-col">
             {NAV_ITEMS.map((item, i) => (
               <li
                 key={item.id}
-                className={cn("border-b border-border transition-all duration-500", open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}
+                className={cn(
+                  "border-b border-border transition-all duration-500",
+                  open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
+                )}
                 style={{ transitionDelay: open ? `${80 + i * 60}ms` : "0ms" }}
               >
-                <a href={`#${item.id}`} onClick={() => setOpen(false)} className="flex items-center justify-between py-5 font-display text-3xl">
+                <a
+                  href={`#${item.id}`}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-between py-5 font-display text-3xl"
+                >
                   {item.label}
-                  <span className="font-sans text-xs font-semibold text-muted-foreground">0{i + 1}</span>
+                  <span className="font-sans text-xs font-semibold text-muted-foreground">
+                    0{i + 1}
+                  </span>
                 </a>
               </li>
             ))}
           </ul>
           <div className="mt-auto flex flex-col gap-4">
-            <Button asChild variant="outline"><Link to="/membros">{signedIn ? "Meu espaço" : "Entrar / Criar conta"}</Link></Button>
+            <Button asChild variant="outline">
+              <Link to="/membros">{signedIn ? "Meu espaço" : "Entrar / Criar conta"}</Link>
+            </Button>
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Preços em</span>
               <RegionSwitch />
