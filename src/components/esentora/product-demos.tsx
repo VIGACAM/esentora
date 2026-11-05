@@ -332,9 +332,10 @@ function VitaDemo() {
   const [stage, setStage] = useState<(typeof CAREER_STAGES)[number]["id"]>("inicio");
   const [rewritten, setRewritten] = useState(0);
   const [job, setJob] = useState<(typeof JOBS)[number]["id"]>("processos");
-  const currentJob = JOBS.find((j) => j.id === job)!;
-  const currentStage = CAREER_STAGES.find((s) => s.id === stage)!;
+  const currentJob = JOBS.find((j) => j.id === job) ?? JOBS[0];
+  const currentStage = CAREER_STAGES.find((s) => s.id === stage) ?? CAREER_STAGES[0];
 
+  if (!currentJob || !currentStage) return null;
   return (
     <div className="flex h-full flex-col gap-4">
       <Seg
@@ -911,8 +912,8 @@ function PortfolioDemo() {
     setFrame(0);
   };
   const step = (d: number) => {
-    const n = PROJECTS[(idx + d + PROJECTS.length) % PROJECTS.length]!;
-    openAt(n.id);
+    const n = PROJECTS[(idx + d + PROJECTS.length) % PROJECTS.length];
+    if (n) openAt(n.id);
   };
 
   return (
@@ -1191,9 +1192,10 @@ function SignatureDemo() {
   const [i, setI] = useState(0);
   const [step, setStep] = useState(0);
   const [txt, setTxt] = useState<(typeof SIG_TEXTS)[number]["id"]>("pessoal");
-  const c = CHAPTERS[i] ?? CHAPTERS[0]!;
-  const s = CONSULTING[step]!;
-  const t = SIG_TEXTS.find((x) => x.id === txt)!;
+  const c = CHAPTERS[i] ?? CHAPTERS[0];
+  const s = CONSULTING[step];
+  const t = SIG_TEXTS.find((x) => x.id === txt);
+  if (!c || !s || !t) return null;
 
   return (
     <div className="flex h-full flex-col gap-4">
@@ -1370,7 +1372,8 @@ function BusinessDemo() {
   const [brandId, setBrandId] = useState("esentora");
   const [pg, setPg] = useState<(typeof BIZ_PAGES)[number]["id"]>("inicio");
   const { fmt } = useRegion();
-  const b = BRANDS.find((x) => x.id === brandId)!;
+  const b = BRANDS.find((x) => x.id === brandId);
+  if (!b) return null;
   const esentora = b.id === "esentora";
 
   return (

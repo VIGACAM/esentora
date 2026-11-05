@@ -76,7 +76,7 @@ function Stage({ step }: { step: number }) {
 
       {/* Moving pieces */}
       {PIECES.map((p, i) => {
-        const pos = p.pos[step]!;
+        const pos = (p.pos[step] ?? p.pos[0]);
         return (
           <span
             key={p.label}

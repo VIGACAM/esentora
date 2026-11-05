@@ -79,7 +79,7 @@ function fromProduct(p: Product): Detail {
   };
 }
 
-const CARE_DETAIL: Detail = {
+const careDetail = (): Detail => ({
   id: "care",
   name: CARE.name,
   phrase: CARE.phrase,
@@ -91,7 +91,7 @@ const CARE_DETAIL: Detail = {
   deliverables: CARE.includes,
   process: ["Você solicita um ajuste", "Avaliamos dentro dos limites do Care", "Ajuste feito e confirmado com você"],
   notes: [`${CARE.availability} Não disponível para o Vita.`, CARE.excludes],
-};
+});
 
 /** Discreet icon for each deliverable, picked by keyword. */
 const ICONS: [RegExp, ComponentType<{ className?: string }>][] = [
@@ -359,7 +359,8 @@ export function Solutions() {
 
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {ORDER.map((id) => {
-            const p = PRODUCTS.find((x) => x.id === id)!;
+            const p = PRODUCTS.find((x) => x.id === id);
+            if (!p) return null;
             const i = PRODUCTS.indexOf(p);
             return (
               <li key={id} className={cn("reveal-scale", PLACE[id])} style={delay(100 + ORDER.indexOf(id) * 90)}>
@@ -372,7 +373,7 @@ export function Solutions() {
         {/* Care — the only monthly service */}
         <button
           type="button"
-          onClick={() => setSelected(CARE_DETAIL)}
+          onClick={() => setSelected(careDetail())}
           className="reveal group relative mt-5 flex w-full flex-col gap-6 overflow-hidden rounded-[1.75rem] bg-deep p-6 text-left text-deep-foreground sm:flex-row sm:items-center sm:justify-between sm:p-8"
           style={delay(200)}
         >

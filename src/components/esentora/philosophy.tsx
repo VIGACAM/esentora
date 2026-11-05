@@ -110,7 +110,7 @@ export function Philosophy() {
             </svg>
 
             {CHAIN.map((c, i) => {
-              const p = traj ? PATH[i]! : { x: 6, y: 5 + i * 13 };
+              const p = traj ? (PATH[i] ?? { x: 4, y: 4 }) : { x: 6, y: 5 + i * 13 };
               return (
                 <div
                   key={c.kind}
