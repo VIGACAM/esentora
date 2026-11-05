@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { SpaceShell, type SpaceTab } from "@/components/ecosystem/shell";
 import { MemberOverview } from "@/components/ecosystem/member-overview";
+import { TrajetoriaPage } from "@/components/trajetoria/trajetoria-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -129,7 +130,14 @@ function MemberPage() {
       }
     >
       {tab === "overview" && <MemberOverview data={query.data} onTab={setTab} />}
-      {tab === "trajectory" && <TrajectoryEditor profile={profile} />}{" "}
+      {tab === "trajectory" && (
+        <TrajetoriaPage
+          profile={profile}
+          premium={query.data.premium}
+          grants={query.data.grants}
+          photoUrl={query.data.photoUrl}
+        />
+      )}{" "}
       {tab === "products" && <ProductsPanel data={query.data} />}{" "}
       {tab === "support" && <SupportPanel tickets={query.data.tickets} />}{" "}
       {tab === "notifications" && <Notifications rows={query.data.notifications} />}{" "}

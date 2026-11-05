@@ -683,3 +683,11 @@
   .lift, .lift-img, .nav-glow, .ring-progress { transition: none !important; }
   .lift:hover, .nav-glow:hover { transform: none; }
 }
+
+/* ===== Minha Trajetória: living path and chapter dots ===== */
+.traj-line { stroke-dasharray: 6 8; animation: trail 16s linear infinite; }
+.traj-dot { animation: traj-pulse 3.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes traj-pulse { 0%, 100% { opacity: .45; transform: scale(1); } 50% { opacity: 1; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) {
+  .traj-line, .traj-dot { animation: none !important; }
+}
