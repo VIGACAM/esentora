@@ -45,7 +45,6 @@ import {
   trajectoryText,
   professionalStatuses,
   goals,
-  type Trajectory,
 } from "@/lib/ecosystem";
 import { supabase } from "@/integrations/supabase/client";
 import { PREMIUM_PRICES } from "@/lib/resume-ai";
