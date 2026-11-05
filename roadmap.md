@@ -29,3 +29,11 @@ Alguns textos compostos e mensagens operacionais continuam definidos em código;
 - [x] SEO: sitemap, robots, canonical; cache/HTTPS/redirecionamento da página publicada conferidos
 - [x] Testes: 360/390/430, tablet, computador, tema escuro, teclado e janelas
 - [ ] Aguardando usuário: nome, foto e e-mail do fundador; e-mail oficial de contato; status e detalhes dos projetos
+
+## ESENTORA 4.0 (brief de reconstrução)
+- [x] Nova navegação lateral agrupada, busca global, notificações e perfil no topo
+- [x] /membros: painel inicial no padrão da referência, só com dados reais
+- [ ] Comunidade (perfis públicos, descoberta, conexões, moderação) — precisa de tabelas novas
+- [ ] /auth: cadastro em etapas com cartões setoriais animados
+- [ ] /curriculos e /admin no mesmo padrão visual (indicadores, gráficos reais)
+- [ ] Pagamentos reais — aguardando escolha/credenciais do provedor
