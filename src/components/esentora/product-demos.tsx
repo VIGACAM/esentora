@@ -808,8 +808,8 @@ const PROJECTS: Project[] = [
     goal: "Sistema de gestão e relacionamento.",
     challenge: <Editable>a confirmar com o fundador</Editable>,
     role: <Editable>a confirmar com o fundador</Editable>,
-    process: ["Entendimento da rotina", "Organização das informações", "Construção do sistema"],
-    tools: ["Desenvolvimento de sistemas", "Análise de processos", "Relacionamento com clientes"],
+    process: ["Etapas a confirmar com o fundador"],
+    tools: ["Gestão", "Relacionamento com clientes"],
     result: <Editable>preenchido apenas com dados reais</Editable>,
   },
   {
