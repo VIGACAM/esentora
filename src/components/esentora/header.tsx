@@ -82,6 +82,9 @@ export function Header() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user));
+    const update = (event: Event) => setSignedIn((event as CustomEvent<boolean>).detail);
+    window.addEventListener("esentora-session-changed", update);
+    return () => window.removeEventListener("esentora-session-changed", update);
   }, []);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);

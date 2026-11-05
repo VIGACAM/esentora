@@ -7,7 +7,5 @@ export function editorialText(id: string, fallback: string): string {
 export function liveEditorial<T extends object>(read: () => T): T {
   return new Proxy(read(), {
     get: (_target, key) => Reflect.get(read(), key),
-    ownKeys: () => Reflect.ownKeys(read()),
-    getOwnPropertyDescriptor: (_target, key) => Object.getOwnPropertyDescriptor(read(), key),
   });
 }
