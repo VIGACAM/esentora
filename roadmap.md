@@ -37,3 +37,16 @@ Alguns textos compostos e mensagens operacionais continuam definidos em código;
 - [ ] /auth: cadastro em etapas com cartões setoriais animados
 - [ ] /curriculos e /admin no mesmo padrão visual (indicadores, gráficos reais)
 - [ ] Pagamentos reais — aguardando escolha/credenciais do provedor
+
+## Minha Trajetória — reconstrução completa (brief + 5 modelos de currículo)
+- [ ] Dados estruturados da trajetória (experiências, formação, competências, idiomas, projetos, objetivos) com salvamento automático
+- [ ] Jornada por capítulos com linha da trajetória, estados e progresso real
+- [ ] Assistente de IA: entrevista contextual, melhoria de texto com comparação, sem inventar fatos
+- [ ] Entrada por voz (quando o navegador permite) e importação de currículo por texto
+- [ ] Prévia viva do currículo em A4 com 5 modelos (Essencial, Profissional, Executivo, Criativo, Contemporâneo)
+- [ ] Exportação em PDF com texto selecionável (impressão A4), .txt e cópia
+- [ ] Analisador de qualidade 0-100 com critérios visíveis e recomendações
+- [ ] Análise de aderência à vaga (Premium) sem inventar requisitos
+- [ ] Versões de currículo e acompanhamento de candidaturas
+- [ ] Permissões por plano centralizadas (grátis × Premium × Vita)
+- [ ] Testes: schema da história, pontuação de qualidade, matriz de permissões
