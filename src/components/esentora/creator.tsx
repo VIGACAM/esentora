@@ -1,18 +1,28 @@
-import type { CSSProperties } from "react";
-import { Camera, Sparkles } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
+import { BookOpen, Camera, HeartHandshake, Leaf, Mail, Paintbrush, Route, Sparkles, Ticket } from "lucide-react";
 
 import { useReveal } from "@/hooks/use-reveal";
-import { FOUNDER } from "./content";
+import { FOUNDER, FOUNDER_PROJECTS } from "./content";
 import { delay } from "./section-heading";
 import { Orbits, Particles } from "./motifs";
+import { Editable } from "./product-demos";
 
 const TIMELINE = [
   ...FOUNDER.journey.map((j) => ({ kind: j.kind, title: j.title })),
   { kind: "Origem", title: "Nasce a ESENTORA", highlight: true },
 ];
 
+const MOTIF: Record<(typeof FOUNDER_PROJECTS)[number]["motif"], ReactNode> = {
+  paint: <Paintbrush />,
+  route: <Route />,
+  book: <BookOpen />,
+  leaf: <Leaf />,
+  ticket: <Ticket />,
+  nest: <HeartHandshake />,
+};
+
 export function Creator() {
-  const ref = useReveal<HTMLElement>({ threshold: 0.15 });
+  const ref = useReveal<HTMLElement>({ threshold: 0.08 });
 
   return (
     <section ref={ref} id="fundador" className="relative overflow-hidden py-24 sm:py-32" aria-labelledby="fundador-title">
@@ -33,6 +43,9 @@ export function Creator() {
             <div className="absolute inset-x-0 bottom-0 p-5">
               <p className="font-display text-2xl leading-none">{FOUNDER.name ?? FOUNDER.namePlaceholder}</p>
               <p className="mt-1 text-xs text-deep-muted">Idealizador da ESENTORA</p>
+              <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-deep-muted">
+                <Mail className="size-3.5" /> <Editable className="text-deep-foreground">{FOUNDER.emailPlaceholder}</Editable>
+              </p>
             </div>
           </div>
           <div className="glass-card animate-float-b absolute -right-2 top-[18%] flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold sm:-right-8">
@@ -48,9 +61,15 @@ export function Creator() {
           <h2 id="fundador-title" className="reveal-mask mt-5 font-display text-[clamp(2.2rem,4.2vw,3.7rem)] leading-[1.03]" style={delay(100)}>
             Por trás de cada trajetória, existe alguém que acredita no seu valor.
           </h2>
-          <p className="reveal mt-5 text-lg leading-relaxed text-muted-foreground" style={delay(250)}>
-            A ESENTORA nasceu da ideia de que uma pessoa não deveria ser resumida a cargos, diplomas ou linhas em um currículo.
-          </p>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            {FOUNDER.story.map((s, i) => (
+              <div key={s.t} className="reveal lift rounded-2xl border border-border bg-card p-4" style={delay(200 + i * 120)}>
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aqua-ink dark:text-aqua">{s.t}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.p}</p>
+              </div>
+            ))}
+          </div>
 
           <ol className="relative mt-10 space-y-4">
             <svg className="pointer-events-none absolute left-[0.95rem] top-2 h-[calc(100%-1rem)] w-1" viewBox="0 0 2 100" preserveAspectRatio="none" aria-hidden>
@@ -68,10 +87,46 @@ export function Creator() {
               </li>
             ))}
           </ol>
+        </div>
+      </div>
 
-          <div className="reveal mt-10 border-t border-border pt-6" style={delay(900)}>
-            <p className="font-display text-2xl italic text-aqua-ink dark:text-aqua">Idealizada e criada por seu fundador.</p>
+      {/* Authorial projects — the same idea that originated ESENTORA */}
+      <div className="mx-auto mt-20 max-w-[1320px] px-5 sm:px-8">
+        <div className="reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="max-w-xl">
+            <p className="eyebrow">Projetos autorais</p>
+            <h3 className="mt-3 font-display text-[clamp(1.8rem,3vw,2.6rem)] leading-tight">
+              Antes da ESENTORA, a mesma ideia: transformar informações e ideias em algo organizado e significativo.
+            </h3>
           </div>
+          <p className="max-w-xs text-xs text-muted-foreground">Nome e proposta de cada projeto. Status, datas e resultados aparecem apenas quando confirmados.</p>
+        </div>
+
+        <div className="relative mt-10">
+          <svg className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-16 w-full -translate-y-1/2 lg:block" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden>
+            <path d="M0 5 C 15 0, 30 10, 50 5 S 85 0, 100 5" pathLength={1} fill="none" className="draw-line stroke-aqua/50" strokeWidth="1" vectorEffect="non-scaling-stroke" style={{ "--draw-delay": "300ms" } as CSSProperties} />
+          </svg>
+          <ul className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FOUNDER_PROJECTS.map((p, i) => (
+              <li key={p.name} className="reveal-scale" style={delay(150 + i * 90)}>
+                <article className="lift group flex h-full gap-4 rounded-2xl border border-border bg-card p-5">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-deep text-aqua transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 [&_svg]:size-5">
+                    {MOTIF[p.motif]}
+                  </span>
+                  <div>
+                    <span className="inline-flex rounded-full bg-aqua/15 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-aqua-ink dark:text-aqua">{p.kind}</span>
+                    <h4 className="mt-2 font-semibold leading-snug tracking-wide">{p.name}</h4>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{p.proposal}</p>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="reveal mt-12 flex flex-col items-center gap-3 border-t border-border pt-8 text-center">
+          <span className="orb size-6" aria-hidden />
+          <p className="font-display text-2xl italic text-aqua-ink dark:text-aqua sm:text-3xl">Idealizada e criada por seu fundador.</p>
         </div>
       </div>
     </section>
