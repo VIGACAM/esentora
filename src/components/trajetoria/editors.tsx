@@ -249,7 +249,7 @@ export function SkillsEditor({ story, onChange }: EditorProps) {
                 <option key={l} value={l}>{l}</option>
               ))}
             </select>
-          </div>
+          </label>
           <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" aria-label="Remover competência" onClick={() => onChange({ ...story, skills: story.skills.filter((x) => x.id !== s.id) })}>
             <Trash2 className="size-4" />
           </Button>
@@ -271,22 +271,22 @@ export function LanguagesEditor({ story, onChange }: EditorProps) {
     <div className="space-y-4">
       {story.languages.map((l) => (
         <div key={l.id} className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4">
-          <div className="min-w-36 flex-1">
-            <Label className="text-xs text-muted-foreground">Idioma</Label>
+          <label className="block min-w-36 flex-1">
+            <span className="text-xs text-muted-foreground">Idioma</span>
             <Input className={`mt-1 ${inputCls}`} value={l.name} onChange={(ev) => update(l.id, { name: ev.target.value })} />
-          </div>
-          <div className="w-44">
-            <Label className="text-xs text-muted-foreground">Nível</Label>
+          </label>
+          <label className="block w-44">
+            <span className="text-xs text-muted-foreground">Nível</span>
             <select className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={l.level} onChange={(ev) => update(l.id, { level: ev.target.value as typeof l.level })}>
               {LANGUAGE_LEVELS.map((lv) => (
                 <option key={lv} value={lv}>{lv}</option>
               ))}
             </select>
-          </div>
-          <div className="min-w-36 flex-1">
-            <Label className="text-xs text-muted-foreground">Certificação (se houver)</Label>
+          </label>
+          <label className="block min-w-36 flex-1">
+            <span className="text-xs text-muted-foreground">Certificação (se houver)</span>
             <Input className={`mt-1 ${inputCls}`} value={l.certification} onChange={(ev) => update(l.id, { certification: ev.target.value })} />
-          </div>
+          </label>
           <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" aria-label="Remover idioma" onClick={() => onChange({ ...story, languages: story.languages.filter((x) => x.id !== l.id) })}>
             <Trash2 className="size-4" />
           </Button>
