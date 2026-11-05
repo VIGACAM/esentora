@@ -154,7 +154,7 @@ export function ResumeStudio({
         </p>
       </section>
 
-      <div className="grid gap-8 xl:grid-cols-[300px_1fr]">
+      <div className="grid gap-8 2xl:grid-cols-[300px_minmax(0,1fr)]">
         {/* Options */}
         <section className="space-y-6 self-start rounded-3xl border border-border bg-card p-5">
           <div>

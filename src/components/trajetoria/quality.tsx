@@ -6,7 +6,7 @@ import type { QualityReport } from "@/lib/trajetoria/quality";
 export function QualityPanel({ report }: { report: QualityReport }) {
   const tone = report.total >= 75 ? "text-aqua-ink" : report.total >= 45 ? "text-peach" : "text-muted-foreground";
   return (
-    <section className="grid gap-8 lg:grid-cols-[280px_1fr]">
+    <section className="grid gap-8 xl:grid-cols-[280px_minmax(0,1fr)]">
       <div className="rounded-3xl border border-border bg-card p-8 text-center">
         <p className="text-xs font-semibold uppercase text-muted-foreground">Qualidade do currículo</p>
         <div

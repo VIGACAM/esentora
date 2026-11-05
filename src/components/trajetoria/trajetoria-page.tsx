@@ -77,10 +77,13 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
   });
   const [saveState, setSaveState] = useState<"salvo" | "salvando" | "pendente">("salvo");
   const save = useServerFn(saveStory);
+  const saveRef = useRef(save);
+  saveRef.current = save;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const first = useRef(true);
 
-  // Autosave with a quiet status indicator (brief §28).
+  // Autosave with a quiet status indicator (brief §28). Depends only on the
+  // story — the server-fn identity changes every render and must not retrigger it.
   useEffect(() => {
     if (first.current) {
       first.current = false;
@@ -91,7 +94,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
     timer.current = setTimeout(async () => {
       setSaveState("salvando");
       try {
-        await save({ data: { story } });
+        await saveRef.current({ data: { story } });
         setSaveState("salvo");
       } catch {
         setSaveState("pendente");
@@ -101,7 +104,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [story, save]);
+  }, [story]);
 
   const completion = storyCompletion(story);
   const report = useMemo(() => scoreStory(story), [story]);
