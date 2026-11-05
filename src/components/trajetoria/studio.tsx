@@ -113,7 +113,7 @@ export function ResumeStudio({
       {/* Gallery */}
       <section>
         <h3 className="mb-3 text-sm font-semibold text-foreground">Escolha o modelo</h3>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-5">
           {TEMPLATES.map((t) => {
             const isAllowed = allowed.includes(t.id);
             const isActive = template === t.id && !ats;
