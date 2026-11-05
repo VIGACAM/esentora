@@ -9,7 +9,7 @@ import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 export type SpaceTab='overview'|'trajectory'|'products'|'support'|'notifications'|'settings';
 export const memberTabs=[{id:'overview',name:'Meu espaço',icon:Home},{id:'trajectory',name:'Minha trajetória',icon:BookOpen},{id:'products',name:'Soluções e materiais',icon:FileText},{id:'notifications',name:'Notificações',icon:Bell},{id:'support',name:'Suporte',icon:LifeBuoy},{id:'settings',name:'Meus dados',icon:Settings}] as const;
-export function SpaceShell({children,title,subtitle,tab,onTab,admin=false}:{children:ReactNode;title:string;subtitle?:string;tab?:string;onTab?:(id:SpaceTab)=>void;admin?:boolean}){
+export function SpaceShell({children,title,subtitle,tab,onTab,admin=false}:{children:ReactNode;title:string;subtitle?:string|undefined;tab?:string;onTab?:(id:SpaceTab)=>void;admin?:boolean}){
  const [open,setOpen]=useState(false);const [mini,setMini]=useState(false);const {theme,toggle}=useTheme();const qc=useQueryClient();const navigate=useNavigate();
  async function logout(){await qc.cancelQueries();qc.clear();await supabase.auth.signOut();navigate({to:'/auth',replace:true});}
  return <div className="space-app min-h-screen bg-background text-foreground">

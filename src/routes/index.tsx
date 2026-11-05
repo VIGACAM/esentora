@@ -27,7 +27,7 @@ const DESCRIPTION =
   "Biografias, portfólios e experiências profissionais em um só lugar. Currículos, perfis, portfólios e sites para apresentar sua trajetória.";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (s: Record<string, unknown>) => ({ preview: s["preview"] === 1 || s["preview"] === "1" }),
+  validateSearch: (s: Record<string, unknown>): { preview?: boolean } => ({ preview: s["preview"] === 1 || s["preview"] === "1" }),
   head: () => ({
     meta: [
       { title: TITLE },
