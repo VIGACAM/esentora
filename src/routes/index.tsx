@@ -18,6 +18,7 @@ import { Footer } from "@/components/esentora/footer";
 import { Thread } from "@/components/esentora/motifs";
 import { ScrollProgress } from "@/components/esentora/scroll-progress";
 
+const CANONICAL = "https://esentora.lovable.app/";
 const TITLE = "ESENTORA — Sua história merece uma presença";
 const DESCRIPTION =
   "Biografias, portfólios e experiências profissionais em um só lugar. Currículos, perfis, portfólios e sites para apresentar sua trajetória.";
@@ -33,7 +34,11 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: TITLE },
       { name: "twitter:description", content: DESCRIPTION },
+      { property: "og:url", content: CANONICAL },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:site_name", content: "ESENTORA" },
     ],
+    links: [{ rel: "canonical", href: CANONICAL }],
   }),
   component: Index,
 });
