@@ -15,6 +15,13 @@
       "when": 1793877800470,
       "tag": "0001_resumes_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793882606322,
+      "tag": "0002_esentora_ecosystem",
+      "breakpoints": true
     }
   ]
 }
