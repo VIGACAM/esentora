@@ -12,8 +12,11 @@ export const NAV_ITEMS = [
  */
 export const CONTACT_EMAIL: string | null = null;
 
+/** Live contact settings — start from the confirmed default and are overridden by the admin area. */
+export const CONTACT = { email: CONTACT_EMAIL as string | null, whatsapp: null as string | null };
+
 /** mailto link for the official channel, or null while it is not configured. */
-export function contactHref(subject?: string, email: string | null = CONTACT_EMAIL): string | null {
+export function contactHref(subject?: string, email: string | null = CONTACT.email): string | null {
   if (!email) return null;
   return `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;
 }
@@ -262,6 +265,9 @@ export const FOUNDER = {
   skills: ["Suporte técnico", "Análise de processos", "Resolução de problemas", "Melhoria contínua", "Rotinas administrativas", "Atendimento a pessoas"],
   interests: ["Tecnologia", "Dados", "Relacionamento com pessoas"],
   emailPlaceholder: "e-mail do fundador",
+  email: null as string | null,
+  /** Image URL or data URL set in the admin area. */
+  photo: null as string | null,
   /** Narrative built only from the confirmed facts above. */
   story: [
     {
@@ -336,3 +342,58 @@ export const FAQ = [
     a: "Não. Trabalhamos com as informações fornecidas e aprovadas por você. Fazemos organização e curadoria editorial, não verificação oficial de credenciais.",
   },
 ];
+
+/* ------------------------------------------------------------------ editable content */
+
+/** Everything the admin area can edit. Values saved there override these defaults. */
+export function editableContent() {
+  return {
+    contato: CONTACT,
+    fundador: FOUNDER,
+    projetosDoFundador: FOUNDER_PROJECTS,
+    produtos: PRODUCTS,
+    care: CARE,
+    etapas: STEPS as unknown as { id: string; title: string; text: string }[],
+    processo: PROCESS_BY_KIND as unknown as Record<string, string[]>,
+    faq: FAQ,
+    menu: NAV_ITEMS as unknown as { id: string; label: string }[],
+  };
+}
+export type EditableContent = ReturnType<typeof editableContent>;
+
+let DEFAULTS: string | null = null;
+export const defaultContent = (): EditableContent => {
+  DEFAULTS ??= JSON.stringify(editableContent());
+  return JSON.parse(DEFAULTS);
+};
+
+function assignInto(target: unknown, value: unknown) {
+  if (Array.isArray(target) && Array.isArray(value)) {
+    target.splice(0, target.length, ...value);
+  } else if (target && typeof target === "object" && value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      const t = (target as Record<string, unknown>)[k];
+      if (t && typeof t === "object" && v && typeof v === "object") assignInto(t, v);
+      else (target as Record<string, unknown>)[k] = v;
+    }
+  }
+}
+
+/** Resets to defaults, then applies saved overrides in place (all readers see the same values). */
+export function applyContent(overrides: Partial<EditableContent> | null | undefined) {
+  const live = editableContent();
+  const base = defaultContent();
+  for (const key of Object.keys(base) as (keyof EditableContent)[]) {
+    assignInto(live[key], base[key]);
+    if (overrides && overrides[key] !== undefined) assignInto(live[key], overrides[key]);
+  }
+}
+
+/** Defaults with saved overrides merged in (a fresh copy, used by the admin editor). */
+export function mergeContent(overrides: Partial<EditableContent> | null | undefined): EditableContent {
+  const base = defaultContent();
+  if (overrides) for (const key of Object.keys(base) as (keyof EditableContent)[]) {
+    if (overrides[key] !== undefined) assignInto(base[key], overrides[key]);
+  }
+  return base;
+}

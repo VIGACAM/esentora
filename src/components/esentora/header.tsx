@@ -143,6 +143,9 @@ export function Header() {
           <div className="flex items-center gap-2">
             <RegionSwitch onDark={onDark} className="hidden md:inline-flex" />
             <ThemeToggle onDark={onDark} />
+            <Button variant="ghost" size="sm" className="hidden rounded-full md:inline-flex" asChild>
+              <a href="/curriculos">Currículo com IA</a>
+            </Button>
             <Button variant="aqua" size="pill" className="hidden sm:inline-flex" asChild>
               <a href="#a-esentora">
                 Descubra a ESENTORA <ArrowRight />

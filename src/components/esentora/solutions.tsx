@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -124,6 +124,11 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
     setExpanded(false);
     onClose();
   };
+
+  const openedId = detail?.id;
+  useEffect(() => {
+    if (openedId) window.__lovableEvents?.track?.("project.product_demo_opened", { product_id: openedId });
+  }, [openedId]);
 
   return (
     <Dialog open={detail !== null} onOpenChange={(o) => !o && close()}>
@@ -251,7 +256,10 @@ function DetailDialog({ detail, onClose }: { detail: Detail | null; onClose: () 
                 <ArrowLeft /> <span className="hidden sm:inline">Voltar à página</span>
                 <span className="sm:hidden">Voltar</span>
               </Button>
-              <Button variant="brand" className="sm:h-11 sm:px-6" onClick={() => openAccess({ product: detail.name })}>
+              <Button variant="brand" className="sm:h-11 sm:px-6" onClick={() => {
+                  window.__lovableEvents?.track?.("project.solution_cta_clicked", { product_id: detail.id });
+                  openAccess({ product: detail.name });
+                }}>
                 Quero esta solução <ArrowRight />
               </Button>
             </footer>

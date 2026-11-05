@@ -32,6 +32,9 @@ export function Creator() {
           <Orbits className="absolute left-1/2 top-1/2 size-[130%] -translate-x-1/2 -translate-y-1/2 opacity-70" />
           <div className="relative aspect-[4/5] overflow-hidden rounded-b-[2rem] rounded-t-[999px] border border-border bg-deep text-deep-foreground shadow-float">
             <Particles count={12} seed={53} className="opacity-60" />
+            {FOUNDER.photo ? (
+              <img src={FOUNDER.photo} alt={FOUNDER.name ?? "Fundador da ESENTORA"} className="absolute inset-0 size-full object-cover" />
+            ) : (
             <div className="absolute inset-0 grid place-items-center">
               <div className="flex flex-col items-center gap-3 text-center">
                 <span className="grid size-16 place-items-center rounded-full border border-dashed border-aqua/60 text-aqua">
@@ -40,11 +43,17 @@ export function Creator() {
                 <p className="max-w-[12rem] text-xs text-deep-muted">Espaço reservado para a fotografia do fundador</p>
               </div>
             </div>
-            <div className="absolute inset-x-0 bottom-0 p-5">
+            )}
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep via-deep/70 to-transparent p-5">
               <p className="font-display text-2xl leading-none">{FOUNDER.name ?? FOUNDER.namePlaceholder}</p>
               <p className="mt-1 text-xs text-deep-muted">Idealizador da ESENTORA</p>
               <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-deep-muted">
-                <Mail className="size-3.5" /> <Editable className="text-deep-foreground">{FOUNDER.emailPlaceholder}</Editable>
+                <Mail className="size-3.5" />{" "}
+                {FOUNDER.email ? (
+                  <a href={`mailto:${FOUNDER.email}`} className="underline-offset-2 hover:underline">{FOUNDER.email}</a>
+                ) : (
+                  <Editable className="text-deep-foreground">{FOUNDER.emailPlaceholder}</Editable>
+                )}
               </p>
             </div>
           </div>

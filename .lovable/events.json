@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.product_demo_opened": {
+      "event_schema_version": 1,
+      "description": "A visitor opened a product (or Care) demonstration window.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "project.solution_cta_clicked": {
+      "event_schema_version": 1,
+      "description": "A visitor clicked \"Quero esta solução\" inside a product window.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
