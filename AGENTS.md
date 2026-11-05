@@ -18,7 +18,12 @@
 - Theme is a `.dark` class on <html> set by an inline head script from localStorage (`esentora-theme`) — avoids a flash of the wrong theme.
 - Recurring visual motifs (`Particles`, `Thread`, `Orbits`) live in `src/components/esentora/motifs.tsx` and product/Care details open the single `DetailDialog` in `solutions.tsx`, whose interactive demos live in `product-demos.tsx` — keeps the brand continuity and the product window consistent in one place.
 - Founder facts live only in `FOUNDER` (`content.ts`); unknown fields render as `Editable` placeholders — prevents inventing personal data.
-- Admin-editable landing content = `editableContent()` in `content.ts`; saved overrides live in one `site_content` row and are applied in place via `applyContent()` in the index route before render — components keep importing the constants unchanged; covered by `src/test/site-content.test.ts`.
+- CMS uses `editableContent()` plus the keyed editorial catalogue; module-level demo data resolves through `liveEditorial()` so previews and saved overrides update on render. `site_content` holds the published document and `content_revisions` holds drafts/history — keeps editorial changes separate from member data.
 - Admin is a row in `user_roles` (assigned by an auth trigger for the admin e-mail); every admin write is checked server-side with `has_role` plus RLS, never client-side.
-- Resume-tool plan limits live in `src/lib/resume-ai.ts` and are also enforced by database triggers on `resumes` / `resume_adaptations`; premium = `subscriptions.current_period_end > now()` (cancel keeps access until then); covered by `src/test/resume-plans.test.ts`.
+- Resume-tool limits live in `src/lib/resume-ai.ts` and serialized database triggers; active Premium comes from the paid-period record or an audited, unexpired manual grant — keeps commercial access server-verified.
 - AI calls go only through `src/lib/ai-gateway.server.ts` (Responses API, streamed, consumed server-side); AI suggestions are stored separately and never modify a resume automatically.
+
+- Internal screens share `SpaceShell`; profiles, support and materials use authenticated functions in `ecosystem.functions.ts` and owner-scoped RLS — ensures one member environment and private persistence.
+- Administrative privileged reads/writes verify `has_role` before lazy-loading the admin client, and sensitive actions log an operational reason — prevents client-side privilege escalation and blanket private-content access.
+- Product grants are additive and expire independently; draft materials enforce product access at the database boundary, while own trajectory/export remain available without purchases — separates organization from paid deliverables.
+- Member photos use private `member-media` paths scoped to user IDs and short-lived signed URLs; institutional data images remain the existing fallback while public buckets are workspace-blocked — prevents publishing personal files accidentally.

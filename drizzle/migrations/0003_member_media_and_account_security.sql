@@ -1,0 +1,13 @@
+ALTER TABLE public.profiles ADD COLUMN photo_path text;
+CREATE FUNCTION public.member_account_active() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT EXISTS(SELECT 1 FROM public.profiles WHERE id=auth.uid() AND suspended=false) $$;
+CREATE POLICY "Active member profile" ON public.profiles AS RESTRICTIVE FOR UPDATE TO authenticated USING(public.member_account_active()) WITH CHECK(public.member_account_active());
+CREATE POLICY "Active member resumes" ON public.resumes AS RESTRICTIVE FOR ALL TO authenticated USING(public.member_account_active()) WITH CHECK(public.member_account_active());
+CREATE POLICY "Active member adaptations" ON public.resume_adaptations AS RESTRICTIVE FOR ALL TO authenticated USING(public.member_account_active()) WITH CHECK(public.member_account_active());
+CREATE POLICY "Active member materials" ON public.member_materials AS RESTRICTIVE FOR ALL TO authenticated USING(public.member_account_active()) WITH CHECK(public.member_account_active());
+CREATE POLICY "Active member support" ON public.support_tickets AS RESTRICTIVE FOR ALL TO authenticated USING(public.member_account_active()) WITH CHECK(public.member_account_active());
+CREATE POLICY "Active member support messages" ON public.support_messages AS RESTRICTIVE FOR ALL TO authenticated USING(public.member_account_active()) WITH CHECK(public.member_account_active());
+CREATE POLICY "Own media read" ON storage.objects FOR SELECT TO authenticated USING(bucket_id='member-media' AND (storage.foldername(name))[1]=auth.uid()::text AND public.member_account_active());
+CREATE POLICY "Own media upload" ON storage.objects FOR INSERT TO authenticated WITH CHECK(bucket_id='member-media' AND (storage.foldername(name))[1]=auth.uid()::text AND public.member_account_active() AND lower(storage.extension(name)) IN ('jpg','jpeg','png','webp','pdf'));
+CREATE POLICY "Own media delete" ON storage.objects FOR DELETE TO authenticated USING(bucket_id='member-media' AND (storage.foldername(name))[1]=auth.uid()::text AND public.member_account_active());
+CREATE FUNCTION public.protect_notification_update() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF current_user='authenticated' AND (NEW.user_id IS DISTINCT FROM OLD.user_id OR NEW.title IS DISTINCT FROM OLD.title OR NEW.body IS DISTINCT FROM OLD.body OR NEW.created_at IS DISTINCT FROM OLD.created_at) THEN RAISE EXCEPTION 'Somente leitura pode ser atualizada'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER notification_read_only BEFORE UPDATE ON public.member_notifications FOR EACH ROW EXECUTE FUNCTION public.protect_notification_update();

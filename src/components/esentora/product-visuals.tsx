@@ -1,4 +1,4 @@
-import { editorialText } from './editorial';
+import { editorialText } from "./editorial";
 import { Check, Headset, QrCode } from "lucide-react";
 
 import imgA from "@/assets/solution-portfolio.jpg";
@@ -9,11 +9,16 @@ import { cn } from "@/lib/utils";
 import type { ProductId } from "./content";
 
 const Line = ({ w, strong }: { w: string; strong?: boolean }) => (
-  <div className={cn("h-1.5 rounded-full", strong ? "bg-foreground/60" : "bg-foreground/15")} style={{ width: w }} />
+  <div
+    className={cn("h-1.5 rounded-full", strong ? "bg-foreground/60" : "bg-foreground/15")}
+    style={{ width: w }}
+  />
 );
 
 const Browser = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <div className={cn("overflow-hidden rounded-xl border border-border bg-card shadow-soft", className)}>
+  <div
+    className={cn("overflow-hidden rounded-xl border border-border bg-card shadow-soft", className)}
+  >
     <div className="flex items-center gap-1 border-b border-border px-2.5 py-1.5">
       <span className="size-1.5 rounded-full bg-foreground/20" />
       <span className="size-1.5 rounded-full bg-foreground/20" />
@@ -44,7 +49,9 @@ function Vita() {
           <Line key={w} w={w} />
         ))}
       </div>
-      <span className="absolute -right-3 bottom-3 rounded-md bg-deep px-1.5 py-0.5 text-[0.55rem] font-bold text-deep-foreground dark:bg-aqua dark:text-deep">{editorialText("product-visuals.001", "PDF")}</span>
+      <span className="absolute -right-3 bottom-3 rounded-md bg-deep px-1.5 py-0.5 text-[0.55rem] font-bold text-deep-foreground dark:bg-aqua dark:text-deep">
+        {editorialText("product-visuals.001", "PDF")}
+      </span>
     </div>
   );
 }
@@ -63,7 +70,9 @@ function Perfil() {
         ))}
       </div>
       <div className="mt-auto mb-3 flex w-full items-center justify-between">
-        <span className="text-[0.5rem] font-semibold text-muted-foreground">{editorialText("product-visuals.002", "esentora/seunome")}</span>
+        <span className="text-[0.5rem] font-semibold text-muted-foreground">
+          {editorialText("product-visuals.002", "esentora/seunome")}
+        </span>
         <QrCode className="size-5 text-foreground/70" />
       </div>
     </div>
@@ -73,7 +82,12 @@ function Perfil() {
 function Portfolio() {
   return (
     <div className="mx-auto grid h-full w-[78%] grid-cols-3 grid-rows-2 gap-1.5">
-      <img src={imgA} alt="" loading="lazy" className="col-span-2 row-span-2 size-full rounded-lg object-cover" />
+      <img
+        src={imgA}
+        alt=""
+        loading="lazy"
+        className="col-span-2 row-span-2 size-full rounded-lg object-cover"
+      />
       <img src={imgB} alt="" loading="lazy" className="size-full rounded-lg object-cover" />
       <img src={imgD} alt="" loading="lazy" className="size-full rounded-lg object-cover" />
     </div>
@@ -84,12 +98,29 @@ function Identidade() {
   return (
     <div className="relative mx-auto h-full w-[70%]">
       {[
-        { c: "left-0 top-3 rotate-[-6deg]", label: editorialText("product-visuals.003", "Biografia") },
-        { c: "left-[18%] top-1 rotate-[2deg]", label: editorialText("product-visuals.004", "Currículo") },
-        { c: "left-[36%] top-4 rotate-[7deg]", label: editorialText("product-visuals.005", "Projetos") },
+        {
+          c: "left-0 top-3 rotate-[-6deg]",
+          label: editorialText("product-visuals.003", "Biografia"),
+        },
+        {
+          c: "left-[18%] top-1 rotate-[2deg]",
+          label: editorialText("product-visuals.004", "Currículo"),
+        },
+        {
+          c: "left-[36%] top-4 rotate-[7deg]",
+          label: editorialText("product-visuals.005", "Projetos"),
+        },
       ].map((s) => (
-        <div key={s.label} className={cn("absolute w-[64%] rounded-lg border border-border bg-card p-2.5 shadow-soft", s.c)}>
-          <p className="text-[0.55rem] font-bold uppercase tracking-[0.16em] text-aqua-ink dark:text-aqua">{s.label}</p>
+        <div
+          key={s.label}
+          className={cn(
+            "absolute w-[64%] rounded-lg border border-border bg-card p-2.5 shadow-soft",
+            s.c,
+          )}
+        >
+          <p className="text-[0.55rem] font-bold uppercase tracking-[0.16em] text-aqua-ink dark:text-aqua">
+            {s.label}
+          </p>
           <div className="mt-2 space-y-1">
             <Line w="90%" />
             <Line w="70%" />
@@ -107,14 +138,23 @@ function Signature() {
     <Browser className="mx-auto h-full w-[82%]">
       <div className="grid grid-cols-[1.2fr_1fr] gap-2 p-2.5">
         <div>
-          <p className="font-display text-base italic leading-none">{editorialText("product-visuals.006", "Sua história,")}</p>
-          <p className="font-display text-base leading-none text-aqua-ink dark:text-aqua">{editorialText("product-visuals.007", "em detalhe.")}</p>
+          <p className="font-display text-base italic leading-none">
+            {editorialText("product-visuals.006", "Sua história,")}
+          </p>
+          <p className="font-display text-base leading-none text-aqua-ink dark:text-aqua">
+            {editorialText("product-visuals.007", "em detalhe.")}
+          </p>
           <div className="mt-2 space-y-1">
             <Line w="90%" />
             <Line w="65%" />
           </div>
         </div>
-        <img src={imgC} alt="" loading="lazy" className="aspect-[4/5] w-full rounded-t-[999px] object-cover" />
+        <img
+          src={imgC}
+          alt=""
+          loading="lazy"
+          className="aspect-[4/5] w-full rounded-t-[999px] object-cover"
+        />
       </div>
     </Browser>
   );

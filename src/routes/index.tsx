@@ -27,7 +27,9 @@ const DESCRIPTION =
   "Biografias, portfólios e experiências profissionais em um só lugar. Currículos, perfis, portfólios e sites para apresentar sua trajetória.";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (s: Record<string, unknown>) => ({ preview: s["preview"] === 1 || s["preview"] === "1" }),
+  validateSearch: (s: Record<string, unknown>): { preview?: boolean } => ({
+    preview: s["preview"] === 1 || s["preview"] === "1",
+  }),
   head: () => ({
     meta: [
       { title: TITLE },
@@ -52,7 +54,9 @@ function Index() {
   const saved = Route.useLoaderData();
   const { preview } = Route.useSearch();
   const [previewContent, setPreviewContent] = useState<string | null>(null);
-  useEffect(() => { if (preview) setPreviewContent(sessionStorage.getItem("esentora-content-preview")); }, [preview]);
+  useEffect(() => {
+    if (preview) setPreviewContent(sessionStorage.getItem("esentora-content-preview"));
+  }, [preview]);
   // Apply saved admin edits before any section reads the content.
   applyContent(JSON.parse(previewContent ?? saved) as Partial<EditableContent>);
   return (

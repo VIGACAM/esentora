@@ -1,4 +1,4 @@
-import { editorialText } from './editorial';
+import { editorialText } from "./editorial";
 import { Plus } from "lucide-react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 
@@ -37,7 +37,9 @@ export function Faq() {
                 </AccordionPrimitive.Trigger>
               </AccordionPrimitive.Header>
               <AccordionPrimitive.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-                <p className="max-w-xl pb-6 pr-14 leading-relaxed text-muted-foreground">{item.a}</p>
+                <p className="max-w-xl pb-6 pr-14 leading-relaxed text-muted-foreground">
+                  {item.a}
+                </p>
               </AccordionPrimitive.Content>
             </AccordionPrimitive.Item>
           ))}

@@ -240,6 +240,7 @@ export type Database = {
           id: string
           name: string
           onboarding_complete: boolean
+          photo_path: string | null
           preferences: Json
           professional_area: string
           professional_status: string
@@ -253,6 +254,7 @@ export type Database = {
           id: string
           name?: string
           onboarding_complete?: boolean
+          photo_path?: string | null
           preferences?: Json
           professional_area?: string
           professional_status?: string
@@ -266,6 +268,7 @@ export type Database = {
           id?: string
           name?: string
           onboarding_complete?: boolean
+          photo_path?: string | null
           preferences?: Json
           professional_area?: string
           professional_status?: string
@@ -485,6 +488,7 @@ export type Database = {
         Returns: boolean
       }
       is_premium: { Args: { _user_id: string }; Returns: boolean }
+      member_account_active: { Args: never; Returns: boolean }
       member_has_product: {
         Args: { member: string; product_code: string }
         Returns: boolean

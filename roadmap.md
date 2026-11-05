@@ -1,15 +1,21 @@
 # Roadmap — ESENTORA 2.0 (refinamento, credibilidade e conversão)
 
-## ESENTORA 3.0 — reconstrução integrada
-- [ ] Autenticação, cadastro e recuperação de senha com identidade ESENTORA
-- [ ] Perfil, onboarding, área de membros, trajetória persistente e exportação
-- [ ] Produtos e acessos centralizados; 2 currículos simples gratuitos separados do Vita
-- [ ] CRM administrativo, acessos manuais com motivo, auditoria e registros reais
-- [ ] Conteúdo e demonstrações: rascunho, prévia, publicação e histórico
-- [ ] Suporte e notificações persistentes
-- [ ] Contratações preparadas sem simular pagamento; integração depende de conta comercial
-- [ ] Armazenamento institucional separado de dados privados
-- [ ] Testes de segurança, persistência, navegação e telas pequenas
+## ESENTORA 3.0 — módulos entregues e limites
+- [x] Autenticação visual, cadastro em duas etapas, senha visível, recuperação e redefinição
+- [x] Perfil, onboarding, área de membros, trajetória persistente, exportação e foto privada
+- [x] Acessos centralizados e rascunhos de materiais; 2 currículos simples gratuitos separados do Vita
+- [x] CRM: pesquisa, filtros básicos, ficha, observações, suspensão, acessos manuais e auditoria
+- [x] Conteúdo: 431 entradas editoriais, filtro por seção, rascunho, prévia e histórico; preços no editor comercial separado
+- [x] Suporte com conversas, estados, responsável e notificações de alterações
+- [x] Registro de contratações preparado sem pagamento simulado
+- [x] Testes reais: login de conta temporária, onboarding, salvamento, currículos, limite, suporte, saída, CRM, rascunho, prévia e auditoria; 25 testes automatizados
+- [ ] Bloqueio externo: checkout/webhook e ativação por pagamento dependem de conta comercial/provedor configurado
+- [ ] Bloqueio externo: fotos institucionais públicas dependem da política do workspace; preservada a foto embutida existente
+- [ ] Verificação externa: Google/Lovable precisam de teste no endereço hospedado (o caminho /~oauth não existe no servidor local); recebimento e abertura real do link de recuperação não verificados
+
+### Escopo ainda não entregue nesta reconstrução
+Editores completos/publicação de Perfil e Portfólio, QR real, acompanhamento consultivo completo, pesquisa global entre módulos, configuração administrativa de combinações de permissões, edição cadastral pelo administrador e filtros avançados do CRM continuam fora dos módulos entregues; os materiais atuais são rascunhos privados, não ferramentas completas de entrega.
+Alguns textos compostos e mensagens operacionais continuam definidos em código; o catálogo editorial não representa controle de toda a funcionalidade do site.
 
 - [x] Contato: remover e-mail fictício; janela de contratação transparente com resumo da solução
 - [x] Transições mais perceptíveis entre demonstrações (hero e janelas)

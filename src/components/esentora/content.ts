@@ -76,7 +76,8 @@ export const PRODUCTS: Product[] = [
     name: "Perfil",
     price: 149,
     short: "Sua presença individual",
-    positioning: "Uma presença profissional individual, acessível por um endereço digital próprio dentro da plataforma.",
+    positioning:
+      "Uma presença profissional individual, acessível por um endereço digital próprio dentro da plataforma.",
     phrase: "Tenha um espaço próprio para apresentar quem você é e o que construiu.",
     forWhom: "Para quem quer ir além do documento e ter uma página de apresentação.",
     result: "Uma página pública com seu nome, fácil de compartilhar.",
@@ -103,7 +104,8 @@ export const PRODUCTS: Product[] = [
     name: "Portfólio",
     price: 249,
     short: "Mostre seus projetos",
-    positioning: "Uma apresentação digital voltada a demonstrar trabalhos, projetos e experiências.",
+    positioning:
+      "Uma apresentação digital voltada a demonstrar trabalhos, projetos e experiências.",
     phrase: "Não apenas conte o que você faz. Mostre aquilo que já construiu.",
     forWhom: "Para profissionais de qualquer área que querem mostrar o que realizaram.",
     result: "Uma galeria organizada, com cada projeto em contexto.",
@@ -160,7 +162,8 @@ export const PRODUCTS: Product[] = [
     name: "Signature",
     price: 949,
     short: "Uma experiência exclusiva",
-    positioning: "A experiência premium de posicionamento e construção de uma presença digital exclusiva.",
+    positioning:
+      "A experiência premium de posicionamento e construção de uma presença digital exclusiva.",
     phrase: "Uma presença exclusiva, construída para expressar a profundidade da sua trajetória.",
     forWhom: "Para quem deseja uma presença autoral, com direção editorial e visual própria.",
     result: "Um site pessoal exclusivo, com composição e navegação próprias.",
@@ -191,7 +194,8 @@ export const PRODUCTS: Product[] = [
     fromPrice: true,
     short: "Sua empresa em destaque",
     positioning: "Construção de presença institucional para empresas e negócios.",
-    phrase: "Sua empresa também tem uma história. Apresente sua marca, sua equipe e o valor do que vocês fazem.",
+    phrase:
+      "Sua empresa também tem uma história. Apresente sua marca, sua equipe e o valor do que vocês fazem.",
     forWhom: "Para empresas, escritórios, clínicas, estúdios e negócios de qualquer porte.",
     result: "Um site institucional que conta a história do negócio.",
     deliverables: [
@@ -217,8 +221,10 @@ export const CARE = {
   name: "Care",
   price: 25,
   short: "Acompanhamento mensal",
-  positioning: "Acompanhamento opcional para manter sua presença digital atualizada depois da entrega.",
-  forWhom: "Para quem já tem Perfil, Portfólio, Identidade ou Signature e quer contar com suporte contínuo.",
+  positioning:
+    "Acompanhamento opcional para manter sua presença digital atualizada depois da entrega.",
+  forWhom:
+    "Para quem já tem Perfil, Portfólio, Identidade ou Signature e quer contar com suporte contínuo.",
   result: "Sua presença em dia, com suporte e pequenos ajustes dentro dos limites contratados.",
   cta: "Quero o ESENTORA Care",
   phrase: "Sua presença continua evoluindo. Conte com acompanhamento para mantê-la atualizada.",
@@ -230,20 +236,47 @@ export const CARE = {
   ],
   excludes:
     "Não inclui alterações ilimitadas, novas funcionalidades, reformulações completas ou serviços de terceiros sem contratação específica.",
-  availability: "Opcional para Perfil, Portfólio, Identidade e Signature. O Business já inclui os três primeiros meses.",
+  availability:
+    "Opcional para Perfil, Portfólio, Identidade e Signature. O Business já inclui os três primeiros meses.",
 };
 
 export const STEPS = [
-  { id: "descobrir", title: "Descobrir", text: "Conhecemos sua história, formação, experiências, projetos, interesses e objetivos." },
-  { id: "organizar", title: "Organizar", text: "Selecionamos, estruturamos e damos contexto às informações." },
-  { id: "construir", title: "Construir", text: "Tudo vira currículo, perfil, portfólio, identidade ou site." },
-  { id: "apresentar", title: "Apresentar", text: "Página, PDF, material de apresentação e um endereço para compartilhar." },
+  {
+    id: "descobrir",
+    title: "Descobrir",
+    text: "Conhecemos sua história, formação, experiências, projetos, interesses e objetivos.",
+  },
+  {
+    id: "organizar",
+    title: "Organizar",
+    text: "Selecionamos, estruturamos e damos contexto às informações.",
+  },
+  {
+    id: "construir",
+    title: "Construir",
+    text: "Tudo vira currículo, perfil, portfólio, identidade ou site.",
+  },
+  {
+    id: "apresentar",
+    title: "Apresentar",
+    text: "Página, PDF, material de apresentação e um endereço para compartilhar.",
+  },
 ] as const;
 
 /** How each kind of product is produced — shown in the product window. */
 export const PROCESS_BY_KIND = {
-  documental: ["Você envia suas informações", "Organizamos e construímos", "Você revisa e aprova", "Entrega final"],
-  personalizada: ["Entrevista sobre sua trajetória", "Construção conjunta com a ESENTORA", "Você revisa e aprova", "Entrega final"],
+  documental: [
+    "Você envia suas informações",
+    "Organizamos e construímos",
+    "Você revisa e aprova",
+    "Entrega final",
+  ],
+  personalizada: [
+    "Entrevista sobre sua trajetória",
+    "Construção conjunta com a ESENTORA",
+    "Você revisa e aprova",
+    "Entrega final",
+  ],
 } as const;
 
 /**
@@ -263,7 +296,14 @@ export const FOUNDER = {
     { title: "Suporte técnico e relacionamento com pessoas", kind: "Experiência" },
     { title: "Análise de processos e melhoria contínua", kind: "Competência" },
   ],
-  skills: ["Suporte técnico", "Análise de processos", "Resolução de problemas", "Melhoria contínua", "Rotinas administrativas", "Atendimento a pessoas"],
+  skills: [
+    "Suporte técnico",
+    "Análise de processos",
+    "Resolução de problemas",
+    "Melhoria contínua",
+    "Rotinas administrativas",
+    "Atendimento a pessoas",
+  ],
   interests: ["Tecnologia", "Dados", "Relacionamento com pessoas"],
   emailPlaceholder: "e-mail do fundador",
   email: null as string | null,
@@ -286,19 +326,60 @@ export const FOUNDER = {
   ],
 };
 
-export type FounderProjectKind = "Sistema de gestão" | "Produto digital" | "Projeto autoral" | "Conteúdo" | "Iniciativa" | "Iniciativa comunitária";
+export type FounderProjectKind =
+  | "Sistema de gestão"
+  | "Produto digital"
+  | "Projeto autoral"
+  | "Conteúdo"
+  | "Iniciativa"
+  | "Iniciativa comunitária";
 
 /**
  * Projects by the founder — only name and proposal are confirmed.
  * Status, dates, users and results are NOT known and must not be stated.
  */
-export const FOUNDER_PROJECTS: { name: string; kind: FounderProjectKind; proposal: string; motif: "paint" | "route" | "book" | "leaf" | "ticket" | "nest" }[] = [
-  { name: "TEN COLORS", kind: "Sistema de gestão", proposal: "Gestão e relacionamento para uma loja de tintas.", motif: "paint" },
-  { name: "NETIVUP", kind: "Produto digital", proposal: "Organização e gestão para quem trabalha com aplicativos de mobilidade e entregas.", motif: "route" },
-  { name: "JORNADA PELAS ESCRITURAS", kind: "Projeto autoral", proposal: "Acompanhamento e desenvolvimento de estudos bíblicos.", motif: "book" },
-  { name: "SHIRLEI YOTT", kind: "Conteúdo", proposal: "Projeto de conteúdo devocional.", motif: "leaf" },
-  { name: "RIFA DO ANESIO", kind: "Iniciativa", proposal: "Organização e apresentação de uma iniciativa de sorteio.", motif: "ticket" },
-  { name: "NINHO — CUIDADO EM COMUNIDADE", kind: "Iniciativa comunitária", proposal: "Uma iniciativa de cuidado em comunidade.", motif: "nest" },
+export const FOUNDER_PROJECTS: {
+  name: string;
+  kind: FounderProjectKind;
+  proposal: string;
+  motif: "paint" | "route" | "book" | "leaf" | "ticket" | "nest";
+}[] = [
+  {
+    name: "TEN COLORS",
+    kind: "Sistema de gestão",
+    proposal: "Gestão e relacionamento para uma loja de tintas.",
+    motif: "paint",
+  },
+  {
+    name: "NETIVUP",
+    kind: "Produto digital",
+    proposal: "Organização e gestão para quem trabalha com aplicativos de mobilidade e entregas.",
+    motif: "route",
+  },
+  {
+    name: "JORNADA PELAS ESCRITURAS",
+    kind: "Projeto autoral",
+    proposal: "Acompanhamento e desenvolvimento de estudos bíblicos.",
+    motif: "book",
+  },
+  {
+    name: "SHIRLEI YOTT",
+    kind: "Conteúdo",
+    proposal: "Projeto de conteúdo devocional.",
+    motif: "leaf",
+  },
+  {
+    name: "RIFA DO ANESIO",
+    kind: "Iniciativa",
+    proposal: "Organização e apresentação de uma iniciativa de sorteio.",
+    motif: "ticket",
+  },
+  {
+    name: "NINHO — CUIDADO EM COMUNIDADE",
+    kind: "Iniciativa comunitária",
+    proposal: "Uma iniciativa de cuidado em comunidade.",
+    motif: "nest",
+  },
 ];
 
 export const FAQ = [
@@ -392,10 +473,13 @@ export function applyContent(overrides: Partial<EditableContent> | null | undefi
 }
 
 /** Defaults with saved overrides merged in (a fresh copy, used by the admin editor). */
-export function mergeContent(overrides: Partial<EditableContent> | null | undefined): EditableContent {
+export function mergeContent(
+  overrides: Partial<EditableContent> | null | undefined,
+): EditableContent {
   const base = defaultContent();
-  if (overrides) for (const key of Object.keys(base) as (keyof EditableContent)[]) {
-    if (overrides[key] !== undefined) assignInto(base[key], overrides[key]);
-  }
+  if (overrides)
+    for (const key of Object.keys(base) as (keyof EditableContent)[]) {
+      if (overrides[key] !== undefined) assignInto(base[key], overrides[key]);
+    }
   return base;
 }
