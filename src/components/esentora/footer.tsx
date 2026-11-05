@@ -56,6 +56,8 @@ export function Footer() {
                 </a>
               </li>
             ))}
+            <li><a href="/curriculos" className="transition-colors hover:text-aqua-ink dark:hover:text-aqua">Currículo com IA</a></li>
+            <li><a href="/admin" className="text-muted-foreground transition-colors hover:text-aqua-ink dark:hover:text-aqua">Área administrativa</a></li>
           </ul>
         </nav>
 
