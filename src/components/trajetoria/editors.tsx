@@ -22,12 +22,13 @@ export type EditorProps = {
 };
 
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+  // Wrapping <label> associates the text with the first control inside.
   return (
-    <div>
-      <Label className="text-xs font-semibold uppercase text-muted-foreground">{label}</Label>
+    <label className="block">
+      <span className="text-xs font-semibold uppercase text-muted-foreground">{label}</span>
       <div className="mt-1.5">{children}</div>
-      {hint && <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p>}
-    </div>
+      {hint && <p className="mt-1 text-[11px] font-normal normal-case text-muted-foreground">{hint}</p>}
+    </label>
   );
 }
 
@@ -233,16 +234,16 @@ export function SkillsEditor({ story, onChange }: EditorProps) {
       </p>
       {story.skills.map((s) => (
         <div key={s.id} className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4">
-          <div className="min-w-40 flex-1">
-            <Label className="text-xs text-muted-foreground">Competência</Label>
+          <label className="block min-w-40 flex-1">
+            <span className="text-xs text-muted-foreground">Competência</span>
             <Input className={`mt-1 ${inputCls}`} value={s.name} onChange={(ev) => update(s.id, { name: ev.target.value })} />
-          </div>
-          <div className="w-40">
-            <Label className="text-xs text-muted-foreground">Categoria</Label>
+          </label>
+          <label className="block w-40">
+            <span className="text-xs text-muted-foreground">Categoria</span>
             <Input className={`mt-1 ${inputCls}`} placeholder="Técnica, gestão…" value={s.category} onChange={(ev) => update(s.id, { category: ev.target.value })} />
-          </div>
-          <div className="w-44">
-            <Label className="text-xs text-muted-foreground">Nível (autoavaliação)</Label>
+          </label>
+          <label className="block w-44">
+            <span className="text-xs text-muted-foreground">Nível (autoavaliação)</span>
             <select className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={s.level} onChange={(ev) => update(s.id, { level: ev.target.value as typeof s.level })}>
               {SKILL_LEVELS.map((l) => (
                 <option key={l} value={l}>{l}</option>
