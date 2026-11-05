@@ -2,9 +2,7 @@ import { useState } from "react";
 import { Clock, Mail } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { CONTACT_EMAIL, contactHref, NAV_ITEMS, PRODUCTS } from "./content";
-
-const mailto = contactHref();
+import { CONTACT, contactHref, NAV_ITEMS, PRODUCTS } from "./content";
 import { Logo } from "./logo";
 
 type Legal = "termos" | "privacidade" | null;
@@ -22,6 +20,7 @@ const LEGAL_COPY = {
 
 export function Footer() {
   const [legal, setLegal] = useState<Legal>(null);
+  const mailto = contactHref();
 
   return (
     <footer id="contato" className="border-t border-border">
@@ -62,10 +61,10 @@ export function Footer() {
 
         <div>
           <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Contato</h3>
-          {mailto && CONTACT_EMAIL ? (
+          {mailto && CONTACT.email ? (
             <>
               <a href={mailto} className="mt-5 inline-flex items-center gap-2 text-sm transition-colors hover:text-aqua-ink dark:hover:text-aqua">
-                <Mail className="size-4" /> {CONTACT_EMAIL}
+                <Mail className="size-4" /> {CONTACT.email}
               </a>
               <p className="mt-4 max-w-[16rem] text-sm leading-relaxed text-muted-foreground">
                 Escreva para tirar dúvidas, conhecer as soluções ou começar a construir a sua presença.

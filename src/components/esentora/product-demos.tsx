@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { CONTACT_EMAIL, FOUNDER, PRODUCTS, type ProductId } from "./content";
+import { CONTACT, FOUNDER, PRODUCTS, type ProductId } from "./content";
 import { useRegion } from "./region";
 
 /* ---------------------------------------------------------------- shared */
@@ -1509,7 +1509,7 @@ function BusinessDemo() {
                 <ul className="mt-4 space-y-2 text-sm">
                   <li className="flex items-center gap-2">
                     <Mail className="size-4 text-aqua-ink dark:text-aqua" />{" "}
-                    {esentora ? CONTACT_EMAIL ?? <span className="text-muted-foreground">canal oficial em configuração</span> : <Editable>e-mail</Editable>}
+                    {esentora ? CONTACT.email ?? <span className="text-muted-foreground">canal oficial em configuração</span> : <Editable>e-mail</Editable>}
                   </li>
                   <li className="flex items-center gap-2">
                     <MessageCircle className="size-4 text-aqua-ink dark:text-aqua" /> {esentora ? <span className="text-muted-foreground">WhatsApp não configurado</span> : <Editable>WhatsApp</Editable>}
