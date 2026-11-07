@@ -1,0 +1,11 @@
+CREATE TABLE public.projetos_autorais (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), title text NOT NULL CHECK(length(trim(title)) BETWEEN 1 AND 180), subtitle text NOT NULL DEFAULT '', category text NOT NULL DEFAULT '', meta text, description text NOT NULL DEFAULT '', tags text[] NOT NULL DEFAULT '{}', href text CHECK(href IS NULL OR href ~ '^https://'), accent text NOT NULL DEFAULT 'aqua' CHECK(accent IN ('aqua','sage','peach')), video_path text, poster_path text, sort_order integer NOT NULL DEFAULT 0, published boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.projetos_autorais TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.projetos_autorais TO authenticated;
+GRANT ALL ON public.projetos_autorais TO service_role;
+ALTER TABLE public.projetos_autorais ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "published authorial projects" ON public.projetos_autorais FOR SELECT TO anon, authenticated USING(published OR public.has_role(auth.uid(),'admin'));
+CREATE POLICY "admin authorial projects" ON public.projetos_autorais FOR ALL TO authenticated USING(public.has_role(auth.uid(),'admin')) WITH CHECK(public.has_role(auth.uid(),'admin'));
+CREATE INDEX authorial_project_order ON public.projetos_autorais(sort_order,created_at);
+CREATE POLICY "published project media" ON storage.objects FOR SELECT TO anon, authenticated USING(bucket_id='projetos-media' AND EXISTS(SELECT 1 FROM public.projetos_autorais p WHERE p.published AND (p.video_path=name OR p.poster_path=name)));
+CREATE POLICY "admin project media" ON storage.objects FOR ALL TO authenticated USING(bucket_id='projetos-media' AND public.has_role(auth.uid(),'admin')) WITH CHECK(bucket_id='projetos-media' AND public.has_role(auth.uid(),'admin'));
+INSERT INTO public.projetos_autorais(title,category,description,sort_order) SELECT p->>'name',coalesce(p->>'kind',''),coalesce(p->>'proposal',''),(ord-1)::int FROM public.site_content s CROSS JOIN LATERAL jsonb_array_elements(s.data->'projetosDoFundador') WITH ORDINALITY AS x(p,ord) WHERE s.id='main' AND jsonb_typeof(s.data->'projetosDoFundador')='array' AND length(trim(coalesce(p->>'name','')))>0;

@@ -36,6 +36,13 @@
       "when": 1793911821729,
       "tag": "0004_trajetoria_engine",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794085712232,
+      "tag": "0005_authorial_projects",
+      "breakpoints": true
     }
   ]
 }
