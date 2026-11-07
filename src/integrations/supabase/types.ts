@@ -742,6 +742,7 @@ export type Database = {
         Args: { member: string; product_code: string }
         Returns: boolean
       }
+      mutate_admin_record: { Args: { payload: Json }; Returns: undefined }
       project_display_config: { Args: never; Returns: Json }
       reorder_authorial_projects: {
         Args: { project_ids: string[] }

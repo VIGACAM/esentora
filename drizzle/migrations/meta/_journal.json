@@ -71,6 +71,13 @@
       "when": 1794087489390,
       "tag": "0009_admin_permission_and_display_contracts",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794087708459,
+      "tag": "0010_atomic_admin_mutations",
+      "breakpoints": true
     }
   ]
 }
