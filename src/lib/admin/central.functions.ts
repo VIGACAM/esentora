@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireAdminPermission } from "./access.server";
-import { MODULE_IDS, ROLE_DEFAULTS, settingsSchemas, fulfillmentStates } from "./registry";
+import { MODULE_IDS, settingsSchemas, fulfillmentStates,modules,canAccess } from "./registry";
 import type { Json } from "@/integrations/supabase/types";
 
 export const getAdminAccess=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).handler(async({context})=>{
@@ -15,6 +15,8 @@ export const getCentralData=createServerFn({method:"GET"}).middleware([requireSu
   await requireAdminPermission(context.supabase,data.module);
   const {supabaseAdmin:admin}=await import("@/integrations/supabase/client.server");
   const scope=data.module;
+  const role=await context.supabase.rpc("has_role",{_user_id:context.userId,_role:"admin"});
+  const superAdmin=role.data===true;
   const wide=["overview","analytics"].includes(scope);
   const crm=["crm","members","security"].includes(scope);
   const commercial=["orders","finance"].includes(scope);
@@ -29,8 +31,8 @@ export const getCentralData=createServerFn({method:"GET"}).middleware([requireSu
     wide||crm?admin.from("access_grants").select("*").then(r=>must(r,"acessos")):[],
     wide||crm||scope==="support"?admin.from("support_tickets").select("*").order("updated_at",{ascending:false}).then(r=>must(r,"atendimentos")):[],
     wide||crm||commercial?admin.from("commercial_orders").select("*").order("created_at",{ascending:false}).then(r=>must(r,"pedidos")):[],
-    wide||crm||scope==="audit"?admin.from("admin_audit").select("*").order("created_at",{ascending:false}).limit(1000).then(r=>must(r,"auditoria")):[],
-    crm?admin.from("crm_notes").select("*").order("created_at",{ascending:false}).then(r=>must(r,"observações")):[],
+    superAdmin&&(wide||crm||scope==="audit")?admin.from("admin_audit").select("*").order("created_at",{ascending:false}).limit(1000).then(r=>must(r,"auditoria")):[],
+    ["crm","members"].includes(scope)?admin.from("crm_notes").select("*").order("created_at",{ascending:false}).then(r=>must(r,"observações")):[],
     wide||crm||commercial?admin.from("subscriptions").select("*").then(r=>must(r,"assinaturas")):[],
     wide||crm||scope==="cv"?admin.from("resumes").select("id,user_id,title,created_at,updated_at,model,score").then(r=>must(r,"currículos")):[],
     wide||crm||scope==="portfolios"?admin.from("member_materials").select("id,user_id,product,title,status,updated_at").then(r=>must(r,"materiais")):[],
@@ -50,6 +52,7 @@ export const editCentralRecord=createServerFn({method:"POST"}).middleware([requi
 ]).parse(v)).handler(async({context,data})=>{
   const module=data.action==="member"?"members":data.action==="note"?"crm":data.action==="order"?"orders":data.action==="staff"?"security":"support";
   await requireAdminPermission(context.supabase,module,"edit");
+  if(data.action==="order" && !data.id && data.fulfillment!=="aguardando pagamento") throw new Error("Uma nova contratação deve iniciar aguardando pagamento.");
   if(data.action==="staff") { const role=await context.supabase.rpc("has_role",{_user_id:context.userId,_role:"admin"}); if(role.data!==true)throw new Error("Somente o administrador geral pode delegar acessos."); if(data.id===context.userId)throw new Error("O acesso do administrador geral não pode ser alterado aqui."); }
   const {supabaseAdmin:admin}=await import("@/integrations/supabase/client.server");
   let error:unknown=null;
@@ -66,6 +69,9 @@ export const editCentralRecord=createServerFn({method:"POST"}).middleware([requi
     else ({error}=await admin.from("commercial_orders").insert({...row,status:"pending"}));
   }
   if(data.action==="support") {
+    const options=await context.supabase.rpc("support_options");
+    const priorities=options.data&&typeof options.data==="object"&&!Array.isArray(options.data)?options.data["priorities"]:null;
+    if(!Array.isArray(priorities)||!priorities.includes(data.priority))throw new Error("Prioridade inválida.");
     const old=await admin.from("support_tickets").select("*").eq("id",data.id).single(); if(old.error)throw new Error("Solicitação não encontrada.");before=old.data;
     ({error}=await admin.from("support_tickets").update({status:data.status,priority:data.priority,assigned_to:context.userId,updated_at:new Date().toISOString()}).eq("id",data.id));
     if(!error) ({error}=await admin.from("support_messages").insert({ticket_id:data.id,author_id:context.userId,body:data.body}));
@@ -92,4 +98,17 @@ export const updateSettings=createServerFn({method:"POST"}).middleware([requireS
 });
 export const markAdminNotice=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>z.object({key:z.string().min(1).max(180)}).parse(v)).handler(async({context,data})=>{
   const r=await context.supabase.from("admin_notice_reads").upsert({user_id:context.userId,event_key:data.key},{ignoreDuplicates:true});if(r.error)throw new Error("Não foi possível marcar como lida.");return {ok:true};
+});
+export const searchAdmin=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>z.object({text:z.string().max(120)}).parse(v)).handler(async({context,data})=>{
+  const [role,staff]=await Promise.all([context.supabase.rpc("has_role",{_user_id:context.userId,_role:"admin"}),context.supabase.from("admin_memberships").select("permissions,active").eq("user_id",context.userId).maybeSingle()]);
+  const superAdmin=role.data===true,permissions=staff.data?.active?staff.data.permissions:[];
+  if(!superAdmin&&!permissions.length)throw new Error("Acesso restrito.");
+  const {supabaseAdmin:admin}=await import("@/integrations/supabase/client.server");
+  const results:{id:string;name:string;detail:string;type:string;path:(typeof modules)[number]["path"]}[]=modules.filter(m=>canAccess(superAdmin,permissions,m.id)).map(m=>({id:m.id,name:m.name,detail:"",type:"Módulos",path:m.path}));
+  const term=data.text.toLowerCase();
+  if(canAccess(superAdmin,permissions,"crm")){const r=await admin.from("profiles").select("id,name,professional_area").limit(1000);if(r.error)throw new Error("Não foi possível buscar membros.");results.push(...r.data.map(p=>({id:p.id,name:p.name||"Membro",detail:p.professional_area,type:"Membros",path:"/admin/crm" as const})));}
+  if(canAccess(superAdmin,permissions,"orders")){const r=await admin.from("commercial_orders").select("id,product,status").limit(1000);if(r.error)throw new Error("Não foi possível buscar pedidos.");results.push(...r.data.map(o=>({id:o.id,name:o.product,detail:o.id,type:"Pedidos",path:"/admin/orders" as const})));}
+  if(canAccess(superAdmin,permissions,"support")){const r=await admin.from("support_tickets").select("id,subject,category").limit(1000);if(r.error)throw new Error("Não foi possível buscar atendimentos.");results.push(...r.data.map(t=>({id:t.id,name:t.subject,detail:t.category,type:"Atendimentos",path:"/admin/support" as const})));}
+  if(canAccess(superAdmin,permissions,"projects")){const r=await admin.from("projetos_autorais").select("id,title,category").limit(200);if(r.error)throw new Error("Não foi possível buscar projetos.");results.push(...r.data.map(p=>({id:p.id,name:p.title,detail:p.category,type:"Projetos",path:"/admin/content/projects" as const})));}
+  return results.filter(r=>`${r.name} ${r.detail}`.toLowerCase().includes(term)).slice(0,25);
 });
