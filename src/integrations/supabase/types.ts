@@ -742,6 +742,7 @@ export type Database = {
         Args: { member: string; product_code: string }
         Returns: boolean
       }
+      project_display_config: { Args: never; Returns: Json }
       reorder_authorial_projects: {
         Args: { project_ids: string[] }
         Returns: undefined
@@ -750,6 +751,7 @@ export type Database = {
         Args: { _data: Json; _domain: string; _version: number }
         Returns: undefined
       }
+      support_options: { Args: never; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"
