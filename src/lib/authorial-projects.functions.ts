@@ -69,7 +69,5 @@ export const manageProject = createServerFn({ method: "POST" }).middleware([requ
       const paths = [old.data?.video_path, old.data?.poster_path].filter((p): p is string => !!p && (data.action === "delete" || (p !== data.project.video_path && p !== data.project.poster_path)));
       if (paths.length) await client.storage.from(PROJECT_BUCKET).remove(paths);
     }
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("admin_audit").insert({ actor_id: context.userId, action: `authorial_project_${data.action}`, reason: "Gerenciamento editorial de projetos autorais pelo administrador." });
     return { ok: true };
   });

@@ -54,35 +54,8 @@ export const editCentralRecord=createServerFn({method:"POST"}).middleware([requi
   await requireAdminPermission(context.supabase,module,"edit");
   if(data.action==="order" && !data.id && data.fulfillment!=="aguardando pagamento") throw new Error("Uma nova contratação deve iniciar aguardando pagamento.");
   if(data.action==="staff") { const role=await context.supabase.rpc("has_role",{_user_id:context.userId,_role:"admin"}); if(role.data!==true)throw new Error("Somente o administrador geral pode delegar acessos."); if(data.id===context.userId)throw new Error("O acesso do administrador geral não pode ser alterado aqui."); }
-  const {supabaseAdmin:admin}=await import("@/integrations/supabase/client.server");
-  let error:unknown=null;
-  let before:Json=null;
-  if(data.action==="member") {
-    const old=await admin.from("profiles").select("name,professional_area,goal").eq("id",data.id).single(); if(old.error)throw new Error("Membro não encontrado."); before=old.data;
-    ({error}=await admin.from("profiles").update({name:data.name,professional_area:data.area,goal:data.goal,updated_at:new Date().toISOString()}).eq("id",data.id));
-  }
-  if(data.action==="note") ({error}=await admin.from("crm_notes").insert({user_id:data.id,author_id:context.userId,body:data.body}));
-  if(data.action==="order") {
-    const user=await admin.from("profiles").select("id").eq("id",data.userId).single(); if(user.error)throw new Error("Membro não encontrado.");
-    const row={product:data.product,user_id:data.userId,amount:data.amount,currency:data.currency,fulfillment_status:data.fulfillment,internal_notes:data.notes,due_at:data.due,updated_at:new Date().toISOString()};
-    if(data.id) { const old=await admin.from("commercial_orders").select("*").eq("id",data.id).single(); if(old.error)throw new Error("Pedido não encontrado.");before=old.data;({error}=await admin.from("commercial_orders").update(row).eq("id",data.id)); }
-    else ({error}=await admin.from("commercial_orders").insert({...row,status:"pending"}));
-  }
-  if(data.action==="support") {
-    const options=await context.supabase.rpc("support_options");
-    const priorities=options.data&&typeof options.data==="object"&&!Array.isArray(options.data)?options.data["priorities"]:null;
-    if(!Array.isArray(priorities)||!priorities.includes(data.priority))throw new Error("Prioridade inválida.");
-    const old=await admin.from("support_tickets").select("*").eq("id",data.id).single(); if(old.error)throw new Error("Solicitação não encontrada.");before=old.data;
-    ({error}=await admin.from("support_tickets").update({status:data.status,priority:data.priority,assigned_to:context.userId,updated_at:new Date().toISOString()}).eq("id",data.id));
-    if(!error) ({error}=await admin.from("support_messages").insert({ticket_id:data.id,author_id:context.userId,body:data.body}));
-  }
-  if(data.action==="staff") {
-    const old=await admin.from("admin_memberships").select("*").eq("user_id",data.id).maybeSingle();before=old.data;
-    ({error}=await admin.from("admin_memberships").upsert({user_id:data.id,role:data.role,active:data.active,permissions:data.permissions,updated_at:new Date().toISOString()}));
-  }
-  if(error)throw new Error("Não foi possível salvar o registro.");
-  const audit=await admin.from("admin_audit").insert({actor_id:context.userId,subject_id:data.action==="order"?data.userId:data.action==="support"?null:data.id,action:`${module}_${data.action}_update`,reason:"reason" in data?data.reason:"body" in data?data.body:"Atualização operacional de contratação",details:{module,recordId:data.id??null,before,after:data as unknown as Json}});
-  if(audit.error)throw new Error("Registro salvo, mas não foi possível registrar o histórico. Não repita a operação.");
+  const result=await context.supabase.rpc("mutate_admin_record",{payload:data as unknown as Json});
+  if(result.error)throw new Error(result.error.message);
   return {ok:true};
 });
 
