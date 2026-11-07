@@ -1,36 +1,18 @@
 import { editorialText, liveEditorial } from "./editorial";
-import type { CSSProperties, ReactNode } from "react";
-import {
-  BookOpen,
-  Camera,
-  HeartHandshake,
-  Leaf,
-  Mail,
-  Paintbrush,
-  Route,
-  Sparkles,
-  Ticket,
-} from "lucide-react";
+import type { CSSProperties } from "react";
+import { Camera, Mail, Sparkles } from "lucide-react";
 
 import { useReveal } from "@/hooks/use-reveal";
-import { FOUNDER, FOUNDER_PROJECTS } from "./content";
+import { FOUNDER } from "./content";
 import { delay } from "./section-heading";
 import { Orbits, Particles } from "./motifs";
 import { Editable } from "./product-demos";
+import { ProjetosAutorais } from "./projetos-autorais";
 
 const TIMELINE = liveEditorial(() => [
   ...FOUNDER.journey.map((j) => ({ kind: j.kind, title: j.title })),
   { kind: "Origem", title: editorialText("creator.001", "Nasce a ESENTORA"), highlight: true },
 ]);
-
-const MOTIF: Record<(typeof FOUNDER_PROJECTS)[number]["motif"], ReactNode> = {
-  paint: <Paintbrush />,
-  route: <Route />,
-  book: <BookOpen />,
-  leaf: <Leaf />,
-  ticket: <Ticket />,
-  nest: <HeartHandshake />,
-};
 
 export function Creator() {
   const ref = useReveal<HTMLElement>({ threshold: 0.08 });
@@ -39,7 +21,7 @@ export function Creator() {
     <section
       ref={ref}
       id="fundador"
-      className="relative overflow-hidden py-24 sm:py-32"
+      className="relative py-24 sm:py-32"
       aria-labelledby="fundador-title"
     >
       <div className="mx-auto grid max-w-[1320px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
@@ -190,43 +172,8 @@ export function Creator() {
           </p>
         </div>
 
-        <div className="relative mt-10">
-          <svg
-            className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-16 w-full -translate-y-1/2 lg:block"
-            viewBox="0 0 100 10"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            <path
-              d="M0 5 C 15 0, 30 10, 50 5 S 85 0, 100 5"
-              pathLength={1}
-              fill="none"
-              className="draw-line stroke-aqua/50"
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-              style={{ "--draw-delay": "300ms" } as CSSProperties}
-            />
-          </svg>
-          <ul className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FOUNDER_PROJECTS.map((p, i) => (
-              <li key={p.name} className="reveal-scale" style={delay(150 + i * 90)}>
-                <article className="lift group flex h-full gap-4 rounded-2xl border border-border bg-card p-5">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-deep text-aqua transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 [&_svg]:size-5">
-                    {MOTIF[p.motif]}
-                  </span>
-                  <div>
-                    <span className="inline-flex rounded-full bg-aqua/15 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-aqua-ink dark:text-aqua">
-                      {p.kind}
-                    </span>
-                    <h4 className="mt-2 font-semibold leading-snug tracking-wide">{p.name}</h4>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {p.proposal}
-                    </p>
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ul>
+        <div id="projetos-autorais" className="mt-10">
+          <ProjetosAutorais />
         </div>
 
         <div className="reveal mt-12 flex flex-col items-center gap-3 border-t border-border pt-8 text-center">
