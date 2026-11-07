@@ -13,7 +13,7 @@ async function mediaRows(client: ReturnType<typeof createClient<Database>>, rows
       return signed.data?.signedUrl ?? "";
     };
     const [video, poster] = await Promise.all([url(row.video_path), url(row.poster_path)]);
-    return { ...row, video, poster };
+    return { ...row, video: video || row.video_url || "", poster };
   }));
 }
 export const getPublicProjects = createServerFn({ method: "GET" }).handler(async () => {
@@ -27,13 +27,14 @@ export const getPublicProjects = createServerFn({ method: "GET" }).handler(async
       headers.set("apikey", key); return fetch(input, { ...init, headers });
     } },
   });
-  const result = await client.from("projetos_autorais").select("*").eq("published", true).order("sort_order").order("created_at");
+  const result = await client.from("projetos_autorais").select("*").eq("published", true).eq("archived",false).order("sort_order").order("created_at");
   if (result.error) throw new Error("Não foi possível carregar os projetos.");
   return mediaRows(client, result.data);
 });
 export const getAdminProjects = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-  if (role.data !== true) throw new Error("Acesso restrito.");
+  const access=await context.supabase.rpc("admin_can",{module_name:"projects",action_name:"view"});
+  if (role.data !== true && access.data !== true) throw new Error("Acesso restrito.");
   const result = await context.supabase.from("projetos_autorais").select("*").order("sort_order").order("created_at");
   if (result.error) throw new Error("Não foi possível carregar os projetos.");
   return mediaRows(context.supabase, result.data);
@@ -46,7 +47,8 @@ export const manageProject = createServerFn({ method: "POST" }).middleware([requ
   ]).parse(v)).handler(async ({ context, data }) => {
     const client = context.supabase;
     const role = await client.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (role.data !== true) throw new Error("Acesso restrito.");
+    const access=await client.rpc("admin_can",{module_name:"projects",action_name:"edit"});
+    if (role.data !== true && access.data !== true) throw new Error("Acesso restrito.");
     if (data.action === "reorder") {
       const result = await client.rpc("reorder_authorial_projects", { project_ids: data.ids });
       if (result.error) throw new Error("Não foi possível ordenar os projetos.");
