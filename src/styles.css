@@ -4,6 +4,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.admin-central { --radius: .5rem; letter-spacing: 0; }
+.admin-sidebar { position: fixed; inset: 0 auto 0 0; width: 248px; display:flex; flex-direction:column; background:var(--deep); color:var(--deep-foreground); z-index:45; }
+.admin-main { margin-left:248px; min-width:0; }
+.admin-header { height:80px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 32px; border-bottom:1px solid var(--border); background:var(--card); }
+.admin-content { max-width:1600px; margin:auto; padding:28px 36px 48px; min-height:calc(100svh - 139px); }
+.admin-nav-link { display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:6px; font-size:12px; line-height:1.45; margin:2px 0; color:var(--deep-muted); transition:background .15s; }
+.admin-nav-link:hover { background:color-mix(in oklab,var(--aqua) 12%,transparent);color:var(--deep-foreground); }
+.admin-nav-active { background:var(--aqua);color:var(--deep);font-weight:700; }
+.admin-group-title { font-size:10px; text-transform:uppercase; height:28px; padding:0 12px; }
+.admin-search-trigger { width: min(360px, 35vw); border-radius:6px; background:var(--background); }
+.admin-compact .admin-sidebar { width:80px; }
+.admin-compact .admin-main { margin-left:80px; }
+.admin-executive-band { display:grid; grid-template-columns:1.5fr 1fr; gap:32px; background:var(--deep);color:var(--deep-foreground);padding:32px; border-radius:6px; }
+.admin-bar-chart { height:180px; display:flex; align-items:end; gap:4px; margin:24px 0 12px; border-bottom:1px solid var(--border); background:repeating-linear-gradient(to top,transparent 0,transparent 44px,var(--border) 45px,transparent 46px); }
+.admin-bar-track { height:100%;flex:1;display:flex;align-items:end;min-width:1px; }
+.admin-bar { width:100%;background:var(--aqua-ink);border-radius:2px 2px 0 0;min-height:2px; }
+.admin-bar-0{height:0}.admin-bar-1{height:10%}.admin-bar-2{height:20%}.admin-bar-3{height:30%}.admin-bar-4{height:40%}.admin-bar-5{height:50%}.admin-bar-6{height:60%}.admin-bar-7{height:70%}.admin-bar-8{height:80%}.admin-bar-9{height:90%}.admin-bar-10{height:100%}
+.admin-table { width:100%;font-size:12px;text-align:left;border-collapse:collapse; }
+.admin-table th { font-weight:600;color:var(--muted-foreground);padding:14px 12px;background:var(--muted);white-space:nowrap; }
+.admin-table td { padding:17px 12px;border-bottom:1px solid var(--border);vertical-align:top; }
+.admin-table tr:hover td { background:var(--card); }
+.admin-detail { border-top:2px solid var(--aqua);padding-top:24px;margin-top:28px; }
+.admin-status { display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 7px;border-radius:4px;background:var(--secondary);color:var(--secondary-foreground);white-space:nowrap; }
+@media(max-width:1023px) { .admin-sidebar { transform:translateX(-100%);width:270px; }.admin-sidebar-open{transform:translateX(0)}.admin-main,.admin-compact .admin-main{margin-left:0}.admin-content{padding:24px}.admin-header{padding:0 24px}.admin-compact .admin-sidebar{width:270px} }
+@media(max-width:600px) { .admin-content{padding:20px 16px}.admin-header{height:68px;padding:0 12px}.admin-search-trigger{width:145px}.admin-executive-band{grid-template-columns:1fr;padding:24px;gap:24px}.admin-table td,.admin-table th{padding:12px 9px} }
+
 /*
  * ESENTORA design system.
  * Brand palette (reference hex in comments), all expressed as oklch:
