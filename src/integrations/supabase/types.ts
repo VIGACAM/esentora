@@ -320,6 +320,60 @@ export type Database = {
         }
         Relationships: []
       }
+      projetos_autorais: {
+        Row: {
+          accent: string
+          category: string
+          created_at: string
+          description: string
+          href: string | null
+          id: string
+          meta: string | null
+          poster_path: string | null
+          published: boolean
+          sort_order: number
+          subtitle: string
+          tags: string[]
+          title: string
+          updated_at: string
+          video_path: string | null
+        }
+        Insert: {
+          accent?: string
+          category?: string
+          created_at?: string
+          description?: string
+          href?: string | null
+          id?: string
+          meta?: string | null
+          poster_path?: string | null
+          published?: boolean
+          sort_order?: number
+          subtitle?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+          video_path?: string | null
+        }
+        Update: {
+          accent?: string
+          category?: string
+          created_at?: string
+          description?: string
+          href?: string | null
+          id?: string
+          meta?: string | null
+          poster_path?: string | null
+          published?: boolean
+          sort_order?: number
+          subtitle?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          video_path?: string | null
+        }
+        Relationships: []
+      }
       resume_adaptations: {
         Row: {
           created_at: string
@@ -579,6 +633,10 @@ export type Database = {
       member_has_product: {
         Args: { member: string; product_code: string }
         Returns: boolean
+      }
+      reorder_authorial_projects: {
+        Args: { project_ids: string[] }
+        Returns: undefined
       }
     }
     Enums: {
