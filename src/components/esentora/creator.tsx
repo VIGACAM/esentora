@@ -21,7 +21,7 @@ export function Creator() {
     <section
       ref={ref}
       id="fundador"
-      className="relative py-24 sm:py-32"
+      className="relative overflow-x-clip py-24 sm:py-32"
       aria-labelledby="fundador-title"
     >
       <div className="mx-auto grid max-w-[1320px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">

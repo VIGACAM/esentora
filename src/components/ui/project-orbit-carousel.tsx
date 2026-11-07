@@ -76,7 +76,7 @@ export function ProjectOrbitCarousel({ projects }: { projects: Project[] }) {
     videos.current.forEach((v, i) => {
       if (!v) return;
       v.muted = muted;
-      if (i === index && !paused) v.play().catch(() => setPaused(true));
+      if (i === index && !paused) v.play().catch(() => { if (i === current.current) setPaused(true); });
       else v.pause();
     });
   }, [index, paused, muted]);
