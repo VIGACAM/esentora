@@ -4,7 +4,8 @@ import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, Upload, X } from "lucide-reac
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProjetosAutorais } from "@/hooks/use-projetos-autorais";
-import { PROJECT_BUCKET, validateProjectFile, type Project } from "@/lib/authorial-projects";
+import { PROJECT_BUCKET, validateProjectFile, projectSchema, type Project } from "@/lib/authorial-projects";
+import type { z } from "zod";
 import { manageProject } from "@/lib/authorial-projects.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +27,7 @@ export function ProjetosAutoraisAdmin() {
     if (staged.current.length) await supabase.storage.from(PROJECT_BUCKET).remove(staged.current);
     staged.current = []; setEditing(null);
   };
-  const run = async (action: Parameters<typeof manage>[0]["data"]) => {
+  const run = async (action: { action: "save"; project: z.infer<typeof projectSchema> } | { action: "delete"; id: string } | { action: "reorder"; ids: string[] }) => {
     setBusy(true);
     try { await manage({ data: action }); await reload(); toast.success("Projetos atualizados."); return true; }
     catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível atualizar."); return false; }
