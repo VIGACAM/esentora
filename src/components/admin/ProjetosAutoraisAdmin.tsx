@@ -14,8 +14,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { ProjectOrbitCarousel } from "@/components/ui/project-orbit-carousel";
+import {useAdminPermission} from "./central/permissions";
 
 export function ProjetosAutoraisAdmin() {
+  const writable=useAdminPermission("projects");
   const { rows, loading, error, reload } = useProjetosAutorais({ all: true });
   const manage = useServerFn(manageProject);
   const [editing, setEditing] = useState<Project | null>(null);
@@ -30,6 +32,7 @@ export function ProjetosAutoraisAdmin() {
     staged.current = []; setEditing(null);
   };
   const run = async (action: { action: "save"; project: z.infer<typeof projectSchema> } | { action: "delete"; id: string } | { action: "reorder"; ids: string[] }) => {
+    if(!writable){toast.error("Sua permissão é somente de visualização.");return false;}
     setBusy(true);
     try { await manage({ data: action }); await reload(); toast.success("Projetos atualizados."); return true; }
     catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível atualizar."); return false; }
