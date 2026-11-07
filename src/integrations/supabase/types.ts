@@ -634,6 +634,10 @@ export type Database = {
         Args: { member: string; product_code: string }
         Returns: boolean
       }
+      reorder_authorial_projects: {
+        Args: { project_ids: string[] }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"

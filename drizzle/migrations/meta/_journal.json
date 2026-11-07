@@ -43,6 +43,13 @@
       "when": 1794085712232,
       "tag": "0005_authorial_projects",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794085768747,
+      "tag": "0006_atomic_project_order",
+      "breakpoints": true
     }
   ]
 }
