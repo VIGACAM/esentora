@@ -15,6 +15,7 @@ import { getIsAdmin, getSiteContent } from "@/lib/site-content.functions";
 import { SpaceShell } from "@/components/ecosystem/shell";
 import { AdminOperations, type AdminArea } from "@/components/ecosystem/admin-operations";
 import { saveContentRevision } from "@/lib/ecosystem.functions";
+import { ProjetosAutoraisAdmin } from "@/components/admin/ProjetosAutoraisAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -227,7 +228,7 @@ function AdminPage() {
                     Restaurar padrão
                   </Button>
                 </div>
-                <Field value={draft[k]} onChange={(v) => update(k, v)} path={[k]} />
+                {k === "projetosDoFundador" ? <ProjetosAutoraisAdmin /> : <Field value={draft[k]} onChange={(v) => update(k, v)} path={[k]} />}
               </TabsContent>
             ))}
           </Tabs>

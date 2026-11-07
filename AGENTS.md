@@ -31,3 +31,6 @@
 - Resume templates (`src/lib/trajetoria/templates.tsx`) use inline styles only. Why: PDF export writes the preview node's HTML into a print window, so the exported document must not depend on Tailwind.
 - Plan permissions for the trajectory engine live in `src/lib/trajetoria/plans.ts` (`hasResumePro` = Premium OR active Vita/Identidade/Signature grant). Why: brief §24 requires a centralized, admin-adjustable matrix.
 - AI suggestions for story text are stored in `story_suggestions` and applied only on explicit user accept. Why: project rule — AI never modifies a resume automatically.
+- Authorial projects use `projetos_autorais` as their active catalogue, backfilled from published editorial projects; the legacy JSON list is the empty-catalogue fallback. Why: uploads, ordering and visibility need independent persistence without duplicating member data.
+- Project media stays in private `projetos-media`; anonymous signed URLs are authorized only for published, referenced files, admin writes reuse has_role and RLS. Why: workspace blocks public buckets and unpublished files must remain private.
+- Orbit motion modules are dynamically imported after hydration, with finite scroll progression and manual looping. Why: protect SSR, reduced-motion users and access to the following section.
