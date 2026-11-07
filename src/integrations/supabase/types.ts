@@ -77,6 +77,80 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_memberships: {
+        Row: {
+          active: boolean
+          permissions: string[]
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          permissions?: string[]
+          role: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          permissions?: string[]
+          role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_memberships_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_notice_reads: {
+        Row: {
+          event_key: string
+          read_at: string
+          user_id: string
+        }
+        Insert: {
+          event_key: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          event_key?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      admin_settings: {
+        Row: {
+          data: Json
+          domain: string
+          updated_at: string
+          updated_by: string
+          version: number
+        }
+        Insert: {
+          data?: Json
+          domain: string
+          updated_at?: string
+          updated_by: string
+          version?: number
+        }
+        Update: {
+          data?: Json
+          domain?: string
+          updated_at?: string
+          updated_by?: string
+          version?: number
+        }
+        Relationships: []
+      }
       ai_usage: {
         Row: {
           created_at: string
@@ -100,30 +174,42 @@ export type Database = {
           amount: number
           created_at: string
           currency: string
+          due_at: string | null
+          fulfillment_status: string
           id: string
+          internal_notes: string
           product: string
           provider_reference: string | null
           status: string
+          updated_at: string
           user_id: string
         }
         Insert: {
           amount: number
           created_at?: string
           currency: string
+          due_at?: string | null
+          fulfillment_status?: string
           id?: string
+          internal_notes?: string
           product: string
           provider_reference?: string | null
           status?: string
+          updated_at?: string
           user_id: string
         }
         Update: {
           amount?: number
           created_at?: string
           currency?: string
+          due_at?: string | null
+          fulfillment_status?: string
           id?: string
+          internal_notes?: string
           product?: string
           provider_reference?: string | null
           status?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -158,6 +244,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          kind: string
           user_id: string
         }
         Insert: {
@@ -165,6 +252,7 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          kind?: string
           user_id: string
         }
         Update: {
@@ -172,6 +260,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          kind?: string
           user_id?: string
         }
         Relationships: []
@@ -323,8 +412,11 @@ export type Database = {
       projetos_autorais: {
         Row: {
           accent: string
+          alt_text: string
+          archived: boolean
           category: string
           created_at: string
+          creator: string
           description: string
           href: string | null
           id: string
@@ -337,11 +429,16 @@ export type Database = {
           title: string
           updated_at: string
           video_path: string | null
+          video_url: string | null
+          year: string
         }
         Insert: {
           accent?: string
+          alt_text?: string
+          archived?: boolean
           category?: string
           created_at?: string
+          creator?: string
           description?: string
           href?: string | null
           id?: string
@@ -354,11 +451,16 @@ export type Database = {
           title: string
           updated_at?: string
           video_path?: string | null
+          video_url?: string | null
+          year?: string
         }
         Update: {
           accent?: string
+          alt_text?: string
+          archived?: boolean
           category?: string
           created_at?: string
+          creator?: string
           description?: string
           href?: string | null
           id?: string
@@ -371,6 +473,8 @@ export type Database = {
           title?: string
           updated_at?: string
           video_path?: string | null
+          video_url?: string | null
+          year?: string
         }
         Relationships: []
       }
@@ -620,6 +724,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_can: {
+        Args: { action_name: string; module_name: string }
+        Returns: boolean
+      }
       cancel_my_subscription: { Args: never; Returns: undefined }
       has_role: {
         Args: {
@@ -636,6 +744,10 @@ export type Database = {
       }
       reorder_authorial_projects: {
         Args: { project_ids: string[] }
+        Returns: undefined
+      }
+      save_admin_settings: {
+        Args: { _data: Json; _domain: string; _version: number }
         Returns: undefined
       }
     }
