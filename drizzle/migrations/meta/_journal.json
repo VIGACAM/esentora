@@ -50,6 +50,13 @@
       "when": 1794085768747,
       "tag": "0006_atomic_project_order",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794085968632,
+      "tag": "0007_validate_complete_project_order",
+      "breakpoints": true
     }
   ]
 }
