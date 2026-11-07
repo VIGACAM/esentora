@@ -71,7 +71,7 @@ export function ProjetosAutoraisAdmin() {
     ids[i] = b; ids[i + dir] = a; void run({ action: "reorder", ids });
   };
   return <section className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-4"><h2 className="font-display text-3xl">Projetos autorais</h2><Button disabled={busy} onClick={() => {
+    <div className="flex flex-wrap items-center justify-between gap-4"><h2 className="font-display text-3xl">Projetos autorais</h2><Button disabled={busy||!writable} onClick={() => {
       staged.current = []; setEditing({ id: crypto.randomUUID(), title: "", subtitle: "", category: "", meta: null, description: "", tags: [], href: null, accent: "aqua", video_path: null, poster_path: null, video: "", poster: "", sort_order: rows.length ? Math.max(...rows.map(p => p.sort_order)) + 1 : 0, published: false, created_at: "", updated_at: "",year:"",creator:"",alt_text:"",video_url:null,archived:false });
     }}><Plus />Adicionar projeto</Button></div>
     {loading && <p>Carregando…</p>}{error && <div className="text-destructive">Não foi possível carregar os projetos. <Button variant="outline" onClick={() => reload()}>Tentar novamente</Button></div>}
@@ -79,12 +79,12 @@ export function ProjetosAutoraisAdmin() {
     <ul className="divide-y divide-border">{rows.map((p, i) => <li key={p.id} className="flex flex-wrap items-center gap-2 py-4">
       {p.poster&&<img src={p.poster} alt={p.alt_text||p.title} className="h-14 w-24 rounded-md object-cover"/>}
       <div className="min-w-0 flex-1"><p className="break-words font-semibold">{p.title} {p.subtitle}</p><p className="text-xs text-muted-foreground">{p.video_path || p.video_url ? "Vídeo cadastrado" : "Sem vídeo"} · {p.archived?"Arquivado":p.published ? "Publicado" : "Rascunho"}</p></div>
-      <Switch checked={p.published} disabled={busy||p.archived} aria-label={`Publicar ${p.title}`} onCheckedChange={async published => {
+      <Switch checked={p.published} disabled={busy||!writable||p.archived} aria-label={`Publicar ${p.title}`} onCheckedChange={async published => {
         const { video, poster, created_at, updated_at, ...project } = p;
         await run({ action: "save", project: { ...project, accent: project.accent as "aqua" | "sage" | "peach", published } });
       }} />
-      <Button variant="ghost" size="icon" title="Subir" aria-label={`Subir ${p.title}`} disabled={busy || i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
-      <Button variant="ghost" size="icon" title="Descer" aria-label={`Descer ${p.title}`} disabled={busy || i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
+      <Button variant="ghost" size="icon" title="Subir" aria-label={`Subir ${p.title}`} disabled={busy || !writable || i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
+      <Button variant="ghost" size="icon" title="Descer" aria-label={`Descer ${p.title}`} disabled={busy || !writable || i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
       <Button variant="ghost" size="icon" title="Editar" aria-label={`Editar ${p.title}`} onClick={() => { staged.current = []; setEditing(p); }}><Pencil /></Button>
       <Button variant="ghost" size="icon" title="Duplicar" aria-label={`Duplicar ${p.title}`} onClick={()=>{staged.current=[];setEditing({...p,id:crypto.randomUUID(),title:`${p.title} — cópia`,published:false,archived:false,video_path:null,poster_path:null,video:p.video_url||"",poster:"",sort_order:Math.max(...rows.map(p=>p.sort_order))+1});}}><Copy/></Button>
       <Button variant="ghost" size="icon" title={p.archived?"Restaurar":"Arquivar"} aria-label={`${p.archived?"Restaurar":"Arquivar"} ${p.title}`} onClick={async()=>{const {video,poster,created_at,updated_at,...project}=p;await run({action:"save",project:{...project,accent:project.accent as "aqua",published:false,archived:!p.archived}});}}><Archive/></Button>
