@@ -93,9 +93,9 @@ export function ProjectOrbitCarousel({ projects }: { projects: Project[] }) {
             if (start && Math.abs(e.clientX - start.x) > 40 && Math.abs(e.clientX - start.x) > Math.abs(e.clientY - start.y) * 1.4) select(index + (e.clientX < start.x ? 1 : -1));
           }}>
             {projects.map((p, i) => <div key={p.id} className="project-orbit-item" aria-hidden={i !== index} style={{ visibility: i === index ? "visible" : "hidden" }}>
-              {p.video ? <video ref={el => { videos.current[i] = el; }} src={p.video} poster={p.poster || undefined} muted loop playsInline preload="metadata" aria-label={`Vídeo de ${p.title}`} onError={() => { if (i === current.current) setFailed(p.id); }} /> : <div className="project-orbit-placeholder">
-                {p.poster ? <img src={p.poster} alt={p.title} /> : <Film className="size-10" aria-hidden />}
-                <span>Vídeo em breve</span>
+              {p.video && failed!==p.id ? <video ref={el => { videos.current[i] = el; }} src={i===index?p.video:undefined} poster={p.poster || undefined} muted loop playsInline preload={i===index?"metadata":"none"} aria-label={`Vídeo de ${p.title}`} onError={() => { if (i === current.current) setFailed(p.id); }} /> : <div className="project-orbit-placeholder">
+                {p.poster ? <img src={p.poster} alt={p.alt_text||p.title} /> : <Film className="size-10" aria-hidden />}
+                <span>{failed===p.id?"Vídeo indisponível":"Mídia não cadastrada"}</span>
               </div>}
             </div>)}
           </div>

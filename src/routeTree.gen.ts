@@ -16,6 +16,25 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCurriculosRouteImport } from './routes/_authenticated/curriculos'
 import { Route as AuthenticatedMembrosRouteImport } from './routes/_authenticated/membros'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin.analytics'
+import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin.audit'
+import { Route as AuthenticatedAdminCommunityRouteImport } from './routes/_authenticated/admin.community'
+import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content_'
+import { Route as AuthenticatedAdminCrmRouteImport } from './routes/_authenticated/admin.crm'
+import { Route as AuthenticatedAdminCvRouteImport } from './routes/_authenticated/admin.cv'
+import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin.finance'
+import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_authenticated/admin.integrations'
+import { Route as AuthenticatedAdminMembersRouteImport } from './routes/_authenticated/admin.members'
+import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenticated/admin.orders'
+import { Route as AuthenticatedAdminPortfoliosRouteImport } from './routes/_authenticated/admin.portfolios'
+import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authenticated/admin.products'
+import { Route as AuthenticatedAdminSecurityRouteImport } from './routes/_authenticated/admin.security'
+import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings_'
+import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authenticated/admin.support'
+import { Route as AuthenticatedAdminContentProjectsRouteImport } from './routes/_authenticated/admin.content.projects'
+import { Route as AuthenticatedAdminSettingsProjectsRouteImport } from './routes/_authenticated/admin.settings.projects'
+import { Route as AuthenticatedAdminSettingsSupportRouteImport } from './routes/_authenticated/admin.settings.support'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -51,22 +70,169 @@ const AuthenticatedMembrosRoute = AuthenticatedMembrosRouteImport.update({
   path: '/membros',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminAnalyticsRoute =
+  AuthenticatedAdminAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminAuditRoute = AuthenticatedAdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminCommunityRoute =
+  AuthenticatedAdminCommunityRouteImport.update({
+    id: '/community',
+    path: '/community',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminContentRoute =
+  AuthenticatedAdminContentRouteImport.update({
+    id: '/content_',
+    path: '/content',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminCrmRoute = AuthenticatedAdminCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminCvRoute = AuthenticatedAdminCvRouteImport.update({
+  id: '/cv',
+  path: '/cv',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminFinanceRoute =
+  AuthenticatedAdminFinanceRouteImport.update({
+    id: '/finance',
+    path: '/finance',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminIntegrationsRoute =
+  AuthenticatedAdminIntegrationsRouteImport.update({
+    id: '/integrations',
+    path: '/integrations',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminMembersRoute =
+  AuthenticatedAdminMembersRouteImport.update({
+    id: '/members',
+    path: '/members',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminOrdersRoute =
+  AuthenticatedAdminOrdersRouteImport.update({
+    id: '/orders',
+    path: '/orders',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminPortfoliosRoute =
+  AuthenticatedAdminPortfoliosRouteImport.update({
+    id: '/portfolios',
+    path: '/portfolios',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminProductsRoute =
+  AuthenticatedAdminProductsRouteImport.update({
+    id: '/products',
+    path: '/products',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSecurityRoute =
+  AuthenticatedAdminSecurityRouteImport.update({
+    id: '/security',
+    path: '/security',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSettingsRoute =
+  AuthenticatedAdminSettingsRouteImport.update({
+    id: '/settings_',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSupportRoute =
+  AuthenticatedAdminSupportRouteImport.update({
+    id: '/support',
+    path: '/support',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminContentProjectsRoute =
+  AuthenticatedAdminContentProjectsRouteImport.update({
+    id: '/content/projects',
+    path: '/content/projects',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSettingsProjectsRoute =
+  AuthenticatedAdminSettingsProjectsRouteImport.update({
+    id: '/settings/projects',
+    path: '/settings/projects',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSettingsSupportRoute =
+  AuthenticatedAdminSettingsSupportRouteImport.update({
+    id: '/settings/support',
+    path: '/settings/support',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/curriculos': typeof AuthenticatedCurriculosRoute
   '/membros': typeof AuthenticatedMembrosRoute
+  '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/community': typeof AuthenticatedAdminCommunityRoute
+  '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/crm': typeof AuthenticatedAdminCrmRoute
+  '/admin/cv': typeof AuthenticatedAdminCvRoute
+  '/admin/finance': typeof AuthenticatedAdminFinanceRoute
+  '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
+  '/admin/members': typeof AuthenticatedAdminMembersRoute
+  '/admin/orders': typeof AuthenticatedAdminOrdersRoute
+  '/admin/portfolios': typeof AuthenticatedAdminPortfoliosRoute
+  '/admin/products': typeof AuthenticatedAdminProductsRoute
+  '/admin/security': typeof AuthenticatedAdminSecurityRoute
+  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/admin/support': typeof AuthenticatedAdminSupportRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/admin/content/projects': typeof AuthenticatedAdminContentProjectsRoute
+  '/admin/settings/projects': typeof AuthenticatedAdminSettingsProjectsRoute
+  '/admin/settings/support': typeof AuthenticatedAdminSettingsSupportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/admin': typeof AuthenticatedAdminRoute
   '/curriculos': typeof AuthenticatedCurriculosRoute
   '/membros': typeof AuthenticatedMembrosRoute
+  '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/community': typeof AuthenticatedAdminCommunityRoute
+  '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/crm': typeof AuthenticatedAdminCrmRoute
+  '/admin/cv': typeof AuthenticatedAdminCvRoute
+  '/admin/finance': typeof AuthenticatedAdminFinanceRoute
+  '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
+  '/admin/members': typeof AuthenticatedAdminMembersRoute
+  '/admin/orders': typeof AuthenticatedAdminOrdersRoute
+  '/admin/portfolios': typeof AuthenticatedAdminPortfoliosRoute
+  '/admin/products': typeof AuthenticatedAdminProductsRoute
+  '/admin/security': typeof AuthenticatedAdminSecurityRoute
+  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/admin/support': typeof AuthenticatedAdminSupportRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
+  '/admin/content/projects': typeof AuthenticatedAdminContentProjectsRoute
+  '/admin/settings/projects': typeof AuthenticatedAdminSettingsProjectsRoute
+  '/admin/settings/support': typeof AuthenticatedAdminSettingsSupportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -74,16 +240,83 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/curriculos': typeof AuthenticatedCurriculosRoute
   '/_authenticated/membros': typeof AuthenticatedMembrosRoute
+  '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/_authenticated/admin/community': typeof AuthenticatedAdminCommunityRoute
+  '/_authenticated/admin/content_': typeof AuthenticatedAdminContentRoute
+  '/_authenticated/admin/crm': typeof AuthenticatedAdminCrmRoute
+  '/_authenticated/admin/cv': typeof AuthenticatedAdminCvRoute
+  '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
+  '/_authenticated/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
+  '/_authenticated/admin/members': typeof AuthenticatedAdminMembersRoute
+  '/_authenticated/admin/orders': typeof AuthenticatedAdminOrdersRoute
+  '/_authenticated/admin/portfolios': typeof AuthenticatedAdminPortfoliosRoute
+  '/_authenticated/admin/products': typeof AuthenticatedAdminProductsRoute
+  '/_authenticated/admin/security': typeof AuthenticatedAdminSecurityRoute
+  '/_authenticated/admin/settings_': typeof AuthenticatedAdminSettingsRoute
+  '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/admin/content/projects': typeof AuthenticatedAdminContentProjectsRoute
+  '/_authenticated/admin/settings/projects': typeof AuthenticatedAdminSettingsProjectsRoute
+  '/_authenticated/admin/settings/support': typeof AuthenticatedAdminSettingsSupportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/reset-password' | '/admin' | '/curriculos' | '/membros'
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/admin'
+    | '/curriculos'
+    | '/membros'
+    | '/admin/analytics'
+    | '/admin/audit'
+    | '/admin/community'
+    | '/admin/content'
+    | '/admin/crm'
+    | '/admin/cv'
+    | '/admin/finance'
+    | '/admin/integrations'
+    | '/admin/members'
+    | '/admin/orders'
+    | '/admin/portfolios'
+    | '/admin/products'
+    | '/admin/security'
+    | '/admin/settings'
+    | '/admin/support'
+    | '/admin/'
+    | '/admin/content/projects'
+    | '/admin/settings/projects'
+    | '/admin/settings/support'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/reset-password' | '/admin' | '/curriculos' | '/membros'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/curriculos'
+    | '/membros'
+    | '/admin/analytics'
+    | '/admin/audit'
+    | '/admin/community'
+    | '/admin/content'
+    | '/admin/crm'
+    | '/admin/cv'
+    | '/admin/finance'
+    | '/admin/integrations'
+    | '/admin/members'
+    | '/admin/orders'
+    | '/admin/portfolios'
+    | '/admin/products'
+    | '/admin/security'
+    | '/admin/settings'
+    | '/admin/support'
+    | '/admin'
+    | '/admin/content/projects'
+    | '/admin/settings/projects'
+    | '/admin/settings/support'
   id:
     | '__root__'
     | '/'
@@ -93,6 +326,25 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/curriculos'
     | '/_authenticated/membros'
+    | '/_authenticated/admin/analytics'
+    | '/_authenticated/admin/audit'
+    | '/_authenticated/admin/community'
+    | '/_authenticated/admin/content_'
+    | '/_authenticated/admin/crm'
+    | '/_authenticated/admin/cv'
+    | '/_authenticated/admin/finance'
+    | '/_authenticated/admin/integrations'
+    | '/_authenticated/admin/members'
+    | '/_authenticated/admin/orders'
+    | '/_authenticated/admin/portfolios'
+    | '/_authenticated/admin/products'
+    | '/_authenticated/admin/security'
+    | '/_authenticated/admin/settings_'
+    | '/_authenticated/admin/support'
+    | '/_authenticated/admin/'
+    | '/_authenticated/admin/content/projects'
+    | '/_authenticated/admin/settings/projects'
+    | '/_authenticated/admin/settings/support'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -153,17 +405,200 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMembrosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/analytics': {
+      id: '/_authenticated/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AuthenticatedAdminAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/audit': {
+      id: '/_authenticated/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AuthenticatedAdminAuditRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/community': {
+      id: '/_authenticated/admin/community'
+      path: '/community'
+      fullPath: '/admin/community'
+      preLoaderRoute: typeof AuthenticatedAdminCommunityRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/content_': {
+      id: '/_authenticated/admin/content_'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AuthenticatedAdminContentRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/crm': {
+      id: '/_authenticated/admin/crm'
+      path: '/crm'
+      fullPath: '/admin/crm'
+      preLoaderRoute: typeof AuthenticatedAdminCrmRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/cv': {
+      id: '/_authenticated/admin/cv'
+      path: '/cv'
+      fullPath: '/admin/cv'
+      preLoaderRoute: typeof AuthenticatedAdminCvRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/finance': {
+      id: '/_authenticated/admin/finance'
+      path: '/finance'
+      fullPath: '/admin/finance'
+      preLoaderRoute: typeof AuthenticatedAdminFinanceRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/integrations': {
+      id: '/_authenticated/admin/integrations'
+      path: '/integrations'
+      fullPath: '/admin/integrations'
+      preLoaderRoute: typeof AuthenticatedAdminIntegrationsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/members': {
+      id: '/_authenticated/admin/members'
+      path: '/members'
+      fullPath: '/admin/members'
+      preLoaderRoute: typeof AuthenticatedAdminMembersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/orders': {
+      id: '/_authenticated/admin/orders'
+      path: '/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AuthenticatedAdminOrdersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/portfolios': {
+      id: '/_authenticated/admin/portfolios'
+      path: '/portfolios'
+      fullPath: '/admin/portfolios'
+      preLoaderRoute: typeof AuthenticatedAdminPortfoliosRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/products': {
+      id: '/_authenticated/admin/products'
+      path: '/products'
+      fullPath: '/admin/products'
+      preLoaderRoute: typeof AuthenticatedAdminProductsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/security': {
+      id: '/_authenticated/admin/security'
+      path: '/security'
+      fullPath: '/admin/security'
+      preLoaderRoute: typeof AuthenticatedAdminSecurityRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/settings_': {
+      id: '/_authenticated/admin/settings_'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/support': {
+      id: '/_authenticated/admin/support'
+      path: '/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AuthenticatedAdminSupportRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/content/projects': {
+      id: '/_authenticated/admin/content/projects'
+      path: '/content/projects'
+      fullPath: '/admin/content/projects'
+      preLoaderRoute: typeof AuthenticatedAdminContentProjectsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/settings/projects': {
+      id: '/_authenticated/admin/settings/projects'
+      path: '/settings/projects'
+      fullPath: '/admin/settings/projects'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsProjectsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/settings/support': {
+      id: '/_authenticated/admin/settings/support'
+      path: '/settings/support'
+      fullPath: '/admin/settings/support'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsSupportRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
   }
 }
 
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRoute
+  AuthenticatedAdminAuditRoute: typeof AuthenticatedAdminAuditRoute
+  AuthenticatedAdminCommunityRoute: typeof AuthenticatedAdminCommunityRoute
+  AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
+  AuthenticatedAdminCrmRoute: typeof AuthenticatedAdminCrmRoute
+  AuthenticatedAdminCvRoute: typeof AuthenticatedAdminCvRoute
+  AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
+  AuthenticatedAdminIntegrationsRoute: typeof AuthenticatedAdminIntegrationsRoute
+  AuthenticatedAdminMembersRoute: typeof AuthenticatedAdminMembersRoute
+  AuthenticatedAdminOrdersRoute: typeof AuthenticatedAdminOrdersRoute
+  AuthenticatedAdminPortfoliosRoute: typeof AuthenticatedAdminPortfoliosRoute
+  AuthenticatedAdminProductsRoute: typeof AuthenticatedAdminProductsRoute
+  AuthenticatedAdminSecurityRoute: typeof AuthenticatedAdminSecurityRoute
+  AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
+  AuthenticatedAdminSupportRoute: typeof AuthenticatedAdminSupportRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminContentProjectsRoute: typeof AuthenticatedAdminContentProjectsRoute
+  AuthenticatedAdminSettingsProjectsRoute: typeof AuthenticatedAdminSettingsProjectsRoute
+  AuthenticatedAdminSettingsSupportRoute: typeof AuthenticatedAdminSettingsSupportRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAnalyticsRoute: AuthenticatedAdminAnalyticsRoute,
+  AuthenticatedAdminAuditRoute: AuthenticatedAdminAuditRoute,
+  AuthenticatedAdminCommunityRoute: AuthenticatedAdminCommunityRoute,
+  AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
+  AuthenticatedAdminCrmRoute: AuthenticatedAdminCrmRoute,
+  AuthenticatedAdminCvRoute: AuthenticatedAdminCvRoute,
+  AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
+  AuthenticatedAdminIntegrationsRoute: AuthenticatedAdminIntegrationsRoute,
+  AuthenticatedAdminMembersRoute: AuthenticatedAdminMembersRoute,
+  AuthenticatedAdminOrdersRoute: AuthenticatedAdminOrdersRoute,
+  AuthenticatedAdminPortfoliosRoute: AuthenticatedAdminPortfoliosRoute,
+  AuthenticatedAdminProductsRoute: AuthenticatedAdminProductsRoute,
+  AuthenticatedAdminSecurityRoute: AuthenticatedAdminSecurityRoute,
+  AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
+  AuthenticatedAdminSupportRoute: AuthenticatedAdminSupportRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedAdminContentProjectsRoute:
+    AuthenticatedAdminContentProjectsRoute,
+  AuthenticatedAdminSettingsProjectsRoute:
+    AuthenticatedAdminSettingsProjectsRoute,
+  AuthenticatedAdminSettingsSupportRoute:
+    AuthenticatedAdminSettingsSupportRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedCurriculosRoute: typeof AuthenticatedCurriculosRoute
   AuthenticatedMembrosRoute: typeof AuthenticatedMembrosRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedCurriculosRoute: AuthenticatedCurriculosRoute,
   AuthenticatedMembrosRoute: AuthenticatedMembrosRoute,
 }

@@ -97,12 +97,15 @@ export const createSupportTicket = createServerFn({ method: "POST" })
     z
       .object({
         subject: z.string().trim().min(4).max(160),
-        category: z.enum(["geral", "conta", "produto", "assinatura"]),
+        category: z.string().trim().min(1).max(80),
         body: z.string().trim().min(10).max(10000),
       })
       .parse(v),
   )
   .handler(async ({ context, data }) => {
+    const options=await context.supabase.rpc("support_options");
+    const categories=options.data&&typeof options.data==="object"&&!Array.isArray(options.data)?options.data["categories"]:null;
+    if(!Array.isArray(categories)||!categories.includes(data.category))throw new Error("Categoria inválida. Atualize a página.");
     const { data: ticket, error } = await context.supabase
       .from("support_tickets")
       .insert({ subject: data.subject, category: data.category, user_id: context.userId })
@@ -127,6 +130,11 @@ export const getTicketMessages = createServerFn({ method: "GET" })
     if (error) throw new Error("Não foi possível carregar a conversa.");
     return rows ?? [];
   });
+export const getSupportOptions=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+  const result=await context.supabase.rpc("support_options");
+  if(result.error)throw new Error("Não foi possível carregar categorias.");
+  return result.data;
+});
 export const replyTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((v: unknown) =>

@@ -1,4 +1,14 @@
 # Roadmap — ESENTORA 2.0 (refinamento, credibilidade e conversão)
+## Central administrativa — reconstrução 360°
+- [ ] Fundação modular: navegação hierárquica, rotas independentes, temas e busca
+- [ ] Indicadores reais por período, CRM e relacionamento entre registros
+- [ ] Projetos prioritários: campos completos, mídias, prévia, duplicação e publicação
+- [ ] Produtos/conteúdo, pedidos operacionais, financeiro sem pagamento simulado
+- [ ] Segurança: papéis por módulo, configurações versionadas, auditoria
+- [ ] Validação autenticada, testes e revisão das dependências externas
+
+### Plano técnico de execução
+Reutilizar profiles, resumes, member_materials, commercial_orders, subscriptions, support_tickets, crm_notes, site_content e projetos_autorais. Separar a rota /admin em layout e páginas filhas. Criar registro explícito de módulos e consultas autorizadas por área; manter funções legadas restritas ao administrador geral. Adicionar apenas permissões delegadas, configurações por domínio, estado operacional de pedidos e campos faltantes de projetos. Preservar valores comerciais e políticas de membros. Recursos sociais e pagamentos sem integração devem permanecer identificados como indisponíveis, sem operações simuladas.
 ## Projetos autorais — carrossel orbital
 - [x] Carrossel integrado com vídeos, navegação e movimento reduzido
 - [x] Administração de projetos e mídias com publicação, ordem e exclusão protegidas

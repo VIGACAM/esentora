@@ -37,6 +37,7 @@ import {
   replyTicket,
   readNotification,
   saveMemberPhoto,
+  getSupportOptions,
 } from "@/lib/ecosystem.functions";
 import {
   activeGrant,
@@ -435,7 +436,10 @@ function MaterialEditor({ product, data }: { product: string; data: Space }) {
 function SupportPanel({ tickets }: { tickets: Space["tickets"] }) {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
-  const [category, setCategory] = useState<"geral" | "conta" | "produto" | "assinatura">("geral");
+  const [category, setCategory] = useState("geral");
+  const optionsFn=useServerFn(getSupportOptions);
+  const options=useQuery({queryKey:["support-options"],queryFn:()=>optionsFn()});
+  const categoryValues=options.data&&typeof options.data==="object"&&!Array.isArray(options.data)&&Array.isArray(options.data["categories"])?options.data["categories"].filter((v):v is string=>typeof v==="string"):["geral","conta","produto","assinatura"];
   const [selected, setSelected] = useState<string | null>(null);
   const fn = useServerFn(createSupportTicket);
   const qc = useQueryClient();
@@ -479,7 +483,7 @@ function SupportPanel({ tickets }: { tickets: Space["tickets"] }) {
               value={category}
               onChange={(e) => setCategory(e.target.value as typeof category)}
             >
-              {["geral", "conta", "produto", "assinatura"].map((v) => (
+              {categoryValues.map((v) => (
                 <option key={v}>{v}</option>
               ))}
             </select>
