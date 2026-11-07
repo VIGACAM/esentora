@@ -39,6 +39,12 @@ export const getAdminProjects = createServerFn({ method: "GET" }).middleware([re
   if (result.error) throw new Error("Não foi possível carregar os projetos.");
   return mediaRows(context.supabase, result.data);
 });
+export const getProjectDisplay=createServerFn({method:"GET"}).handler(async()=>{
+  const url=process.env["SUPABASE_URL"],key=process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if(!url||!key)return {};
+  const client=createClient<Database>(url,key,{auth:{persistSession:false},global:{fetch:(input,init)=>{const h=new Headers(init?.headers);if(key.startsWith("sb_")&&h.get("Authorization")===`Bearer ${key}`)h.delete("Authorization");h.set("apikey",key);return fetch(input,{...init,headers:h});}}});
+  const r=await client.rpc("project_display_config");return r.data??{};
+});
 export const manageProject = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((v: unknown) => z.discriminatedUnion("action", [
     z.object({ action: z.literal("save"), project: projectSchema }),

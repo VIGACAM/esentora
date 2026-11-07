@@ -13,7 +13,7 @@ import { PageHeading } from "./overview";
 import { editCentralRecord } from "@/lib/admin/central.functions";
 import { adminOperation } from "@/lib/ecosystem.functions";
 import { PRODUCT_CODES,activeGrant } from "@/lib/ecosystem";
-export function CRM({record,members=false}:{record?:string;members?:boolean}) {
+export function CRM({record,members=false}:{record?:string|undefined;members?:boolean}) {
   const q=useCentralData(members?"members":"crm"); const [search,setSearch]=useState(""),[status,setStatus]=useState("all"),[product,setProduct]=useState("all"),[page,setPage]=useState(0),[sort,setSort]=useState("new"),[selection,setSelection]=useState<string[]>([]);
   if(!q.data)return <DataState query={q}/>;
   const d=q.data;
