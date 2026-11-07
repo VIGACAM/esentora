@@ -1,8 +1,8 @@
 # Roadmap — ESENTORA 2.0 (refinamento, credibilidade e conversão)
 ## Projetos autorais — carrossel orbital
-- [ ] Carrossel integrado com vídeos, navegação e movimento reduzido
-- [ ] Administração de projetos e mídias com publicação, ordem e exclusão protegidas
-- [ ] Testes de permissões, mídia e fluxo público/administrativo
+- [x] Carrossel integrado com vídeos, navegação e movimento reduzido
+- [x] Administração de projetos e mídias com publicação, ordem e exclusão protegidas
+- [x] 40 testes automatizados; envio/substituição/ordem/publicação/exclusão e reprodução pública conferidos com projeto temporário removido; teclado, celular e movimento reduzido conferidos
 
 
 ## ESENTORA 3.0 — módulos entregues e limites
