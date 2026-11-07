@@ -7,7 +7,7 @@ import { Logo } from "@/components/esentora/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog,DialogContent,DialogHeader,DialogTitle } from "@/components/ui/dialog";
-import { getAdminAccess,markAdminNotice } from "@/lib/admin/central.functions";
+import { getAdminAccess,markAdminNotice,searchAdmin } from "@/lib/admin/central.functions";
 import { modules,canAccess } from "@/lib/admin/registry";
 import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,7 +30,7 @@ export function AdminShell() {
   return <div className={`admin-central min-h-screen bg-background text-foreground ${collapsed?"admin-compact":""}`}>
     {mobile&&<div className="fixed inset-0 z-40 bg-deep/60 lg:hidden" onClick={()=>setMobile(false)} />}
     <aside className={`admin-sidebar ${mobile?"admin-sidebar-open":""}`}>
-      <div className="flex h-20 items-center justify-between gap-2 border-b border-deep-foreground/10 px-5"><Link to="/admin" aria-label="ESENTORA — Central"><Logo className={collapsed?"w-12":"w-36"}/></Link><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Fechar menu" onClick={()=>setMobile(false)}><X/></Button></div>
+      <div className="flex h-20 items-center justify-between gap-2 border-b border-deep-foreground/10 px-5"><Link to="/admin" aria-label="ESENTORA — Central"><Logo tone="onDeep" className={collapsed?"w-12":"w-36"}/></Link><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Fechar menu" onClick={()=>setMobile(false)}><X/></Button></div>
       <nav aria-label="Administração" className="flex-1 overflow-y-auto px-3 py-6">
         {groups.map(group=><section key={group} className="mb-4"><Button variant="ghost" onClick={()=>setClosed(c=>c.includes(group)?c.filter(g=>g!==group):[...c,group])} className="admin-group-title w-full justify-between text-deep-muted" aria-expanded={!closed.includes(group)}>{!collapsed&&group}<ChevronDown className={closed.includes(group)?"-rotate-90":""}/></Button>
         {!closed.includes(group)&&allowed.filter(m=>m.group===group).map(m=>{const Icon=icons[m.icon];return <Link key={m.id} to={m.path} title={m.name} onClick={()=>setMobile(false)} className={`admin-nav-link ${current.id===m.id?"admin-nav-active":""}`}><Icon className="size-[18px] shrink-0"/>{!collapsed&&<span>{m.name}</span>}</Link>;})}</section>)}
@@ -47,8 +47,8 @@ export function AdminShell() {
   </div>;
 }
 function AdminSearch({open,onClose,superAdmin}:{open:boolean;onClose:()=>void;superAdmin:boolean}) {
-  const [text,setText]=useState(""); const q=useCentralData(superAdmin?"overview":"projects"); const d=q.data;
-  const items=d?[...d.users.map(u=>({id:u.id,name:d.profiles.find(p=>p.id===u.id)?.name||u.email,detail:u.email,type:"Membros",path:"/admin/crm" as const})),...d.orders.map(o=>({id:o.id,name:o.product,detail:o.id,type:"Pedidos",path:"/admin/orders" as const})),...d.tickets.map(t=>({id:t.id,name:t.subject,detail:t.category,type:"Atendimentos",path:"/admin/support" as const})),...modules.map(m=>({id:m.id,name:m.name,detail:"",type:"Módulos",path:m.path}))]:[];
+  const [text,setText]=useState(""); const fn=useServerFn(searchAdmin);const q=useQuery({queryKey:["admin-search",text],queryFn:()=>fn({data:{text}})});
+  const items=q.data??[];
   return <Dialog open={open} onOpenChange={onClose}><DialogContent className="sm:max-w-xl"><DialogHeader><DialogTitle>Busca global</DialogTitle></DialogHeader><Input autoFocus aria-label="Busca global" placeholder="Membro, pedido, atendimento ou módulo" value={text} onChange={e=>setText(e.target.value)}/><div className="max-h-96 overflow-y-auto">{items.filter(i=>`${i.name} ${i.detail}`.toLowerCase().includes(text.toLowerCase())).slice(0,25).map(i=><Link key={`${i.type}-${i.id}`} to={i.path} search={{record:i.id}} onClick={onClose} className="flex justify-between gap-3 border-b border-border py-3 text-sm hover:text-aqua-ink"><span className="min-w-0 truncate">{i.name}<small className="block truncate text-muted-foreground">{i.detail}</small></span><small>{i.type}</small></Link>)}{q.isPending&&<p>Carregando…</p>}{text&&!items.some(i=>`${i.name} ${i.detail}`.toLowerCase().includes(text.toLowerCase()))&&<p className="py-5 text-sm text-muted-foreground">Nenhum resultado.</p>}</div></DialogContent></Dialog>;
 }
 function AdminNotices({open,onClose,superAdmin}:{open:boolean;onClose:()=>void;superAdmin:boolean}) {
