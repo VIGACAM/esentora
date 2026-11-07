@@ -744,6 +744,10 @@ export type Database = {
       }
       mutate_admin_record: { Args: { payload: Json }; Returns: undefined }
       project_display_config: { Args: never; Returns: Json }
+      publish_admin_content: {
+        Args: { document: Json; should_publish: boolean }
+        Returns: undefined
+      }
       reorder_authorial_projects: {
         Args: { project_ids: string[] }
         Returns: undefined
