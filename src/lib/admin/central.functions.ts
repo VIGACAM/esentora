@@ -40,7 +40,9 @@ export const getCentralData=createServerFn({method:"GET"}).middleware([requireSu
     scope==="security"?admin.from("admin_memberships").select("*").then(r=>must(r,"equipe")):[],
     context.supabase.from("admin_notice_reads").select("event_key").eq("user_id",context.userId).then(r=>must(r,"notificações")),
   ]);
-  return {users,profiles,grants,tickets,orders,audit,notes,subscriptions,resumes,materials,messages,staff,reads,updatedAt:new Date().toISOString()};
+  const relatedIds=new Set([...tickets.map(t=>t.user_id),...orders.map(o=>o.user_id),...resumes.map(r=>r.user_id),...materials.map(m=>m.user_id)]);
+  const directory=wide?users.map(u=>({...u,email:""})):crm?users:users.filter(u=>relatedIds.has(u.id));
+  return {users:directory,profiles:profiles.filter(p=>directory.some(u=>u.id===p.id)).map(p=>wide?{...p,name:"",professional_area:"",professional_status:"",goal:""}:p),grants:grants.map(g=>({...g,reason:""})),tickets:tickets.map(t=>wide?{...t,subject:"",assigned_to:null}:t),orders:orders.map(o=>({...o,internal_notes:!wide&&commercial?o.internal_notes:""})),audit:audit.map(a=>({...a,details:{}})),notes,subscriptions,resumes:resumes.map(r=>wide?{...r,title:""}:r),materials:materials.map(m=>wide?{...m,title:""}:m),messages,staff,reads,updatedAt:new Date().toISOString()};
 });
 
 export const listContentRevisions=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).handler(async({context})=>{
