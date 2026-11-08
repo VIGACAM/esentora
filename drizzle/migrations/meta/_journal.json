@@ -85,6 +85,13 @@
       "when": 1794087851819,
       "tag": "0011_delegated_editorial_access",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794149183505,
+      "tag": "0012_protect_administrative_write_paths",
+      "breakpoints": true
     }
   ]
 }

@@ -11,7 +11,7 @@ export const getAdminAccess=createServerFn({method:"GET"}).middleware([requireSu
   return {userId:context.userId,superAdmin,permissions:membership.data?.active?membership.data.permissions:[],allowed:superAdmin||membership.data?.active===true};
 });
 
-export const getCentralData=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>z.object({module:z.enum(MODULE_IDS)}).parse(v)).handler(async({context,data})=>{
+export const getCentralData=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>z.object({module:z.enum(MODULE_IDS),record:z.string().uuid().optional()}).parse(v)).handler(async({context,data})=>{
   await requireAdminPermission(context.supabase,data.module);
   const {supabaseAdmin:admin}=await import("@/integrations/supabase/client.server");
   const scope=data.module;
@@ -32,15 +32,23 @@ export const getCentralData=createServerFn({method:"GET"}).middleware([requireSu
     wide||crm||scope==="support"?admin.from("support_tickets").select("*").order("updated_at",{ascending:false}).then(r=>must(r,"atendimentos")):[],
     wide||crm||commercial?admin.from("commercial_orders").select("*").order("created_at",{ascending:false}).then(r=>must(r,"pedidos")):[],
     superAdmin&&(wide||crm||scope==="audit")?admin.from("admin_audit").select("*").order("created_at",{ascending:false}).limit(1000).then(r=>must(r,"auditoria")):[],
-    ["crm","members"].includes(scope)?admin.from("crm_notes").select("*").order("created_at",{ascending:false}).then(r=>must(r,"observações")):[],
+    ["crm","members"].includes(scope)&&data.record?admin.from("crm_notes").select("*").eq("user_id",data.record).order("created_at",{ascending:false}).then(r=>must(r,"observações")):[],
     wide||crm||commercial?admin.from("subscriptions").select("*").then(r=>must(r,"assinaturas")):[],
     wide||crm||scope==="cv"?admin.from("resumes").select("id,user_id,title,created_at,updated_at,model,score").then(r=>must(r,"currículos")):[],
     wide||crm||scope==="portfolios"?admin.from("member_materials").select("id,user_id,product,title,status,updated_at").then(r=>must(r,"materiais")):[],
     scope==="support"?admin.from("support_messages").select("*").order("created_at").then(r=>must(r,"conversas")):[],
     scope==="security"?admin.from("admin_memberships").select("*").then(r=>must(r,"equipe")):[],
-    context.supabase.from("admin_notice_reads").select("event_key").then(r=>must(r,"notificações")),
+    context.supabase.from("admin_notice_reads").select("event_key").eq("user_id",context.userId).then(r=>must(r,"notificações")),
   ]);
-  return {users,profiles,grants,tickets,orders,audit,notes,subscriptions,resumes,materials,messages,staff,reads,updatedAt:new Date().toISOString()};
+  const relatedIds=new Set([...tickets.map(t=>t.user_id),...orders.map(o=>o.user_id),...resumes.map(r=>r.user_id),...materials.map(m=>m.user_id)]);
+  const directory=wide?users.map(u=>({...u,email:""})):crm?users:users.filter(u=>relatedIds.has(u.id));
+  return {users:directory,profiles:profiles.filter(p=>directory.some(u=>u.id===p.id)).map(p=>wide?{...p,name:"",professional_area:"",professional_status:"",goal:""}:p),grants:grants.map(g=>({...g,reason:""})),tickets:tickets.map(t=>wide?{...t,subject:"",assigned_to:null}:t),orders:orders.map(o=>({...o,internal_notes:!wide&&commercial?o.internal_notes:""})),audit:audit.map(a=>({...a,details:wide?{}:a.details})),notes,subscriptions,resumes:resumes.map(r=>wide?{...r,title:""}:r),materials:materials.map(m=>wide?{...m,title:""}:m),messages,staff,reads,updatedAt:new Date().toISOString()};
+});
+
+export const listContentRevisions=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+ await requireAdminPermission(context.supabase,"content");
+ const r=await context.supabase.from("content_revisions").select("id,state,created_at").order("created_at",{ascending:false}).limit(30);
+ if(r.error)throw new Error("Não foi possível carregar o histórico editorial.");return r.data;
 });
 
 export const editCentralRecord=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>z.discriminatedUnion("action",[

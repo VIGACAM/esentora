@@ -60,16 +60,7 @@ export const saveSiteContent = createServerFn({ method: "POST" })
       _role: "admin",
     });
     if (isAdmin !== true) throw new Error("Apenas o administrador pode salvar.");
-    const { error } = await context.supabase
-      .from("site_content")
-      .upsert({ id: "main", data: data.data as Json, updated_at: new Date().toISOString() });
+    const { error } = await context.supabase.rpc("publish_admin_content",{document:data.data as Json,should_publish:true});
     if (error) throw new Error("Não foi possível salvar: " + error.message);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin
-      .from("content_revisions")
-      .insert({ data: data.data as Json, state: "published", author_id: context.userId });
-    await supabaseAdmin
-      .from("admin_audit")
-      .insert({ actor_id: context.userId, action: "publish_content" });
     return { ok: true };
   });

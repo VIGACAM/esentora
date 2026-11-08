@@ -343,35 +343,8 @@ export const saveContentRevision = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     if (JSON.stringify(data.data).length > 3000000) throw new Error("Conteúdo muito grande.");
-    const { data: allowed } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!allowed) throw new Error("Acesso restrito.");
-    const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
-    const revision = await admin
-      .from("content_revisions")
-      .insert({
-        author_id: context.userId,
-        data: data.data as Json,
-        state: data.publish ? "published" : "draft",
-      })
-      .select("id")
-      .single();
-    if (revision.error) throw new Error("Não foi possível guardar a versão.");
-    if (data.publish) {
-      const { error } = await context.supabase
-        .from("site_content")
-        .upsert({ id: "main", data: data.data as Json, updated_at: new Date().toISOString() });
-      if (error) throw new Error("Não foi possível publicar.");
-    }
-    await admin
-      .from("admin_audit")
-      .insert({
-        actor_id: context.userId,
-        action: data.publish ? "publish_content" : "draft_content",
-        details: { revision: revision.data?.id },
-      });
+    const {error}=await context.supabase.rpc("publish_admin_content",{document:data.data as Json,should_publish:data.publish});
+    if(error)throw new Error("Não foi possível salvar a revisão editorial.");
     return { ok: true };
   });
 export const getContentRevision = createServerFn({ method: "GET" })

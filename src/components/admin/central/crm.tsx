@@ -15,7 +15,7 @@ import { adminOperation } from "@/lib/ecosystem.functions";
 import { PRODUCT_CODES,activeGrant } from "@/lib/ecosystem";
 import {useAdminPermission} from "./permissions";
 export function CRM({record,members=false}:{record?:string|undefined;members?:boolean}) {
-  const q=useCentralData(members?"members":"crm"); const [search,setSearch]=useState(""),[status,setStatus]=useState("all"),[product,setProduct]=useState("all"),[page,setPage]=useState(0),[sort,setSort]=useState("new"),[selection,setSelection]=useState<string[]>([]);
+  const q=useCentralData(members?"members":"crm",record); const [search,setSearch]=useState(""),[status,setStatus]=useState("all"),[product,setProduct]=useState("all"),[page,setPage]=useState(0),[sort,setSort]=useState("new"),[selection,setSelection]=useState<string[]>([]);
   if(!q.data)return <DataState query={q}/>;
   const d=q.data;
   const rows=d.users.filter(u=>{const p=d.profiles.find(p=>p.id===u.id);return `${p?.name} ${u.email} ${p?.professional_area}`.toLowerCase().includes(search.toLowerCase())&&(status==="all"||(status==="active"&&!p?.suspended)||(status==="suspended"&&p?.suspended)||(status==="pending"&&!u.confirmed))&&(product==="all"||d.grants.some(g=>g.user_id===u.id&&g.product===product&&activeGrant(g)));}).sort((a,b)=>sort==="name"?a.email.localeCompare(b.email):b.created_at.localeCompare(a.created_at));

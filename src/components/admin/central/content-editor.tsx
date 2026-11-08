@@ -10,7 +10,8 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { getSiteContent } from "@/lib/site-content.functions";
 import { saveContentRevision, getContentRevision } from "@/lib/ecosystem.functions";
-import { AdminOperations } from "@/components/ecosystem/admin-operations";
+import {listContentRevisions} from "@/lib/admin/central.functions";
+import {useAdminPermission} from "./permissions";
 const ENUMS: Record<string, string[]> = {
   "produtos.care": ["none", "optional", "included"],
   "produtos.kind": ["documental", "personalizada"],
@@ -43,6 +44,9 @@ const label = (k: string) =>
 
 
 export function ContentEditor({ section }: { section?: keyof EditableContent }) {
+  const writable=useAdminPermission("content");
+  const history=useServerFn(listContentRevisions),loadRevision=useServerFn(getContentRevision);
+  const revisions=useQuery({queryKey:["central-content-history"],queryFn:()=>history()});
   const read = useServerFn(getSiteContent);
   const query = useQuery({ queryKey: ["central-content"], queryFn: () => read() });
   const save = useServerFn(saveContentRevision);
@@ -58,11 +62,11 @@ export function ContentEditor({ section }: { section?: keyof EditableContent }) 
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center gap-3 border-b border-border pb-5">
       {!section && <select aria-label="Área de conteúdo" className="h-9 max-w-full rounded-md border border-input bg-background px-3 text-sm" value={selected} onChange={e => setSelected(e.target.value as keyof EditableContent)}>{Object.keys(draft).filter(k=>k!=="projetosDoFundador").map(k=><option key={k} value={k}>{label(k)}</option>)}</select>}
-      <Button variant="outline" disabled={busy || !dirty} onClick={()=>persist(false)}>Salvar rascunho</Button>
+      <Button variant="outline" disabled={busy || !dirty || !writable} onClick={()=>persist(false)}>Salvar rascunho</Button>
       <Button variant="outline" onClick={()=>{sessionStorage.setItem("esentora-content-preview",JSON.stringify(draft)); window.open("/?preview=1","_blank");}}>Visualizar prévia</Button>
-      <Button disabled={busy || !dirty} onClick={()=>persist(true)}>Publicar alterações</Button>
+      <Button disabled={busy || !dirty || !writable} onClick={()=>persist(true)}>Publicar alterações</Button>
     </div>
-    <AdminOperations area="content" onArea={()=>{}} onRevision={data=>{setDraft(mergeContent(data as Partial<EditableContent>));setDirty(true);}} />
+    <details className="border-b border-border pb-4"><summary className="cursor-pointer text-sm">Histórico de revisões</summary>{revisions.data?.map(r=><div key={r.id} className="flex items-center justify-between gap-4 border-b border-border py-3 text-sm"><span>{new Date(r.created_at).toLocaleString("pt-BR")} · {r.state}</span><Button variant="ghost" disabled={!writable} onClick={async()=>{try{const data=await loadRevision({data:{id:r.id}});setDraft(mergeContent(data as Partial<EditableContent>));setDirty(true);}catch{toast.error("Não foi possível abrir a revisão.");}}}>Abrir revisão</Button></div>)}</details>
     <Field value={draft[selected]} path={[selected]} onChange={update} />
   </div>;
 }
