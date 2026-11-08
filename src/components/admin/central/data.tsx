@@ -4,9 +4,9 @@ import { getCentralData } from "@/lib/admin/central.functions";
 import type { ModuleId } from "@/lib/admin/registry";
 import { Button } from "@/components/ui/button";
 export type CentralData=Awaited<ReturnType<typeof getCentralData>>;
-export function useCentralData(module:ModuleId) {
+export function useCentralData(module:ModuleId,record?:string) {
   const fn=useServerFn(getCentralData);
-  return useQuery({queryKey:["central",module],queryFn:()=>fn({data:{module}})});
+  return useQuery({queryKey:["central",module,record],queryFn:()=>fn({data:{module,record}})});
 }
 export function DataState({query}:{query:ReturnType<typeof useCentralData>}) {
   if(query.error)return <div role="alert" className="border-l-2 border-destructive p-5"><p>{query.error.message}</p><Button className="mt-4" onClick={()=>query.refetch()}>Tentar novamente</Button></div>;
