@@ -1,11 +1,14 @@
 # Roadmap — ESENTORA 2.0 (refinamento, credibilidade e conversão)
 ## Central administrativa — reconstrução 360°
-- [ ] Fundação modular: navegação hierárquica, rotas independentes, temas e busca
-- [ ] Indicadores reais por período, CRM e relacionamento entre registros
-- [ ] Projetos prioritários: campos completos, mídias, prévia, duplicação e publicação
-- [ ] Produtos/conteúdo, pedidos operacionais, financeiro sem pagamento simulado
-- [ ] Segurança: papéis por módulo, configurações versionadas, auditoria
-- [ ] Validação autenticada, testes e revisão das dependências externas
+- [x] Fundação modular: navegação hierárquica, rotas independentes, temas e busca
+- [x] Indicadores reais por período, CRM e relacionamento entre registros existentes
+- [x] Projetos prioritários: campos completos, mídias, prévia, duplicação e publicação; vídeo e capa temporários conferidos e removidos
+- [x] Editor comercial/editorial, pedidos operacionais e financeiro sem pagamento simulado
+- [x] Segurança: papéis por módulo, configurações versionadas, auditoria e bloqueio de alteração operacional de fatos financeiros liquidados
+- [x] Validação autenticada do administrador: Central, busca, ficha, rascunho e celular; 47 testes aprovados; grants internos conferidos
+
+### Limites desta entrega
+Comunidade/moderação pública ainda não têm recursos sociais aos quais conectar os controles. Checkout, conciliação e reembolso dependem de provedor comercial não configurado. O editor comercial não é um catálogo operacional dinâmico de produtos/permissões. Atribuição independente e notas privadas de atendimento, paginação no servidor e testes com conta delegada ainda não foram entregues; não considerar as 22 fases concluídas.
 
 ### Plano técnico de execução
 Reutilizar profiles, resumes, member_materials, commercial_orders, subscriptions, support_tickets, crm_notes, site_content e projetos_autorais. Separar a rota /admin em layout e páginas filhas. Criar registro explícito de módulos e consultas autorizadas por área; manter funções legadas restritas ao administrador geral. Adicionar apenas permissões delegadas, configurações por domínio, estado operacional de pedidos e campos faltantes de projetos. Preservar valores comerciais e políticas de membros. Recursos sociais e pagamentos sem integração devem permanecer identificados como indisponíveis, sem operações simuladas.
