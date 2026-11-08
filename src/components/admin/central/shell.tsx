@@ -1,4 +1,4 @@
-import { Outlet, Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { Outlet, Link, Navigate, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -24,8 +24,9 @@ export function AdminShell() {
   if(q.isPending)return <main className="grid min-h-screen place-items-center bg-background">Carregando Central ESENTORA…</main>;
   if(!q.data?.allowed||q.error)return <main className="grid min-h-screen place-items-center bg-background p-6"><div className="text-center"><Shield className="mx-auto text-aqua-ink"/><h1 className="mt-5 font-display text-4xl">Acesso restrito</h1><p className="mt-3 text-muted-foreground">Sua conta não possui acesso administrativo.</p><Button asChild className="mt-5"><Link to="/membros">Voltar ao meu espaço</Link></Button></div></main>;
   const access=q.data;
-  if(!canAccess(access.superAdmin,access.permissions,current.id))return <main className="p-8"><h1>Você não tem permissão para este módulo.</h1><Button asChild><Link to="/admin/support">Atendimento</Link></Button></main>;
   const allowed=modules.filter(m=>canAccess(access.superAdmin,access.permissions,m.id));
+  const first=allowed[0];
+  if(!canAccess(access.superAdmin,access.permissions,current.id))return first?<Navigate to={first.path}/>:<main className="p-8"><h1>Você não tem permissão para este módulo.</h1><Button asChild><Link to="/membros">Meu espaço</Link></Button></main>;
   const groups=[...new Set(allowed.map(m=>m.group))];
   return <div className={`admin-central min-h-screen bg-background text-foreground ${collapsed?"admin-compact":""}`}>
     {mobile&&<div className="fixed inset-0 z-40 bg-deep/60 lg:hidden" onClick={()=>setMobile(false)} />}
@@ -52,7 +53,7 @@ function AdminSearch({open,onClose,superAdmin}:{open:boolean;onClose:()=>void;su
   return <Dialog open={open} onOpenChange={onClose}><DialogContent className="sm:max-w-xl"><DialogHeader><DialogTitle>Busca global</DialogTitle></DialogHeader><Input autoFocus aria-label="Busca global" placeholder="Membro, pedido, atendimento ou módulo" value={text} onChange={e=>setText(e.target.value)}/><div className="max-h-96 overflow-y-auto">{items.filter(i=>`${i.name} ${i.detail}`.toLowerCase().includes(text.toLowerCase())).slice(0,25).map(i=><Link key={`${i.type}-${i.id}`} to={i.path} search={{record:i.id}} onClick={onClose} className="flex justify-between gap-3 border-b border-border py-3 text-sm hover:text-aqua-ink"><span className="min-w-0 truncate">{i.name}<small className="block truncate text-muted-foreground">{i.detail}</small></span><small>{i.type}</small></Link>)}{q.isPending&&<p>Carregando…</p>}{text&&!items.some(i=>`${i.name} ${i.detail}`.toLowerCase().includes(text.toLowerCase()))&&<p className="py-5 text-sm text-muted-foreground">Nenhum resultado.</p>}</div></DialogContent></Dialog>;
 }
 function AdminNotices({open,onClose,superAdmin}:{open:boolean;onClose:()=>void;superAdmin:boolean}) {
-  const q=useCentralData(superAdmin?"overview":"support"),mark=useServerFn(markAdminNotice);
+  const q=useCentralData("support"),mark=useServerFn(markAdminNotice);
   const items=q.data?[...q.data.tickets.filter(t=>t.status!=="concluído").map(t=>({key:`ticket:${t.id}`,name:t.subject,detail:`${t.priority} · ${t.status}`,path:"/admin/support" as const,id:t.id})),...q.data.orders.filter(o=>o.status==="pending").map(o=>({key:`order:${o.id}`,name:`Pedido ${o.product}`,detail:"Pagamento pendente",path:"/admin/orders" as const,id:o.id}))]:[];
   return <Dialog open={open} onOpenChange={onClose}><DialogContent><DialogHeader><DialogTitle>Pendências administrativas</DialogTitle></DialogHeader>{!items.length&&<p className="py-8 text-sm text-muted-foreground">Nenhuma pendência registrada.</p>}{items.map(i=><div key={i.key} className="flex items-center justify-between gap-3 border-b border-border py-3"><Link to={i.path} search={{record:i.id}} onClick={onClose} className="text-sm">{i.name}<small className="block text-muted-foreground">{i.detail}</small></Link><Button variant="ghost" size="sm" disabled={q.data?.reads.some(r=>r.event_key===i.key)} onClick={async()=>{await mark({data:{key:i.key}});q.refetch();}}> {q.data?.reads.some(r=>r.event_key===i.key)?"Lida":"Marcar lida"}</Button></div>)}</DialogContent></Dialog>;
 }
