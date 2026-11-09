@@ -633,6 +633,38 @@ export type Database = {
         }
         Relationships: []
       }
+      support_internal_notes: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          ticket_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          ticket_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_internal_notes_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_messages: {
         Row: {
           author_id: string
@@ -757,6 +789,7 @@ export type Database = {
         Returns: undefined
       }
       support_options: { Args: never; Returns: Json }
+      update_support_operation: { Args: { payload: Json }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"
