@@ -1,3 +1,4 @@
 - Administrative mutations must use audited transactional RPCs; direct authenticated table writes are disabled for editorial documents and settings because publication history must not be bypassed.
 - Order internal notes are excluded from authenticated column grants; operational updates cannot rewrite settled financial facts because members must not read private notes or see altered revenue records.
 - Administrative overview responses redact names, email addresses and private text; CRM notes are scoped to the selected member because module access is not blanket access to unnecessary content.
+- Support private notes use an admin-only table and the audited support-operation RPC; assignment is independent of replies because internal collaboration must never become member-visible conversation.
