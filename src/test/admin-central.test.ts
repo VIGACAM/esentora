@@ -2,7 +2,11 @@ import { describe,it,expect } from "vitest";
 import { canAccess,ROLE_DEFAULTS,settingsSchemas } from "@/lib/admin/registry";
 import { financialTotals,inPeriod,dailySeries } from "@/lib/admin/metrics";
 import { projectSchema } from "@/lib/authorial-projects";
+import {supportOperationSchema} from "@/lib/admin/support";
 describe("Central administrativa",()=>{
+ const support={id:"00000000-0000-4000-8000-000000000001",assignee:null,status:"recebido",priority:"normal",body:""};
+ it("atribuição não exige resposta pública",()=>{expect(supportOperationSchema.safeParse({...support,mode:"assignment"}).success).toBe(true);});
+ it("nota interna exige conteúdo e permanece distinta da resposta",()=>{expect(supportOperationSchema.safeParse({...support,mode:"note"}).success).toBe(false);expect(supportOperationSchema.parse({...support,mode:"note",body:"Nota privada"}).mode).toBe("note");});
  it("administrador geral mantém acesso completo",()=>{expect(canAccess(true,[],"security","edit")).toBe(true);});
  it("visualização não permite edição",()=>{expect(canAccess(false,["projects:view"],"projects","edit")).toBe(false);expect(canAccess(false,["projects:view"],"projects")).toBe(true);});
  it("atendimento não herda financeiro ou permissões",()=>{expect(canAccess(false,ROLE_DEFAULTS["support"]??[],"finance")).toBe(false);expect(canAccess(false,ROLE_DEFAULTS["support"]??[],"security","edit")).toBe(false);});
