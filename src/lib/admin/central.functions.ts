@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireAdminPermission } from "./access.server";
 import { MODULE_IDS, settingsSchemas, fulfillmentStates,modules,canAccess } from "./registry";
 import type { Json } from "@/integrations/supabase/types";
+import {supportOperationSchema} from "./support";
 
 export const getAdminAccess=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const [role,membership]=await Promise.all([context.supabase.rpc("has_role",{_user_id:context.userId,_role:"admin"}),context.supabase.from("admin_memberships").select("*").eq("user_id",context.userId).maybeSingle()]);
@@ -26,7 +27,7 @@ export const getCentralData=createServerFn({method:"GET"}).middleware([requireSu
   if(identity) {
     for(let page=1;page<=100;page++) { const r=await admin.auth.admin.listUsers({page,perPage:1000}); if(r.error)throw new Error("Não foi possível carregar membros."); users.push(...r.data.users.map(u=>({id:u.id,email:u.email??"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at??null,confirmed:!!u.email_confirmed_at}))); if(r.data.users.length<1000)break; }
   }
-  const [profiles,grants,tickets,orders,audit,notes,subscriptions,resumes,materials,messages,staff,reads]=await Promise.all([
+  const [profiles,grants,tickets,orders,audit,notes,subscriptions,resumes,materials,messages,staff,reads,internalNotes]=await Promise.all([
     identity?admin.from("profiles").select("id,name,professional_area,professional_status,goal,onboarding_complete,suspended,created_at,updated_at").then(r=>must(r,"perfis")):[],
     wide||crm?admin.from("access_grants").select("*").then(r=>must(r,"acessos")):[],
     wide||crm||scope==="support"?admin.from("support_tickets").select("*").order("updated_at",{ascending:false}).then(r=>must(r,"atendimentos")):[],
@@ -39,10 +40,27 @@ export const getCentralData=createServerFn({method:"GET"}).middleware([requireSu
     scope==="support"?admin.from("support_messages").select("*").order("created_at").then(r=>must(r,"conversas")):[],
     scope==="security"?admin.from("admin_memberships").select("*").then(r=>must(r,"equipe")):[],
     context.supabase.from("admin_notice_reads").select("event_key").eq("user_id",context.userId).then(r=>must(r,"notificações")),
+    scope==="support"&&data.record?context.supabase.from("support_internal_notes").select("*").eq("ticket_id",data.record).order("created_at").then(r=>must(r,"notas internas")):[],
   ]);
   const relatedIds=new Set([...tickets.map(t=>t.user_id),...orders.map(o=>o.user_id),...resumes.map(r=>r.user_id),...materials.map(m=>m.user_id)]);
   const directory=wide?users.map(u=>({...u,email:""})):crm?users:users.filter(u=>relatedIds.has(u.id));
-  return {users:directory,profiles:profiles.filter(p=>directory.some(u=>u.id===p.id)).map(p=>wide?{...p,name:"",professional_area:"",professional_status:"",goal:""}:p),grants:grants.map(g=>({...g,reason:""})),tickets:tickets.map(t=>wide?{...t,subject:"",assigned_to:null}:t),orders:orders.map(o=>({...o,internal_notes:!wide&&commercial?o.internal_notes:""})),audit:audit.map(a=>({...a,details:wide?{}:a.details})),notes,subscriptions,resumes:resumes.map(r=>wide?{...r,title:""}:r),materials:materials.map(m=>wide?{...m,title:""}:m),messages,staff,reads,updatedAt:new Date().toISOString()};
+  return {users:directory,profiles:profiles.filter(p=>directory.some(u=>u.id===p.id)).map(p=>wide?{...p,name:"",professional_area:"",professional_status:"",goal:""}:p),grants:grants.map(g=>({...g,reason:""})),tickets:tickets.map(t=>wide?{...t,subject:"",assigned_to:null}:t),orders:orders.map(o=>({...o,internal_notes:!wide&&commercial?o.internal_notes:""})),audit:audit.map(a=>({...a,details:wide?{}:a.details})),notes,subscriptions,resumes:resumes.map(r=>wide?{...r,title:""}:r),materials:materials.map(m=>wide?{...m,title:""}:m),messages,staff,reads,internalNotes,updatedAt:new Date().toISOString()};
+});
+
+export const getSupportAssignees=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+ await requireAdminPermission(context.supabase,"support");
+ const {supabaseAdmin:admin}=await import("@/integrations/supabase/client.server");
+ const [roles,staff]=await Promise.all([admin.from("user_roles").select("user_id").eq("role","admin"),admin.from("admin_memberships").select("user_id").eq("active",true).contains("permissions",["support:edit"])]);
+ if(roles.error||staff.error)throw new Error("Não foi possível carregar responsáveis.");
+ const ids=[...new Set([...roles.data,...staff.data].map(r=>r.user_id))];
+ if(!ids.length)return [];
+ const profiles=await admin.from("profiles").select("id,name").in("id",ids);
+ if(profiles.error)throw new Error("Não foi possível carregar responsáveis.");return profiles.data;
+});
+export const updateSupport=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>supportOperationSchema.parse(v)).handler(async({context,data})=>{
+ await requireAdminPermission(context.supabase,"support","edit");
+ const r=await context.supabase.rpc("update_support_operation",{payload:data});
+ if(r.error)throw new Error(r.error.message);return {ok:true};
 });
 
 export const listContentRevisions=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).handler(async({context})=>{
