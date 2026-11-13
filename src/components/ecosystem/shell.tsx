@@ -158,9 +158,11 @@ export function SpaceShell({
                     </Button>
                   ))}
                   {g === "Construir" && (
-                    <Button asChild variant="ghost" className={navBtn(false)} title="Currículos simples">
+                    <><Button asChild variant="ghost" className={navBtn(false)} title="Comunidade">
+                      <Link to="/comunidade"><Users />{!mini && "Comunidade"}</Link>
+                    </Button><Button asChild variant="ghost" className={navBtn(false)} title="Currículos simples">
                       <Link to="/curriculos"><FileText />{!mini && "Currículos simples"}</Link>
-                    </Button>
+                    </Button></>
                   )}
                 </div>
               </div>

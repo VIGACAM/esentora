@@ -25,7 +25,8 @@ export const getCentralData=createServerFn({method:"GET"}).middleware([requireSu
   const must=<T,>(r:{data:T|null;error:unknown},label:string):T=>{if(r.error||r.data===null)throw new Error(`Não foi possível carregar ${label}.`);return r.data;};
   const users=[];
   if(identity) {
-    for(let page=1;page<=100;page++) { const r=await admin.auth.admin.listUsers({page,perPage:1000}); if(r.error)throw new Error("Não foi possível carregar membros."); users.push(...r.data.users.map(u=>({id:u.id,email:u.email??"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at??null,confirmed:!!u.email_confirmed_at}))); if(r.data.users.length<1000)break; }
+    if(scope==="members"&&data.record){const r=await admin.auth.admin.getUserById(data.record);if(r.error)throw new Error("Membro não encontrado.");const u=r.data.user;users.push({id:u.id,email:u.email??"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at??null,confirmed:!!u.email_confirmed_at});}
+    else for(let page=1;page<=100;page++) { const r=await admin.auth.admin.listUsers({page,perPage:1000}); if(r.error)throw new Error("Não foi possível carregar membros."); users.push(...r.data.users.map(u=>({id:u.id,email:u.email??"",created_at:u.created_at,last_sign_in_at:u.last_sign_in_at??null,confirmed:!!u.email_confirmed_at}))); if(r.data.users.length<1000)break; }
   }
   const [profiles,grants,tickets,orders,audit,notes,subscriptions,resumes,materials,messages,staff,reads,internalNotes]=await Promise.all([
     identity?admin.from("profiles").select("id,name,professional_area,professional_status,goal,onboarding_complete,suspended,created_at,updated_at").then(r=>must(r,"perfis")):[],
@@ -44,7 +45,9 @@ export const getCentralData=createServerFn({method:"GET"}).middleware([requireSu
   ]);
   const relatedIds=new Set([...tickets.map(t=>t.user_id),...orders.map(o=>o.user_id),...resumes.map(r=>r.user_id),...materials.map(m=>m.user_id)]);
   const directory=wide?users.map(u=>({...u,email:""})):crm?users:users.filter(u=>relatedIds.has(u.id));
-  return {users:directory,profiles:profiles.filter(p=>directory.some(u=>u.id===p.id)).map(p=>wide?{...p,name:"",professional_area:"",professional_status:"",goal:""}:p),grants:grants.map(g=>({...g,reason:""})),tickets:tickets.map(t=>wide?{...t,subject:"",assigned_to:null}:t),orders:orders.map(o=>({...o,internal_notes:!wide&&commercial?o.internal_notes:""})),audit:audit.map(a=>({...a,details:wide?{}:a.details})),notes,subscriptions,resumes:resumes.map(r=>wide?{...r,title:""}:r),materials:materials.map(m=>wide?{...m,title:""}:m),messages,staff,reads,internalNotes,updatedAt:new Date().toISOString()};
+  const memberId=scope==="members"?data.record:undefined;
+  const owned=<T extends {user_id:string}>(rows:T[])=>memberId?rows.filter(r=>r.user_id===memberId):rows;
+  return {users:directory,profiles:profiles.filter(p=>directory.some(u=>u.id===p.id)).map(p=>wide?{...p,name:"",professional_area:"",professional_status:"",goal:""}:p),grants:owned(grants).map(g=>({...g,reason:""})),tickets:owned(tickets).map(t=>wide?{...t,subject:"",assigned_to:null}:t),orders:owned(orders).map(o=>({...o,internal_notes:!wide&&commercial?o.internal_notes:""})),audit:audit.filter(a=>!memberId||a.subject_id===memberId).map(a=>({...a,details:wide?{}:a.details})),notes,subscriptions:owned(subscriptions),resumes:owned(resumes).map(r=>wide?{...r,title:""}:r),materials:owned(materials).map(m=>wide?{...m,title:""}:m),messages,staff,reads,internalNotes,updatedAt:new Date().toISOString()};
 });
 
 export const getSupportAssignees=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).handler(async({context})=>{

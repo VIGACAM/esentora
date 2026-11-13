@@ -3,7 +3,12 @@ import { canAccess,ROLE_DEFAULTS,settingsSchemas } from "@/lib/admin/registry";
 import { financialTotals,inPeriod,dailySeries } from "@/lib/admin/metrics";
 import { projectSchema } from "@/lib/authorial-projects";
 import {supportOperationSchema} from "@/lib/admin/support";
+import {announcementSchema,csvDocument,memberFilters} from "@/lib/admin/module-data";
 describe("Central administrativa",()=>{
+ it("comunicados não podem publicar sem justificativa",()=>{expect(announcementSchema.safeParse({title:"Aviso",body:"Atualização",state:"published",reason:""}).success).toBe(false);});
+ it("comunicados aceitam apenas estados editoriais previstos",()=>{expect(announcementSchema.safeParse({title:"Aviso",body:"Atualização",state:"public",reason:"Publicação aprovada"}).success).toBe(false);});
+ it("exportação protege planilha contra fórmulas executáveis",()=>{expect(csvDocument([["=1+1",'Texto "real"',25]])).toBe('\uFEFF"\'=1+1";"Texto ""real""";"25"');});
+ it("paginação de membros rejeita valores negativos",()=>{expect(memberFilters.parse({q:"",state:"all",page:-1}).page).toBe(0);});
  const support={id:"00000000-0000-4000-8000-000000000001",assignee:null,status:"recebido",priority:"normal",body:""};
  it("atribuição não exige resposta pública",()=>{expect(supportOperationSchema.safeParse({...support,mode:"assignment"}).success).toBe(true);});
  it("nota interna exige conteúdo e permanece distinta da resposta",()=>{expect(supportOperationSchema.safeParse({...support,mode:"note"}).success).toBe(false);expect(supportOperationSchema.parse({...support,mode:"note",body:"Nota privada"}).mode).toBe("note");});

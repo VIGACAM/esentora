@@ -7,7 +7,7 @@ export const modules = [
   { id:"crm", name:"CRM 360°", path:"/admin/crm", group:"Relacionamento", icon:"users", status:"active" },
   { id:"members", name:"Membros", path:"/admin/members", group:"Relacionamento", icon:"users", status:"active" },
   { id:"support", name:"Atendimento", path:"/admin/support", group:"Relacionamento", icon:"messages", status:"active" },
-  { id:"community", name:"Comunidade", path:"/admin/community", group:"Relacionamento", icon:"network", status:"development" },
+  { id:"community", name:"Comunidade", path:"/admin/community", group:"Relacionamento", icon:"network", status:"active" },
   { id:"products", name:"Produtos e serviços", path:"/admin/products", group:"Ecossistema", icon:"box", status:"active" },
   { id:"orders", name:"Contratações", path:"/admin/orders", group:"Ecossistema", icon:"bag", status:"active" },
   { id:"cv", name:"Currículos", path:"/admin/cv", group:"Ecossistema", icon:"file", status:"active" },

@@ -214,6 +214,44 @@ export type Database = {
         }
         Relationships: []
       }
+      community_announcements: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          state: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          state?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          state?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_announcements_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_revisions: {
         Row: {
           author_id: string
@@ -761,6 +799,18 @@ export type Database = {
         Returns: boolean
       }
       cancel_my_subscription: { Args: never; Returns: undefined }
+      central_member_page: {
+        Args: {
+          account_state?: string
+          page_number?: number
+          search_text?: string
+        }
+        Returns: Json
+      }
+      central_operational_report: {
+        Args: { module_id: string; period_from: string; period_to: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -788,6 +838,7 @@ export type Database = {
         Args: { _data: Json; _domain: string; _version: number }
         Returns: undefined
       }
+      save_community_announcement: { Args: { payload: Json }; Returns: string }
       support_options: { Args: never; Returns: Json }
       update_support_operation: { Args: { payload: Json }; Returns: undefined }
     }

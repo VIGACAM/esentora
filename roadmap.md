@@ -1,5 +1,7 @@
 # Roadmap — ESENTORA 2.0 (refinamento, credibilidade e conversão)
 ## Central administrativa — reconstrução 360°
+- [ ] Continuação: membros com paginação no servidor e ficha editável; catálogo com indicadores reais; financeiro e relatórios exportáveis; comunidade com comunicados privados publicados; conteúdo com panorama editorial
+- [ ] Verificar formulários, publicação/leitura de comunicados, relatórios e navegação em conta autenticada
 - [x] Fundação modular: navegação hierárquica, rotas independentes, temas e busca
 - [x] Indicadores reais por período, CRM e relacionamento entre registros existentes
 - [x] Projetos prioritários: campos completos, mídias, prévia, duplicação e publicação; vídeo e capa temporários conferidos e removidos

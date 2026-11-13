@@ -1,0 +1,9 @@
+import { z } from "zod";
+export const announcementSchema=z.object({id:z.string().uuid().optional(),title:z.string().trim().min(2).max(180),body:z.string().trim().min(1).max(12000),state:z.enum(["draft","published","archived"]),reason:z.string().trim().min(5).max(2000)});
+export const memberFilters=z.object({q:z.string().max(120).catch(""),state:z.enum(["all","active","suspended","pending"]).catch("all"),page:z.coerce.number().int().min(0).max(100000).catch(0),record:z.string().uuid().optional().catch(undefined)});
+export const memberPageSchema=z.object({total:z.coerce.number(),rows:z.array(z.object({id:z.string(),name:z.string(),email:z.string().nullable(),professional_area:z.string(),professional_status:z.string(),suspended:z.boolean(),onboarding_complete:z.boolean(),created_at:z.string(),last_sign_in_at:z.string().nullable(),confirmed:z.boolean()}))});
+const count=z.coerce.number();
+export const reportSchema=z.object({members:count,newMembers:count,onboarded:count,suspended:count,resumes:count,tickets:count,openTickets:count,announcements:count,financial:z.array(z.object({currency:z.string(),orders:count,paid:count,pending:count,refunded:count,canceled:count})),products:z.array(z.object({product:z.string(),orders:count,delivered:count})),grants:z.array(z.object({product:z.string(),active:count})),materials:z.array(z.object({product:z.string(),materials:count}))});
+export function csvDocument(rows:readonly (readonly (string|number)[])[]) {
+ return '\uFEFF'+rows.map(row=>row.map(value=>{const s=String(value);const safe=/^[=+@\-\t\r]/.test(s)?`'${s}`:s;return `"${safe.replaceAll('"','""')}"`;}).join(";")).join("\r\n");
+}
