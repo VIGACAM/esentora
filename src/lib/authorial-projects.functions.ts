@@ -29,7 +29,9 @@ export const getPublicProjects = createServerFn({ method: "GET" }).handler(async
   });
   const result = await client.from("projetos_autorais").select("*").eq("published", true).eq("archived",false).order("sort_order").order("created_at");
   if (result.error) throw new Error("Não foi possível carregar os projetos.");
-  return mediaRows(client, result.data);
+  // Media is private; sign only paths referenced by the published rows selected above.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return mediaRows(supabaseAdmin as unknown as ReturnType<typeof createClient<Database>>, result.data);
 });
 export const getAdminProjects = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
