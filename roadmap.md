@@ -1,7 +1,7 @@
 # Roadmap — ESENTORA 2.0 (refinamento, credibilidade e conversão)
 ## Central administrativa — reconstrução 360°
-- [ ] Continuação: membros com paginação no servidor e ficha editável; catálogo com indicadores reais; financeiro e relatórios exportáveis; comunidade com comunicados privados publicados; conteúdo com panorama editorial
-- [ ] Verificar formulários, publicação/leitura de comunicados, relatórios e navegação em conta autenticada
+- [x] Continuação: membros com busca/paginação no servidor e ficha editável; catálogo com indicadores reais; financeiro e relatórios CSV; comunicados privados da comunidade com rascunho/publicação/arquivo; panorama editorial
+- [x] Verificação autenticada: busca e ficha de membros, editor de produtos, rascunho oculto, publicação lida pelo membro, arquivo oculto, downloads CSV, seis módulos e celular sem transbordamento; 53 testes aprovados
 - [x] Fundação modular: navegação hierárquica, rotas independentes, temas e busca
 - [x] Indicadores reais por período, CRM e relacionamento entre registros existentes
 - [x] Projetos prioritários: campos completos, mídias, prévia, duplicação e publicação; vídeo e capa temporários conferidos e removidos
@@ -12,7 +12,7 @@
 - [x] Atendimento: notas internas em acesso administrativo separado, atribuição independente, persistência após recarga e ausência da nota na conversa do membro verificadas; solicitações temporárias removidas; 49 testes aprovados
 
 ### Limites desta entrega
-Comunidade/moderação pública ainda não têm recursos sociais aos quais conectar os controles. Checkout, conciliação e reembolso dependem de provedor comercial não configurado. O editor comercial não é um catálogo operacional dinâmico de produtos/permissões. Paginação no servidor e testes com conta delegada ainda não foram entregues; não considerar as 22 fases concluídas.
+Comunidade oferece comunicados privados reais; conexões, comentários e denúncias públicas ainda não existem. Checkout, conciliação e reembolso dependem de provedor comercial não configurado. O catálogo exibe preços publicados, acessos, pedidos e materiais; as permissões comerciais continuam na matriz existente, não em novos produtos arbitrários. Paginação de membros entregue; outras listas e testes com conta delegada ainda pendentes. Não considerar as 22 fases concluídas.
 
 ### Plano técnico de execução
 Reutilizar profiles, resumes, member_materials, commercial_orders, subscriptions, support_tickets, crm_notes, site_content e projetos_autorais. Separar a rota /admin em layout e páginas filhas. Criar registro explícito de módulos e consultas autorizadas por área; manter funções legadas restritas ao administrador geral. Adicionar apenas permissões delegadas, configurações por domínio, estado operacional de pedidos e campos faltantes de projetos. Preservar valores comerciais e políticas de membros. Recursos sociais e pagamentos sem integração devem permanecer identificados como indisponíveis, sem operações simuladas.

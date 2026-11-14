@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery,useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { defaultContent, mergeContent, type EditableContent } from "@/components/esentora/content";
@@ -44,6 +44,7 @@ const label = (k: string) =>
 
 
 export function ContentEditor({ section }: { section?: keyof EditableContent }) {
+  const cache=useQueryClient();
   const writable=useAdminPermission("content");
   const history=useServerFn(listContentRevisions),loadRevision=useServerFn(getContentRevision);
   const revisions=useQuery({queryKey:["central-content-history"],queryFn:()=>history()});
@@ -58,9 +59,9 @@ export function ContentEditor({ section }: { section?: keyof EditableContent }) 
   useEffect(() => { const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); }; window.addEventListener("beforeunload",warn); return () => window.removeEventListener("beforeunload",warn); },[dirty]);
   if (!draft) return <p>Carregando conteúdo…</p>;
   const update = (value: unknown) => { setDraft({...draft, [selected]: value}); setDirty(true); };
-  const persist = async (publish: boolean) => { setBusy(true); try { await save({data:{data:draft as unknown as Record<string,unknown>,publish}}); setDirty(false); window.dispatchEvent(new Event("esentora-content-saved")); toast.success(publish ? "Conteúdo publicado." : "Rascunho salvo."); } catch(e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); } finally {setBusy(false);} };
+  const persist = async (publish: boolean) => { setBusy(true); try { await save({data:{data:draft as unknown as Record<string,unknown>,publish}}); setDirty(false); await cache.invalidateQueries({queryKey:["central-content-history"]});if(publish)await cache.invalidateQueries({queryKey:["central-catalog"]});window.dispatchEvent(new Event("esentora-content-saved")); toast.success(publish ? "Conteúdo publicado." : "Rascunho salvo."); } catch(e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); } finally {setBusy(false);} };
   return <div className="space-y-6">
-    <dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">{[{label:"Textes éditoriaux",value:Object.keys(draft.editorial).length},{label:"Soluções",value:draft.produtos.length},{label:"Perguntas frequentes",value:draft.faq.length},{label:"Revisões registradas",value:revisions.data?.length??0}].map(i=><div key={i.label} className="border-b border-border pb-5"><dd className="font-display text-3xl">{i.value}</dd><dt className="mt-2 text-xs text-muted-foreground">{i.label}</dt></div>)}</dl>
+    <dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">{[{label:"Textos editoriais",value:Object.keys(draft.editorial).length},{label:"Soluções",value:draft.produtos.length},{label:"Perguntas frequentes",value:draft.faq.length},{label:"Revisões registradas",value:revisions.data?.length??0}].map(i=><div key={i.label} className="border-b border-border pb-5"><dd className="font-display text-3xl">{i.value}</dd><dt className="mt-2 text-xs text-muted-foreground">{i.label}</dt></div>)}</dl>
     <div className="flex flex-wrap items-center gap-3 border-b border-border pb-5">
       {!section && <select aria-label="Área de conteúdo" className="h-9 max-w-full rounded-md border border-input bg-background px-3 text-sm" value={selected} onChange={e => setSelected(e.target.value as keyof EditableContent)}>{Object.keys(draft).filter(k=>k!=="projetosDoFundador").map(k=><option key={k} value={k}>{label(k)}</option>)}</select>}
       <Button variant="outline" disabled={busy || !dirty || !writable} onClick={()=>persist(false)}>Salvar rascunho</Button>
