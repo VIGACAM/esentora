@@ -170,8 +170,9 @@ export function SpaceShell({
           )}
         </nav>
         {!mini && (
-          <div className="relative mx-4 mb-4 border-t border-deep-foreground/20 px-2 pt-5">
-            <p className="font-display text-xl leading-tight">Sua trajetória<br /><span className="italic">mais completa.</span></p>
+          <div className="sidebar-card relative mx-4 mb-4 rounded-2xl border border-aqua/20 p-5">
+            <Sparkles className="absolute right-4 top-4 size-4 text-aqua float-soft" />
+            <p className="font-display text-xl leading-tight">Sua jornada<br /><span className="italic text-aqua">mais completa.</span></p>
             <Button asChild variant="link" className="mt-2 h-auto px-0 text-aqua">
               <Link to="/">Explorar a ESENTORA <ChevronRight /></Link>
             </Button>
@@ -188,7 +189,7 @@ export function SpaceShell({
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-deep/70 lg:hidden" onClick={() => setOpen(false)} />}
       <div className={cn("min-w-0 transition-[margin] duration-300", mini ? "lg:ml-20" : "lg:ml-64")}>
-        <header className="sticky top-0 z-20 grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background px-4 sm:px-8">
+        <header className="sticky top-0 z-20 grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-xl sm:px-8">
           <Button size="icon" variant="ghost" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir navegação">
             <Menu />
           </Button>
@@ -245,7 +246,7 @@ export function SpaceShell({
             )}
           </div>
         </header>
-        <main className="space-main-content w-full mx-auto max-w-[1500px] px-4 py-6 sm:px-8 sm:py-8">
+        <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-8 sm:py-8">
           {!hideHeading && (
             <div className="mb-8">
               <p className="mb-3 text-xs font-semibold uppercase text-aqua-ink">

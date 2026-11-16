@@ -28,7 +28,6 @@ import {
 } from "@/lib/resume-ai";
 
 export const Route = createFileRoute("/_authenticated/curriculos")({
-  validateSearch: (search: Record<string, unknown>): { resume?: string } => typeof search["resume"] === "string" ? { resume: search["resume"] } : {},
   head: () => ({
     meta: [
       { title: "Meus currículos — ESENTORA" },
@@ -68,14 +67,13 @@ type Adaptation = {
 const fmtDate = (d: string) => new Date(d).toLocaleDateString("pt-BR");
 
 function ResumesPage() {
-  const search = Route.useSearch();
   const { user } = Route.useRouteContext();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const { fmt } = useRegion();
   const fetchSpace = useServerFn(getMemberSpace);
   const space = useQuery({ queryKey: ["member-space"], queryFn: () => fetchSpace() });
-  const [selected, setSelected] = useState<string | null>(search.resume ?? null);
+  const [selected, setSelected] = useState<string | null>(null);
 
   const sub = useQuery({
     queryKey: ["subscription"],

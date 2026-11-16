@@ -20,7 +20,6 @@ import {
 import { toast } from "sonner";
 import { SpaceShell, type SpaceTab } from "@/components/ecosystem/shell";
 import { MemberOverview } from "@/components/ecosystem/member-overview";
-import type { ChapterId } from "@/lib/trajetoria/story";
 import { TrajetoriaPage } from "@/components/trajetoria/trajetoria-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,13 +75,9 @@ export const Route = createFileRoute("/_authenticated/membros")({
   ),
 });
 function MemberPage() {
-  const { user } = Route.useRouteContext();
-  const navigate = Route.useNavigate();
   const fetch = useServerFn(getMemberSpace);
   const query = useQuery({ queryKey: ["member-space"], queryFn: () => fetch() });
   const [tab, setTab] = useState<SpaceTab>("overview");
-  const [chapter, setChapter] = useState<ChapterId | "estudio" | undefined>();
-  const [product, setProduct] = useState<string | null>(null);
   if (query.isPending)
     return (
       <SpaceShell title="Seu espaço está chegando">
@@ -134,17 +129,16 @@ function MemberPage() {
           : undefined
       }
     >
-      {tab === "overview" && <MemberOverview data={query.data} userId={user.id} onTab={setTab} onChapter={(id) => { setChapter(id); setTab("trajectory"); }} onMaterial={(id) => { setProduct(id); setTab("products"); }} onResume={(id) => navigate({ to: "/curriculos", search: { resume: id } })} />}
+      {tab === "overview" && <MemberOverview data={query.data} onTab={setTab} />}
       {tab === "trajectory" && (
         <TrajetoriaPage
-          initialView={chapter}
           profile={profile}
           premium={query.data.premium}
           grants={query.data.grants}
           photoUrl={query.data.photoUrl}
         />
       )}{" "}
-      {tab === "products" && <ProductsPanel data={query.data} initialProduct={product} />}{" "}
+      {tab === "products" && <ProductsPanel data={query.data} />}{" "}
       {tab === "support" && <SupportPanel tickets={query.data.tickets} />}{" "}
       {tab === "notifications" && <Notifications rows={query.data.notifications} />}{" "}
       {tab === "settings" && <SettingsPanel profile={profile} photoUrl={query.data.photoUrl} />}
@@ -270,9 +264,9 @@ function downloadText(body: string, name: string) {
   a.click();
   URL.revokeObjectURL(url);
 }
-function ProductsPanel({ data, initialProduct = null }: { data: Space; initialProduct?: string | null }) {
+function ProductsPanel({ data }: { data: Space }) {
   const { fmt } = useRegion();
-  const [selected, setSelected] = useState<string | null>(initialProduct);
+  const [selected, setSelected] = useState<string | null>(null);
   const all = [...PRODUCTS, CARE];
   const enabled = (id: string) => data.grants.some((g) => g.product === id && activeGrant(g));
   return (
