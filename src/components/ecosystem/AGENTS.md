@@ -1,0 +1,2 @@
+- Member Home derives its next action and timeline through `member-home.ts`, never completion percentages; recorded statuses and dated story entries keep the overview truthful.
+- Home reads existing owner-scoped resume rows and opens existing editors; do not create a second persistence or approval workflow for the overview.

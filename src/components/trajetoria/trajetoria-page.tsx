@@ -45,6 +45,7 @@ import { ApplicationsPanel, VersionsPanel } from "./tracker";
 type View = "entrada" | ChapterId | "estudio" | "qualidade" | "vaga" | "versoes" | "candidaturas";
 
 type Props = {
+  initialView?: ChapterId | "estudio" | undefined;
   profile: {
     name: string;
     professional_area: string;
@@ -67,9 +68,9 @@ const EDITORS: Record<ChapterId, ComponentType<{ story: Story; onChange: (s: Sto
   objetivos: ObjectivesEditor,
 };
 
-export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
+export function TrajetoriaPage({ profile, premium, grants, photoUrl, initialView }: Props) {
   const pro = hasResumePro(premium, grants);
-  const [view, setView] = useState<View>("entrada");
+  const [view, setView] = useState<View>(initialView ?? "entrada");
   const [story, setStory] = useState<Story>(() => {
     const s = parseStory(profile.story);
     if (!s.contact.email && profile.name) return s;
@@ -115,7 +116,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
   }
 
   const isChapter = CHAPTERS.some((c) => c.id === view);
-  const chapterInfo = isChapter ? CHAPTERS.find((c) => c.id === view)! : null;
+  const chapterInfo = isChapter ? CHAPTERS.find((c) => c.id === view) : null;
   const Editor = isChapter ? EDITORS[view as ChapterId] : null;
 
   return (
