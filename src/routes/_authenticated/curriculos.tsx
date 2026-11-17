@@ -144,12 +144,13 @@ function ResumesPage() {
 
   return (
     <SpaceShell
+      member={space.data ? { name: space.data.profile.name, photoUrl: space.data.photoUrl, unread: space.data.notifications.filter(n => !n.read_at).length, planLabel: premium ? "Membro Premium" : "Membro ESENTORA" } : undefined}
       title="Seus currículos simples."
       subtitle="Organize, revise e apresente apenas o que faz parte da sua história."
     >
-      <main className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[280px_1fr]">
+      <div className="member-resume-workspace mx-auto grid max-w-6xl gap-8 py-4 lg:grid-cols-[280px_1fr]">
         <aside className="space-y-6">
-          <section className="rounded-2xl border border-border bg-card p-5">
+          <section className="rounded-lg border border-border bg-card p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-foreground">Seu plano</h2>
               <Badge variant={premium ? "default" : "secondary"}>
@@ -207,7 +208,7 @@ function ResumesPage() {
                 disabled={create.isPending || !canCreateResume(premium, createdThisMonth)}
                 onClick={() => create.mutate()}
               >
-                <Plus className="size-4" /> Novo
+                <Plus className="size-4" /> Criar
               </Button>
             </div>
             {!canCreateResume(premium, createdThisMonth) && (
@@ -247,11 +248,11 @@ function ResumesPage() {
             }
           />
         ) : (
-          <div className="grid place-items-center rounded-2xl border border-dashed border-border p-12 text-center text-muted-foreground">
+          <div className="grid place-items-center rounded-lg border border-dashed border-border p-12 text-center text-muted-foreground">
             Crie seu primeiro currículo para começar.
           </div>
         )}
-      </main>
+      </div>
     </SpaceShell>
   );
 }
@@ -404,7 +405,7 @@ function ResumeEditor({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-5">
+      <section className="rounded-lg border border-border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold text-foreground">
             <Sparkles className="size-4 text-primary" /> Adaptar para uma vaga

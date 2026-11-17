@@ -21,9 +21,9 @@ export function TrajetoriaIntro({
   const completion = storyCompletion(story);
   const started = completion > 0;
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-border bg-deep px-6 py-14 text-deep-foreground sm:px-12 sm:py-20">
+    <section className="member-trajectory-intro relative overflow-hidden rounded-lg border border-border bg-deep px-6 py-14 text-deep-foreground sm:px-12 sm:py-20">
       <TrajectoryPath className="pointer-events-none absolute inset-x-0 bottom-0 h-40 w-full opacity-60" />
-      <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-aqua/10 blur-3xl" />
+
       <div className="relative max-w-2xl">
         <p className="mb-4 text-xs font-semibold uppercase text-aqua">Minha trajetória</p>
         <h2 className="font-display text-4xl leading-tight sm:text-6xl">
@@ -34,7 +34,7 @@ export function TrajetoriaIntro({
           uma apresentação profissional completa — no seu ritmo, capítulo por capítulo.
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
-          <Button variant="brand" size="xl" onClick={onStart}>
+          <Button variant="aqua" size="xl" onClick={onStart}>
             {started ? "Continuar minha história" : "Começar minha história"}
             <ArrowRight />
           </Button>
@@ -44,7 +44,7 @@ export function TrajetoriaIntro({
             className="border-aqua/40 bg-transparent text-deep-foreground hover:bg-aqua/10 hover:text-deep-foreground"
             onClick={onInterview}
           >
-            <MessageCircleHeart /> Entrevista com IA
+            <MessageCircleHeart /> Iniciar entrevista com IA
           </Button>
         </div>
         <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-deep-foreground/70">
@@ -58,7 +58,7 @@ export function TrajetoriaIntro({
         </div>
         {started && (
           <p className="mt-6 text-xs text-deep-foreground/60">
-            Sua história está {completion}% contada — retome de onde parou.
+            Sua história já tem capítulos escritos — retome de onde parou.
           </p>
         )}
       </div>
@@ -137,7 +137,7 @@ export function ChapterNav({
       <div className="mb-4 px-1">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>Sua história</span>
-          <span>{completion}%</span>
+          <span>Seus capítulos</span>
         </div>
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-secondary">
           <div
@@ -152,12 +152,13 @@ export function ChapterNav({
           const isActive = active === c.id;
           return (
             <li key={c.id} className="relative">
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() => onSelect(c.id)}
                 aria-current={isActive ? "step" : undefined}
                 className={cn(
-                  "group flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition",
+                  "group h-auto flex w-full justify-start whitespace-normal items-center gap-3 rounded-md px-2 py-2.5 text-left transition",
                   isActive ? "bg-secondary" : "hover:bg-secondary/60",
                 )}
               >
@@ -167,14 +168,14 @@ export function ChapterNav({
                     state === "completo"
                       ? "border-aqua bg-aqua/15"
                       : state === "rascunho"
-                        ? "border-peach bg-peach/10"
+                        ? "border-aqua/50 bg-aqua/5"
                         : "border-border",
                   )}
                 >
                   <span
                     className={cn(
                       "size-2 rounded-full transition",
-                      state === "completo" ? "bg-aqua" : state === "rascunho" ? "bg-peach" : "bg-border",
+                      state === "completo" ? "bg-aqua" : state === "rascunho" ? "bg-aqua/50" : "bg-border",
                     )}
                   />
                 </span>
@@ -184,7 +185,7 @@ export function ChapterNav({
                   </span>
                   <span className="block text-[11px] text-muted-foreground/80">{stateLabel[state]}</span>
                 </span>
-              </button>
+              </Button>
             </li>
           );
         })}

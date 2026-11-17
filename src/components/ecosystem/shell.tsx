@@ -83,7 +83,7 @@ export function SpaceShell({
     const term = q.trim().toLowerCase();
     if (!term) return [];
     const items: { label: string; run: () => void }[] = [
-      ...(admin ? [] : memberTabs.map((t) => ({ label: t.name, run: () => onTab?.(t.id) }))),
+      ...(admin ? [] : memberTabs.map((t) => ({ label: t.name, run: () => onTab ? onTab(t.id) : navigate({ to: "/membros", search: { tab: t.id } }) }))),
       { label: "Currículos simples", run: () => navigate({ to: "/curriculos" }) },
       { label: "Site ESENTORA", run: () => navigate({ to: "/" }) },
       ...(admin ? [{ label: "Administração", run: () => navigate({ to: "/admin" }) }] : []),
@@ -99,14 +99,20 @@ export function SpaceShell({
     .join("")
     .toUpperCase();
 
+  function goTab(id: SpaceTab) {
+    if (onTab) onTab(id);
+    else navigate({ to: "/membros", search: { tab: id } });
+    setOpen(false);
+  }
+
   const navBtn = (active: boolean) =>
     cn(
-      "nav-glow h-11 w-full justify-start gap-3 rounded-xl text-deep-foreground/80 hover:text-deep-foreground",
+      "nav-glow h-11 w-full justify-start gap-3 rounded-md text-deep-foreground/80 hover:text-deep-foreground",
       active && "nav-active text-aqua",
     );
 
   return (
-    <div className="space-app min-h-screen bg-background text-foreground">
+    <div className="space-app member-space min-h-screen bg-background text-foreground">
       <aside
         className={cn(
           "space-sidebar fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden border-r border-deep-foreground/10 bg-deep text-deep-foreground transition-[transform,width] duration-300 lg:translate-x-0",
@@ -148,12 +154,12 @@ export function SpaceShell({
                       title={item.name}
                       variant="ghost"
                       className={navBtn(tab === item.id)}
-                      onClick={() => { onTab?.(item.id); setOpen(false); }}
+                      onClick={() => goTab(item.id)}
                     >
                       <item.icon />
                       {!mini && <span className="flex-1 text-left">{item.name}</span>}
                       {!mini && item.id === "notifications" && !!member?.unread && (
-                        <span className="rounded-full bg-peach px-2 text-xs font-semibold text-deep">{member.unread}</span>
+                        <span className="rounded-full bg-aqua px-2 text-xs font-semibold text-deep">{member.unread}</span>
                       )}
                     </Button>
                   ))}
@@ -170,9 +176,9 @@ export function SpaceShell({
           )}
         </nav>
         {!mini && (
-          <div className="sidebar-card relative mx-4 mb-4 rounded-2xl border border-aqua/20 p-5">
-            <Sparkles className="absolute right-4 top-4 size-4 text-aqua float-soft" />
-            <p className="font-display text-xl leading-tight">Sua jornada<br /><span className="italic text-aqua">mais completa.</span></p>
+          <div className="member-sidebar-note relative mx-5 mb-5 border-t border-deep-foreground/15 pt-6">
+            <BookOpen className="mb-3 size-5 text-aqua" />
+            <p className="font-display text-xl leading-tight">Sua trajetória<br /><span className="italic text-aqua">ganha presença.</span></p>
             <Button asChild variant="link" className="mt-2 h-auto px-0 text-aqua">
               <Link to="/">Explorar a ESENTORA <ChevronRight /></Link>
             </Button>
@@ -189,7 +195,7 @@ export function SpaceShell({
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-deep/70 lg:hidden" onClick={() => setOpen(false)} />}
       <div className={cn("min-w-0 transition-[margin] duration-300", mini ? "lg:ml-20" : "lg:ml-64")}>
-        <header className="sticky top-0 z-20 grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-xl sm:px-8">
+        <header className="sticky top-0 z-20 grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background px-4 sm:px-8">
           <Button size="icon" variant="ghost" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir navegação">
             <Menu />
           </Button>
@@ -199,17 +205,17 @@ export function SpaceShell({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && results[0]) { results[0].run(); setQ(""); } if (e.key === "Escape") setQ(""); }}
-              placeholder="Buscar na plataforma…"
+              placeholder="Encontre seu próximo capítulo…"
               aria-label="Buscar na plataforma"
-              className="search-field h-11 w-full rounded-full border border-border bg-card/70 pl-11 pr-4 text-sm outline-hidden transition focus:border-aqua"
+              className="search-field h-11 w-full rounded-md border border-border bg-card pl-11 pr-4 text-sm outline-hidden transition focus:border-aqua"
             />
             {results.length > 0 && (
               <ul className="swap-in absolute inset-x-0 top-13 z-30 overflow-hidden rounded-2xl border border-border bg-popover p-1 shadow-lg">
                 {results.map((r) => (
                   <li key={r.label}>
-                    <button className="w-full rounded-xl px-4 py-2.5 text-left text-sm hover:bg-secondary" onClick={() => { r.run(); setQ(""); }}>
+                    <Button variant="ghost" className="h-auto w-full justify-start rounded-md px-4 py-2.5 text-left text-sm" onClick={() => { r.run(); setQ(""); }}>
                       {r.label}
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -220,15 +226,15 @@ export function SpaceShell({
               {theme === "dark" ? <Sun /> : <Moon />}
             </Button>
             {!admin && (
-              <Button variant="ghost" size="icon" className="relative" aria-label="Notificações" onClick={() => onTab?.("notifications")}>
+              <Button variant="ghost" size="icon" className="relative" aria-label="Notificações" onClick={() => goTab("notifications")}>
                 <Bell />
                 {!!member?.unread && (
-                  <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-peach text-[10px] font-bold text-deep">{member.unread}</span>
+                  <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-aqua text-[10px] font-bold text-deep">{member.unread}</span>
                 )}
               </Button>
             )}
             {member ? (
-              <button className="ml-1 flex items-center gap-3 rounded-full p-1 pr-3 transition hover:bg-secondary" onClick={() => onTab?.("settings")}>
+              <Button variant="ghost" className="ml-1 h-auto gap-3 rounded-md p-1 pr-3" aria-label="Editar meu perfil" onClick={() => goTab("settings")}>
                 {member.photoUrl ? (
                   <img src={member.photoUrl} alt="" className="size-9 rounded-full object-cover ring-2 ring-aqua/50" />
                 ) : (
@@ -238,7 +244,7 @@ export function SpaceShell({
                   <span className="block max-w-40 truncate text-sm font-semibold">{member.name || "Seu perfil"}</span>
                   <span className="block text-xs text-aqua-ink">{member.planLabel}</span>
                 </span>
-              </button>
+              </Button>
             ) : (
               <Button asChild variant="ghost" className="hidden sm:inline-flex">
                 <Link to="/"><ArrowLeft /> Site</Link>
@@ -246,9 +252,9 @@ export function SpaceShell({
             )}
           </div>
         </header>
-        <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-8 sm:py-8">
+        <main className="member-main mx-auto max-w-[1500px] px-4 py-6 sm:px-8 sm:py-8">
           {!hideHeading && (
-            <div className="mb-8">
+            <div className="member-page-heading mb-8">
               <p className="mb-3 text-xs font-semibold uppercase text-aqua-ink">
                 {admin ? "Cuidar de cada presença" : "Sua história merece uma presença"}
               </p>
@@ -256,7 +262,7 @@ export function SpaceShell({
               {subtitle && <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{subtitle}</p>}
             </div>
           )}
-          <div className="swap-in" key={tab}>{children}</div>
+          <div className="member-page-content swap-in" key={tab}>{children}</div>
         </main>
       </div>
     </div>

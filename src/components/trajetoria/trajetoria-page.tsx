@@ -115,11 +115,11 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
   }
 
   const isChapter = CHAPTERS.some((c) => c.id === view);
-  const chapterInfo = isChapter ? CHAPTERS.find((c) => c.id === view)! : null;
+  const chapterInfo = isChapter ? CHAPTERS.find((c) => c.id === view) : null;
   const Editor = isChapter ? EDITORS[view as ChapterId] : null;
 
   return (
-    <div className="space-y-6">
+    <div className="member-trajectory space-y-6">
       {/* Status line */}
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
@@ -178,7 +178,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
 
           <div className="min-w-0">
             {isChapter && Editor && chapterInfo ? (
-              <section className="rounded-3xl border border-border bg-card/50 p-5 sm:p-8">
+              <section className="member-chapter-editor rounded-lg border border-border bg-card p-5 sm:p-8">
                 <p className="font-display text-2xl leading-snug text-foreground sm:text-3xl">{chapterInfo.prompt}</p>
                 <div className="mt-6">
                   <Editor story={story} onChange={setStory} />
@@ -218,15 +218,16 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
 
 function NavButton({ icon: Icon, label, active, onClick, locked }: { icon: typeof FileText; label: string; active: boolean; onClick: () => void; locked?: boolean }) {
   return (
-    <button
+    <Button
+      variant="ghost"
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition ${active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"}`}
+      className={`h-auto flex w-full justify-start items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm transition ${active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"}`}
     >
       <Icon className="size-4 shrink-0" />
       <span className="flex-1 truncate">{label}</span>
       {locked && <span className="rounded-full bg-peach/20 px-2 py-0.5 text-[10px] font-semibold text-peach">Vita</span>}
-    </button>
+    </Button>
   );
 }
 

@@ -1,3 +1,7 @@
+# Redesenho do painel de membros
+- [ ] Reconstruir navegação, início e apresentação de todas as áreas, preservando dados e ações
+- [ ] Conferir navegação autenticada, formulários, temas, animações e celular
+
 # Roadmap — ESENTORA 2.0 (refinamento, credibilidade e conversão)
 ## Central administrativa — reconstrução 360°
 - [x] Continuação: membros com busca/paginação no servidor e ficha editável; catálogo com indicadores reais; financeiro e relatórios CSV; comunicados privados da comunidade com rascunho/publicação/arquivo; panorama editorial

@@ -51,6 +51,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { PREMIUM_PRICES } from "@/lib/resume-ai";
 import horizon from "@/assets/final-horizon.jpg";
 export const Route = createFileRoute("/_authenticated/membros")({
+  validateSearch: (search: Record<string, unknown>): { tab?: SpaceTab } => {
+    const tabs: SpaceTab[] = ["overview", "trajectory", "products", "support", "notifications", "settings"];
+    const tab = tabs.find(t => t === search["tab"]);
+    return tab ? { tab } : {};
+  },
   head: () => ({
     meta: [
       { title: "Meu espaço — ESENTORA" },
@@ -77,7 +82,10 @@ export const Route = createFileRoute("/_authenticated/membros")({
 function MemberPage() {
   const fetch = useServerFn(getMemberSpace);
   const query = useQuery({ queryKey: ["member-space"], queryFn: () => fetch() });
-  const [tab, setTab] = useState<SpaceTab>("overview");
+  const { tab: selectedTab } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const tab = selectedTab ?? "overview";
+  const setTab = (next: SpaceTab) => navigate({ search: { tab: next } });
   if (query.isPending)
     return (
       <SpaceShell title="Seu espaço está chegando">
@@ -271,7 +279,7 @@ function ProductsPanel({ data }: { data: Space }) {
   const enabled = (id: string) => data.grants.some((g) => g.product === id && activeGrant(g));
   return (
     <>
-      <section className="mb-8 flex flex-wrap items-center justify-between gap-5 border-b border-border pb-7">
+      <section className="member-plan-band mb-8 flex flex-wrap items-center justify-between gap-5 border-b border-border pb-7">
         <div>
           <h2 className="font-display text-2xl">
             {data.premium ? "Currículos Premium" : "Currículos simples · Grátis"}
@@ -284,16 +292,16 @@ function ProductsPanel({ data }: { data: Space }) {
         </div>
         <Button asChild>
           <Link to="/curriculos">
-            Meus currículos
+            Abrir meus currículos
             <ArrowRight />
           </Link>
         </Button>
       </section>
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="member-product-catalog grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {all.map((p) => {
           const id = "id" in p ? p.id : "care";
           return (
-            <article key={id} className="flex flex-col rounded-lg border border-border bg-card p-6">
+            <article key={id} className="member-product-item flex flex-col rounded-lg border border-border bg-card p-6">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-3xl">{p.name}</h2>
                 {enabled(id) ? (
@@ -454,7 +462,7 @@ function SupportPanel({ tickets }: { tickets: Space["tickets"] }) {
     onError: (e) => toast.error(e.message),
   });
   return (
-    <div className="grid gap-10 lg:grid-cols-2">
+    <div className="member-support-layout grid gap-10 lg:grid-cols-2">
       <section>
         <h2 className="mb-5 font-display text-2xl">Nova conversa</h2>
         <form
@@ -634,7 +642,7 @@ function SettingsPanel({ profile, photoUrl }: { profile: Profile; photoUrl: stri
     }
   }
   return (
-    <div className="grid gap-12 lg:grid-cols-2">
+    <div className="member-settings-layout grid gap-12 lg:grid-cols-2">
       <form
         className="space-y-5"
         onSubmit={(e) => {
