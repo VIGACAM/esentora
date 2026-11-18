@@ -1,6 +1,6 @@
 # Redesenho do painel de membros
-- [ ] Reconstruir navegação, início e apresentação de todas as áreas, preservando dados e ações
-- [ ] Conferir navegação autenticada, formulários, temas, animações e celular
+- [x] Reconstruir navegação, início e apresentação de todas as áreas, preservando dados e ações
+- [x] Conferir navegação autenticada entre áreas e currículos, salvamento do perfil, temas claro/escuro, movimento reduzido e celular sem transbordamento; 53 testes aprovados
 
 # Roadmap — ESENTORA 2.0 (refinamento, credibilidade e conversão)
 ## Central administrativa — reconstrução 360°

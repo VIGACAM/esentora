@@ -21,7 +21,7 @@ export function MemberOverview({ data, onTab }: { data: Data; onTab: (t: SpaceTa
   const story = parseStory(data.profile.story);
   const first = data.profile.name.trim().split(" ")[0] || "";
   const started = !!(story.summary.trim() || story.experiences.length || story.education.length || story.skills.length || story.projects.length);
-  const owned = new Set(data.grants.filter(activeGrant).map(g => g.product));
+  const owned = new Set(data.grants.filter(g => activeGrant(g)).map(g => g.product));
   const milestones = [
     ...story.experiences.filter(e => e.role.trim() || e.company.trim()).map(e => ({ id: `e-${e.id}`, title: e.role || e.company, detail: e.company, period: e.start, type: "Experiência", current: e.current })),
     ...story.education.filter(e => e.course.trim()).map(e => ({ id: `f-${e.id}`, title: e.course, detail: e.institution, period: e.start || e.end, type: "Formação", current: false })),

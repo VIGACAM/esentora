@@ -61,7 +61,7 @@ export function SpaceShell({
   tab?: string;
   onTab?: (id: SpaceTab) => void;
   admin?: boolean;
-  member?: ShellMember;
+  member?: ShellMember | undefined;
   hideHeading?: boolean;
 }) {
   const [open, setOpen] = useState(false);
