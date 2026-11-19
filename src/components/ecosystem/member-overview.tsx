@@ -5,6 +5,7 @@ import type { SpaceTab } from "./shell";
 import { parseStory } from "@/lib/trajetoria/story";
 import { activeGrant } from "@/lib/ecosystem";
 import { useReveal } from "@/hooks/use-reveal";
+import { MemberCommand } from "./member-command";
 
 type Data = {
   photoUrl: string | null;
@@ -69,6 +70,8 @@ export function MemberOverview({ data, onTab }: { data: Data; onTab: (t: SpaceTa
       <svg className="member-welcome-thread" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 220 C150 220 190 65 360 100 S610 230 780 90 S990 10 1040 30" /></svg>
       <span className="member-welcome-index" aria-hidden="true">01 / SUA PRESENÇA</span>
     </section>
+
+    <MemberCommand story={story} name={data.profile.name} owned={owned} onTab={onTab} />
 
     <section className="member-section reveal">
       <div className="member-section-heading"><div><p className="member-kicker">O FIO QUE CONECTA SUA HISTÓRIA</p><h2>Minha <em>trajetória.</em></h2></div><Button variant="ghost" onClick={() => onTab("trajectory")}>Editar minha história <ArrowRight /></Button></div>
