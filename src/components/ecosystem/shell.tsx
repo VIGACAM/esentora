@@ -1,26 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft,
-  Bell,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  FileText,
-  Home,
-  LifeBuoy,
-  LogOut,
-  Menu,
-  Moon,
-  Search,
-  Settings,
-  Sparkles,
-  Sun,
-  Users,
-  X,
+  ArrowLeft, Bell, BookOpen, ChevronLeft, ChevronRight, FileText, Home, LifeBuoy, LogOut,
+  Menu, Moon, Search, Settings, Sparkles, Sun, Users, X, Command,
 } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Logo } from "@/components/esentora/logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useTheme } from "@/lib/theme";
@@ -38,22 +22,10 @@ export const memberTabs = [
   { id: "settings", name: "Configurações", icon: Settings, group: "Conta" },
 ] as const;
 
-export type ShellMember = {
-  name: string;
-  photoUrl: string | null;
-  unread: number;
-  planLabel: string;
-};
+export type ShellMember = { name: string; photoUrl: string | null; unread: number; planLabel: string };
 
 export function SpaceShell({
-  children,
-  title,
-  subtitle,
-  tab,
-  onTab,
-  admin = false,
-  member,
-  hideHeading = false,
+  children, title, subtitle, tab, onTab, admin = false, member, hideHeading = false,
 }: {
   children: ReactNode;
   title: string;
@@ -67,9 +39,18 @@ export function SpaceShell({
   const [open, setOpen] = useState(false);
   const [mini, setMini] = useState(false);
   const [q, setQ] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const { theme, toggle } = useTheme();
   const qc = useQueryClient();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); searchRef.current?.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   async function logout() {
     await qc.cancelQueries();
@@ -78,191 +59,152 @@ export function SpaceShell({
     navigate({ to: "/auth", replace: true });
   }
 
-  // Global search: real destinations only (tabs + internal pages).
-  const results = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    if (!term) return [];
-    const items: { label: string; run: () => void }[] = [
-      ...(admin ? [] : memberTabs.map((t) => ({ label: t.name, run: () => onTab ? onTab(t.id) : navigate({ to: "/membros", search: { tab: t.id } }) }))),
-      { label: "Currículos simples", run: () => navigate({ to: "/curriculos" }) },
-      { label: "Site ESENTORA", run: () => navigate({ to: "/" }) },
-      ...(admin ? [{ label: "Administração", run: () => navigate({ to: "/admin" }) }] : []),
-    ];
-    return items.filter((i) => i.label.toLowerCase().includes(term)).slice(0, 6);
-  }, [q, admin, onTab, navigate]);
-
-  const groups = ["Seu espaço", "Construir", "Conta"] as const;
-  const initials = (member?.name || "E")
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
   function goTab(id: SpaceTab) {
     if (onTab) onTab(id);
     else navigate({ to: "/membros", search: { tab: id } });
     setOpen(false);
   }
 
-  const navBtn = (active: boolean) =>
-    cn(
-      "nav-glow h-11 w-full justify-start gap-3 rounded-md text-deep-foreground/80 hover:text-deep-foreground",
-      active && "nav-active text-aqua",
+  const results = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return [];
+    const items: { label: string; run: () => void }[] = [
+      ...(admin ? [] : memberTabs.map((t) => ({ label: t.name, run: () => goTab(t.id) }))),
+      { label: "Comunidade", run: () => navigate({ to: "/comunidade" }) },
+      { label: "Currículos simples", run: () => navigate({ to: "/curriculos" }) },
+      { label: "Site ESENTORA", run: () => navigate({ to: "/" }) },
+      ...(admin ? [{ label: "Administração", run: () => navigate({ to: "/admin" }) }] : []),
+    ];
+    return items.filter((i) => i.label.toLowerCase().includes(term)).slice(0, 6);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, admin, onTab]);
+
+  const groups = ["Seu espaço", "Construir", "Conta"] as const;
+  const initials = (member?.name || "E").split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+  const first = (member?.name || "").split(" ")[0];
+
+  const NavItem = ({ active, icon: Icon, label, badge, onClick, to }: {
+    active?: boolean; icon: typeof Home; label: string; badge?: number; onClick?: () => void; to?: "/comunidade" | "/curriculos" | "/admin" | "/membros";
+  }) => {
+    const inner = (
+      <>
+        <span className="ux-nav-icon"><Icon /></span>
+        {!mini && <span className="ux-nav-label">{label}</span>}
+        {!mini && !!badge && <span className="ux-nav-badge">{badge}</span>}
+      </>
     );
+    const cls = cn("ux-nav-item", active && "is-active");
+    return to
+      ? <Link to={to} className={cls} title={label} onClick={() => setOpen(false)}>{inner}</Link>
+      : <button type="button" className={cls} title={label} onClick={onClick} aria-current={active ? "page" : undefined}>{inner}</button>;
+  };
 
   return (
-    <div className="space-app member-space min-h-screen bg-background text-foreground">
-      <aside
-        className={cn(
-          "space-sidebar fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden border-r border-deep-foreground/10 bg-deep text-deep-foreground transition-[transform,width] duration-300 lg:translate-x-0",
-          mini ? "lg:w-20" : "lg:w-64",
-          "w-64",
-          open ? "translate-x-0" : "-translate-x-full",
-        )}
-      >
-        <div className="sidebar-aura pointer-events-none absolute inset-0" />
-        <div className="relative flex h-24 shrink-0 items-center justify-between px-6">
-          <Link to="/" aria-label="ESENTORA início">
-            {mini ? <span className="text-xl font-semibold text-aqua">E</span> : <Logo tone="onDeep" />}
+    <div className={cn("ux-app", mini && "is-mini")}>
+      <div className="ux-atmosphere" aria-hidden="true"><span /><span /><span /></div>
+
+      <aside className={cn("ux-sidebar", open && "is-open")}>
+        <div className="ux-sidebar-head">
+          <Link to="/" aria-label="ESENTORA início" className="ux-brand">
+            {mini ? <span className="ux-brand-mini">E</span> : <Logo tone="onDeep" />}
           </Link>
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(false)} aria-label="Fechar navegação">
-            <X />
-          </Button>
+          <button type="button" className="ux-icon-btn lg:hidden" onClick={() => setOpen(false)} aria-label="Fechar navegação"><X /></button>
         </div>
-        <nav className="relative flex-1 space-y-5 overflow-y-auto px-3" aria-label={admin ? "Administração" : "Área de membros"}>
+
+        <nav className="ux-nav" aria-label={admin ? "Administração" : "Área de membros"}>
           {admin ? (
-            <div className="space-y-1">
-              <Button asChild variant="ghost" className={navBtn(true)}>
-                <Link to="/admin"><Users />{!mini && "Central de comando"}</Link>
-              </Button>
-              <Button asChild variant="ghost" className={navBtn(false)}>
-                <Link to="/membros"><Home />{!mini && "Meu espaço"}</Link>
-              </Button>
-              <Button asChild variant="ghost" className={navBtn(false)}>
-                <Link to="/curriculos"><FileText />{!mini && "Currículos simples"}</Link>
-              </Button>
+            <div className="ux-nav-group">
+              <NavItem active icon={Users} label="Central de comando" to="/admin" />
+              <NavItem icon={Home} label="Meu espaço" to="/membros" />
+              <NavItem icon={FileText} label="Currículos simples" to="/curriculos" />
             </div>
-          ) : (
-            groups.map((g) => (
-              <div key={g}>
-                {!mini && <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-deep-muted/70">{g}</p>}
-                <div className="space-y-1">
-                  {memberTabs.filter((t) => t.group === g).map((item) => (
-                    <Button
-                      key={item.id}
-                      title={item.name}
-                      variant="ghost"
-                      className={navBtn(tab === item.id)}
-                      onClick={() => goTab(item.id)}
-                    >
-                      <item.icon />
-                      {!mini && <span className="flex-1 text-left">{item.name}</span>}
-                      {!mini && item.id === "notifications" && !!member?.unread && (
-                        <span className="rounded-full bg-aqua px-2 text-xs font-semibold text-deep">{member.unread}</span>
-                      )}
-                    </Button>
-                  ))}
-                  {g === "Construir" && (
-                    <><Button asChild variant="ghost" className={navBtn(false)} title="Comunidade">
-                      <Link to="/comunidade"><Users />{!mini && "Comunidade"}</Link>
-                    </Button><Button asChild variant="ghost" className={navBtn(false)} title="Currículos simples">
-                      <Link to="/curriculos"><FileText />{!mini && "Currículos simples"}</Link>
-                    </Button></>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
+          ) : groups.map((g) => (
+            <div key={g} className="ux-nav-group">
+              {!mini && <p className="ux-nav-title">{g}</p>}
+              {memberTabs.filter((t) => t.group === g).map((item) => (
+                <NavItem key={item.id} active={tab === item.id} icon={item.icon} label={item.name}
+                  badge={item.id === "notifications" ? member?.unread : undefined} onClick={() => goTab(item.id)} />
+              ))}
+              {g === "Construir" && <>
+                <NavItem icon={Users} label="Comunidade" to="/comunidade" />
+                <NavItem icon={FileText} label="Currículos simples" to="/curriculos" />
+              </>}
+            </div>
+          ))}
         </nav>
+
         {!mini && (
-          <div className="member-sidebar-note relative mx-5 mb-5 border-t border-deep-foreground/15 pt-6">
-            <BookOpen className="mb-3 size-5 text-aqua" />
-            <p className="font-display text-xl leading-tight">Sua trajetória<br /><span className="italic text-aqua">ganha presença.</span></p>
-            <Button asChild variant="link" className="mt-2 h-auto px-0 text-aqua">
-              <Link to="/">Explorar a ESENTORA <ChevronRight /></Link>
-            </Button>
+          <div className="ux-sidebar-card">
+            <div className="ux-sidebar-orb" aria-hidden="true" />
+            <p className="ux-sidebar-card-kicker">ESENTORA</p>
+            <p className="ux-sidebar-card-title">Sua história merece <em>uma presença.</em></p>
+            <Link to="/" className="ux-sidebar-card-link">Explorar soluções <ChevronRight /></Link>
           </div>
         )}
-        <div className="relative border-t border-deep-foreground/10 p-3">
-          <Button variant="ghost" className={navBtn(false)} onClick={logout} title="Sair">
-            <LogOut />{!mini && "Sair da conta"}
-          </Button>
-          <Button variant="ghost" className="hidden w-full lg:flex" onClick={() => setMini((v) => !v)} aria-label={mini ? "Expandir navegação" : "Recolher navegação"}>
+
+        <div className="ux-sidebar-foot">
+          <NavItem icon={LogOut} label="Sair da conta" onClick={logout} />
+          <button type="button" className="ux-collapse hidden lg:flex" onClick={() => setMini((v) => !v)} aria-label={mini ? "Expandir navegação" : "Recolher navegação"}>
             {mini ? <ChevronRight /> : <ChevronLeft />}
-          </Button>
+          </button>
         </div>
       </aside>
-      {open && <div className="fixed inset-0 z-30 bg-deep/70 lg:hidden" onClick={() => setOpen(false)} />}
-      <div className={cn("min-w-0 transition-[margin] duration-300", mini ? "lg:ml-20" : "lg:ml-64")}>
-        <header className="sticky top-0 z-20 grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background px-4 sm:px-8">
-          <Button size="icon" variant="ghost" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir navegação">
-            <Menu />
-          </Button>
-          <div className="relative col-start-2 max-w-xl">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      {open && <div className="ux-scrim lg:hidden" onClick={() => setOpen(false)} />}
+
+      <div className="ux-stage">
+        <header className="ux-topbar">
+          <button type="button" className="ux-icon-btn lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir navegação"><Menu /></button>
+          <div className="ux-greet">
+            {member && first ? <><p>Bem-vindo de volta,</p><strong>{first}</strong></> : <><p>ESENTORA</p><strong>{admin ? "Central" : "Seu espaço"}</strong></>}
+          </div>
+          <div className="ux-search">
+            <Search className="ux-search-icon" />
             <input
+              ref={searchRef}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && results[0]) { results[0].run(); setQ(""); } if (e.key === "Escape") setQ(""); }}
-              placeholder="Encontre seu próximo capítulo…"
+              placeholder="Buscar no seu espaço…"
               aria-label="Buscar na plataforma"
-              className="search-field h-11 w-full rounded-md border border-border bg-card pl-11 pr-4 text-sm outline-hidden transition focus:border-aqua"
             />
+            <kbd><Command />K</kbd>
             {results.length > 0 && (
-              <ul className="swap-in absolute inset-x-0 top-13 z-30 overflow-hidden rounded-2xl border border-border bg-popover p-1 shadow-lg">
+              <ul className="ux-search-results">
                 {results.map((r) => (
-                  <li key={r.label}>
-                    <Button variant="ghost" className="h-auto w-full justify-start rounded-md px-4 py-2.5 text-left text-sm" onClick={() => { r.run(); setQ(""); }}>
-                      {r.label}
-                    </Button>
-                  </li>
+                  <li key={r.label}><button type="button" onClick={() => { r.run(); setQ(""); }}>{r.label}<ChevronRight /></button></li>
                 ))}
               </ul>
             )}
           </div>
-          <div className="col-start-3 flex items-center gap-1 sm:gap-2">
-            <Button variant="ghost" size="icon" onClick={toggle} aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}>
+          <div className="ux-top-actions">
+            <button type="button" className="ux-icon-btn" onClick={toggle} aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}>
               {theme === "dark" ? <Sun /> : <Moon />}
-            </Button>
+            </button>
             {!admin && (
-              <Button variant="ghost" size="icon" className="relative" aria-label="Notificações" onClick={() => goTab("notifications")}>
-                <Bell />
-                {!!member?.unread && (
-                  <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-aqua text-[10px] font-bold text-deep">{member.unread}</span>
-                )}
-              </Button>
+              <button type="button" className="ux-icon-btn" aria-label="Notificações" onClick={() => goTab("notifications")}>
+                <Bell />{!!member?.unread && <span className="ux-dot-badge">{member.unread}</span>}
+              </button>
             )}
             {member ? (
-              <Button variant="ghost" className="ml-1 h-auto gap-3 rounded-md p-1 pr-3" aria-label="Editar meu perfil" onClick={() => goTab("settings")}>
-                {member.photoUrl ? (
-                  <img src={member.photoUrl} alt="" className="size-9 rounded-full object-cover ring-2 ring-aqua/50" />
-                ) : (
-                  <span className="grid size-9 place-items-center rounded-full bg-deep text-xs font-semibold text-aqua ring-2 ring-aqua/40">{initials}</span>
-                )}
-                <span className="hidden text-left leading-tight md:block">
-                  <span className="block max-w-40 truncate text-sm font-semibold">{member.name || "Seu perfil"}</span>
-                  <span className="block text-xs text-aqua-ink">{member.planLabel}</span>
-                </span>
-              </Button>
+              <button type="button" className="ux-profile" aria-label="Editar meu perfil" onClick={() => goTab("settings")}>
+                {member.photoUrl ? <img src={member.photoUrl} alt="" /> : <span className="ux-avatar">{initials}</span>}
+                <span className="ux-profile-text"><strong>{member.name || "Seu perfil"}</strong><small>{member.planLabel}</small></span>
+              </button>
             ) : (
-              <Button asChild variant="ghost" className="hidden sm:inline-flex">
-                <Link to="/"><ArrowLeft /> Site</Link>
-              </Button>
+              <Link to="/" className="ux-pill-link"><ArrowLeft /> Site</Link>
             )}
           </div>
         </header>
-        <main className="member-main mx-auto max-w-[1500px] px-4 py-6 sm:px-8 sm:py-8">
+
+        <main className="ux-main">
           {!hideHeading && (
-            <div className="member-page-heading mb-8">
-              <p className="mb-3 text-xs font-semibold uppercase text-aqua-ink">
-                {admin ? "Cuidar de cada presença" : "Sua história merece uma presença"}
-              </p>
-              <h1 className="font-display text-4xl sm:text-5xl">{title}</h1>
-              {subtitle && <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{subtitle}</p>}
+            <div className="ux-page-head">
+              <p className="ux-kicker"><span className="ux-pulse" />{admin ? "Cuidar de cada presença" : "Sua história merece uma presença"}</p>
+              <h1>{title}</h1>
+              {subtitle && <p className="ux-page-sub">{subtitle}</p>}
             </div>
           )}
-          <div className="member-page-content swap-in" key={tab}>{children}</div>
+          <div className="ux-page-content" key={tab}>{children}</div>
         </main>
       </div>
     </div>

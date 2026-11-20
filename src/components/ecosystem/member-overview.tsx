@@ -1,11 +1,14 @@
-import { ArrowRight, Bell, BookOpen, BriefcaseBusiness, Camera, FileText, FolderOpen, GraduationCap, LifeBuoy, PenLine, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import gsap from "gsap";
+import {
+  ArrowRight, ArrowUpRight, Bell, BookOpen, Camera, FileText, FolderOpen, LifeBuoy, Mic, Send, Sparkles, Users, Wand2,
+} from "lucide-react";
 import { PRODUCTS } from "@/components/esentora/content";
 import type { SpaceTab } from "./shell";
-import { parseStory } from "@/lib/trajetoria/story";
+import { CHAPTERS, chapterState, parseStory, type ChapterState } from "@/lib/trajetoria/story";
 import { activeGrant } from "@/lib/ecosystem";
-import { useReveal } from "@/hooks/use-reveal";
-import { MemberCommand } from "./member-command";
+import { cn } from "@/lib/utils";
 
 type Data = {
   photoUrl: string | null;
@@ -17,76 +20,247 @@ type Data = {
   materials: { id: string; title: string; product: string; updated_at: string; status?: string }[];
 };
 
+const stateLabel: Record<ChapterState, string> = { vazio: "A escrever", rascunho: "Em rascunho", completo: "Pronto" };
+const year = (s?: string) => { const m = (s || "").match(/(19|20)\d{2}/); return m ? Number(m[0]) : null; };
+
+/** Spotlight: tracks the pointer to light card edges. */
+function spot(e: MouseEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
+
 export function MemberOverview({ data, onTab }: { data: Data; onTab: (t: SpaceTab) => void }) {
-  const ref = useReveal<HTMLDivElement>({ threshold: .06 });
+  const root = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
   const story = parseStory(data.profile.story);
   const first = data.profile.name.trim().split(" ")[0] || "";
-  const started = !!(story.summary.trim() || story.experiences.length || story.education.length || story.skills.length || story.projects.length);
-  const owned = new Set(data.grants.filter(g => activeGrant(g)).map(g => g.product));
-  const milestones = [
-    ...story.experiences.filter(e => e.role.trim() || e.company.trim()).map(e => ({ id: `e-${e.id}`, title: e.role || e.company, detail: e.company, period: e.start, type: "Experiência", current: e.current })),
-    ...story.education.filter(e => e.course.trim()).map(e => ({ id: `f-${e.id}`, title: e.course, detail: e.institution, period: e.start || e.end, type: "Formação", current: false })),
-    ...story.projects.filter(p => p.title.trim()).map(p => ({ id: `p-${p.id}`, title: p.title, detail: p.role, period: p.period, type: "Projeto", current: false })),
-  ].slice(-3);
+  const owned = new Set(data.grants.filter((g) => activeGrant(g)).map((g) => g.product));
+  const chapters = CHAPTERS.map((c) => ({ ...c, state: chapterState(story, c.id) }));
+  const ready = chapters.filter((c) => c.state === "completo").length;
+  const drafts = chapters.filter((c) => c.state === "rascunho").length;
+  const next = chapters.find((c) => c.state !== "completo");
+  const [ask, setAsk] = useState("");
+  const [hoverNode, setHoverNode] = useState<number | null>(null);
+
+  // Real milestones by year → cumulative curve.
+  const curve = useMemo(() => {
+    const years = [
+      ...story.experiences.map((e) => year(e.start)),
+      ...story.education.map((e) => year(e.start) ?? year(e.end)),
+      ...story.projects.map((p) => year(p.period)),
+    ].filter((y): y is number => y !== null).sort();
+    if (years.length < 2) return null;
+    const min = years[0]!, max = Math.max(years[years.length - 1]!, min + 1);
+    const pts: { y: number; total: number }[] = [];
+    let total = 0;
+    for (let y = min; y <= max; y++) { total += years.filter((v) => v === y).length; pts.push({ y, total }); }
+    return pts;
+  }, [story]);
+  const [peak, setPeak] = useState<number | null>(null);
+
   const activity = [
-    ...data.notifications.map(n => ({ id: `n-${n.id}`, title: n.title, date: n.created_at, icon: Bell, tab: "notifications" as const })),
-    ...data.materials.map(m => ({ id: `m-${m.id}`, title: m.title, date: m.updated_at, icon: FolderOpen, tab: "products" as const })),
-    ...data.tickets.map(t => ({ id: `t-${t.id}`, title: t.subject, date: t.updated_at, icon: LifeBuoy, tab: "support" as const })),
-  ].sort((a,b) => b.date.localeCompare(a.date)).slice(0,3);
-  const essence = [
-    { title: "Experiências", icon: BriefcaseBusiness, value: story.experiences.find(e => e.role.trim())?.role, empty: "O que você viveu e construiu." },
-    { title: "Formação", icon: GraduationCap, value: story.education.find(e => e.course.trim())?.course, empty: "Os aprendizados que ficaram." },
-    { title: "Competências", icon: Sparkles, value: story.skills.filter(s => s.name.trim()).slice(0,3).map(s => s.name).join(" · "), empty: "O que você faz do seu jeito." },
-    { title: "Projetos", icon: FolderOpen, value: story.projects.find(p => p.title.trim())?.title, empty: "As ideias que ganharam forma." },
-  ];
-  return <div ref={ref} className="member-home">
-    <section className={`member-welcome ${started ? "member-welcome-with-preview" : ""}`}>
-      <div className="member-welcome-copy">
-        <div className="member-eyebrow"><span className="member-live-dot" /> SEU ESPAÇO ESENTORA</div>
-        <div className="member-greeting">
-          <Button variant="ghost" className="member-portrait" onClick={() => onTab("settings")} aria-label="Alterar minha foto">
-            {data.photoUrl ? <img src={data.photoUrl} alt="Sua foto" /> : <span>{(first[0] || "E").toUpperCase()}</span>}
-            <Camera className="member-camera" />
-          </Button>
-          <div><p className="member-welcome-label">Que bom ter você aqui.</p><h1>Olá{first ? `, ${first}` : ""}.</h1></div>
-        </div>
-        <h2>Sua história merece<br />uma <em>presença.</em></h2>
-        <p className="member-welcome-description">{started ? "Cada experiência que você conta revela um pouco mais de quem você é. Continue construindo sua apresentação." : "Tudo começa com o que você viveu. Vamos transformar suas experiências em uma apresentação que tem a sua essência."}</p>
-        <div className="member-welcome-actions"><Button variant="aqua" size="xl" onClick={() => onTab("trajectory")}>{started ? "Continuar minha trajetória" : "Começar minha trajetória"}<ArrowRight /></Button><Button variant="onDeep" onClick={() => onTab("products")}>Explorar soluções <ArrowRight /></Button></div>
-        <p className="member-welcome-foot"><BookOpen /> {data.profile.professional_area || "Seu próximo capítulo começa com você"}{data.profile.professional_area && data.profile.professional_status ? ` · ${data.profile.professional_status}` : ""}</p>
-      </div>
-      {started && <div className="member-preview-scene" aria-label="Prévia das suas informações">
-        <span className="member-preview-caption">SUA HISTÓRIA, EM FORMA</span>
-        <div className="member-paper member-paper-back" aria-hidden="true" />
-        <div className="member-paper member-paper-front">
-          <div className="member-paper-heading">{data.photoUrl && <img src={data.photoUrl} alt="" />}<div><h3>{data.profile.name}</h3><p>{data.profile.professional_area}</p></div></div>
-          {story.summary && <div className="member-paper-section"><h4>Apresentação</h4><p>{story.summary}</p></div>}
-          {story.experiences.length > 0 && <div className="member-paper-section"><h4>Experiências</h4>{story.experiences.slice(0,2).map(e => <div key={e.id}><strong>{e.role}</strong><p>{e.company}</p><p>{e.description}</p></div>)}</div>}
-          {story.education.length > 0 && <div className="member-paper-section"><h4>Formação</h4><p>{story.education[0]?.course}</p><p>{story.education[0]?.institution}</p></div>}
-          {!!story.skills.length && <div className="member-paper-section"><h4>Competências</h4><p>{story.skills.map(s => s.name).filter(Boolean).join(" · ")}</p></div>}
-        </div>
-        <Button variant="onDeep" className="member-preview-action" onClick={() => onTab("trajectory")}><PenLine /> Revisar minha apresentação</Button>
-      </div>}
-      <svg className="member-welcome-thread" viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 220 C150 220 190 65 360 100 S610 230 780 90 S990 10 1040 30" /></svg>
-      <span className="member-welcome-index" aria-hidden="true">01 / SUA PRESENÇA</span>
-    </section>
+    ...data.notifications.map((n) => ({ id: `n-${n.id}`, title: n.title, date: n.created_at, icon: Bell, tab: "notifications" as const, tag: "Aviso" })),
+    ...data.materials.map((m) => ({ id: `m-${m.id}`, title: m.title, date: m.updated_at, icon: FolderOpen, tab: "products" as const, tag: m.product.toUpperCase() })),
+    ...data.tickets.map((t) => ({ id: `t-${t.id}`, title: t.subject, date: t.updated_at, icon: LifeBuoy, tab: "support" as const, tag: "Suporte" })),
+  ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
 
-    <MemberCommand story={story} name={data.profile.name} owned={owned} onTab={onTab} />
+  useEffect(() => {
+    if (!root.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".ux-w", { y: 28, opacity: 0, scale: 0.98, duration: 0.7, ease: "power3.out", stagger: 0.07 });
+      gsap.from(".ux-graph-link", { strokeDashoffset: 400, duration: 1.4, ease: "power2.out", stagger: 0.06, delay: 0.3 });
+      gsap.from(".ux-curve-line", { strokeDashoffset: 1600, duration: 1.8, ease: "power2.inOut", delay: 0.4 });
+      gsap.from(".ux-gauge-arc", { strokeDashoffset: 302, duration: 1.4, ease: "power3.out", delay: 0.5 });
+    }, root);
+    return () => ctx.revert();
+  }, []);
 
-    <section className="member-section reveal">
-      <div className="member-section-heading"><div><p className="member-kicker">O FIO QUE CONECTA SUA HISTÓRIA</p><h2>Minha <em>trajetória.</em></h2></div><Button variant="ghost" onClick={() => onTab("trajectory")}>Editar minha história <ArrowRight /></Button></div>
-      {milestones.length ? <ol className="member-timeline">{milestones.map(m => <li key={m.id}><span className={`member-milestone-dot ${m.current ? "member-live-dot" : ""}`} /><span className="member-kicker">{m.period || "Período a informar"}{m.current ? " · Atual" : ""}</span><h3>{m.title}</h3>{m.detail && <p>{m.detail}</p>}<small>{m.type}</small></li>)}</ol> : <div className="member-empty-timeline"><span className="member-empty-line" /><p className="font-display text-3xl">Sua história começa aqui.</p><p>Seu primeiro capítulo pode ser uma experiência, um aprendizado ou uma ideia.</p><Button variant="link" onClick={() => onTab("trajectory")}>Adicionar meu primeiro capítulo <ArrowRight /></Button></div>}
-    </section>
-    <section className="member-section reveal">
-      <div className="member-section-heading"><div><p className="member-kicker">O QUE FAZ VOCÊ SER VOCÊ</p><h2>Sua <em>essência.</em></h2></div><span className="member-section-note">Uma história. Muitas possibilidades.</span></div>
-      <div className="member-essence">{essence.map((e,i) => <Button key={e.title} variant="ghost" className="member-essence-item" onClick={() => onTab("trajectory")}><span className="member-essence-top"><e.icon /><small>0{i+1}</small></span><h3>{e.title}</h3><p>{e.value || e.empty}</p><span className="member-essence-link">{e.value ? "Revisar" : "Adicionar"} <ArrowRight /></span></Button>)}</div>
-    </section>
-    <section className="member-section member-percourse reveal">
-      <div><div className="member-section-heading"><div><p className="member-kicker">DA HISTÓRIA À APRESENTAÇÃO</p><h2>Seu <em>percurso.</em></h2></div><Button variant="ghost" onClick={() => onTab("products")}>Abrir materiais <ArrowRight /></Button></div>
-        {data.materials.length ? <div className="member-material-list">{data.materials.map(m => <Button variant="ghost" key={m.id} className="member-material" onClick={() => onTab("products")}><FileText /><span><strong>{m.title}</strong><small>{m.product.toUpperCase()} · {m.status === "delivered" ? "Entregue" : "Rascunho privado"}</small></span><ArrowRight /></Button>)}</div> : <div className="member-material-empty"><FileText /><div><h3>Sua próxima apresentação está por vir.</h3><p>Organize sua trajetória e dê forma ao seu primeiro material.</p><Button variant="link" onClick={() => onTab("trajectory")}>Preparar minha apresentação <ArrowRight /></Button></div></div>}
-      </div>
-      <aside className="member-updates"><p className="member-kicker">POR AQUI</p><h3>Últimas atualizações</h3>{activity.length ? activity.map(a => <Button variant="ghost" key={a.id} className="member-update" onClick={() => onTab(a.tab)}><a.icon /><span><strong>{a.title}</strong><small>{new Date(a.date).toLocaleDateString("pt-BR")}</small></span><ArrowRight /></Button>) : <p>Quando sua história ganhar um novo capítulo, as novidades estarão aqui.</p>}<Button variant="link" onClick={() => onTab("support")}><LifeBuoy /> Conversar com a ESENTORA</Button></aside>
-    </section>
-    <section className="member-solutions-band reveal"><div><p className="member-kicker">AMPLIE SUA PRESENÇA</p><h2>Encontre sua próxima <em>forma de se apresentar.</em></h2></div><div className="member-solution-links">{PRODUCTS.map(p => <Button variant="ghost" key={p.id} onClick={() => onTab("products")}><span>{p.name}</span>{owned.has(p.id) ? <small>Ativo</small> : <ArrowRight />}</Button>)}</div></section>
-  </div>;
+  function submitAsk(e: FormEvent) {
+    e.preventDefault();
+    onTab("trajectory");
+  }
+
+  // Constellation geometry
+  const W = 560, H = 360, cx = 120, cy = H / 2;
+  const nodes = chapters.map((c, i) => {
+    const t = (i / (chapters.length - 1)) * Math.PI * 0.9 - Math.PI * 0.45;
+    return { ...c, x: cx + 300 * Math.cos(t) + 40, y: cy + 160 * Math.sin(t) };
+  });
+
+  // Curve geometry
+  const CWd = 640, CHt = 220;
+  const path = curve ? (() => {
+    const maxT = curve[curve.length - 1]!.total || 1;
+    const p = curve.map((c, i) => ({ x: (i / (curve.length - 1)) * CWd, y: CHt - 20 - (c.total / maxT) * (CHt - 50), ...c }));
+    let d = `M ${p[0]!.x} ${p[0]!.y}`;
+    for (let i = 1; i < p.length; i++) { const a = p[i - 1]!, b = p[i]!; const mx = (a.x + b.x) / 2; d += ` C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`; }
+    return { d, p };
+  })() : null;
+  const active = path && peak !== null ? path.p[peak] : path?.p[path.p.length - 1];
+
+  const gaugeLen = 302;
+  const gaugeVal = (ready + drafts * 0.5) / chapters.length;
+
+  return (
+    <div ref={root} className="ux-dash">
+      {/* HERO */}
+      <section className="ux-w ux-hero" onMouseMove={spot}>
+        <div className="ux-hero-glow" aria-hidden="true"><i /><i /><i /></div>
+        <div className="ux-hero-grid" aria-hidden="true" />
+        <div className="ux-hero-body">
+          <div className="ux-hero-id">
+            <button type="button" className="ux-hero-photo" onClick={() => onTab("settings")} aria-label="Alterar minha foto">
+              {data.photoUrl ? <img src={data.photoUrl} alt="Sua foto" /> : <span>{(first[0] || "E").toUpperCase()}</span>}
+              <Camera />
+            </button>
+            <div>
+              <p className="ux-chip"><span className="ux-pulse" />{data.premium ? "Membro Premium" : "Membro ESENTORA"}</p>
+              <h1>Olá{first ? <>, <em>{first}</em></> : ""}.</h1>
+              <p className="ux-hero-meta">{[data.profile.professional_area, data.profile.professional_status].filter(Boolean).join(" · ") || "Seu próximo capítulo começa com você"}</p>
+            </div>
+          </div>
+          <h2>Sua história merece <em>uma presença.</em></h2>
+          <form className="ux-ask" onSubmit={submitAsk}>
+            <Wand2 className="ux-ask-icon" />
+            <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={next ? `Vamos escrever “${next.name}”? ${next.prompt}` : "Peça uma sugestão para revisar sua trajetória…"} aria-label="Conversar sobre minha trajetória" />
+            <span className="ux-ask-mic" aria-hidden="true"><Mic /></span>
+            <button type="submit" aria-label="Abrir minha trajetória"><Send /></button>
+          </form>
+          <div className="ux-hero-actions">
+            <button type="button" className="ux-btn-primary" onClick={() => onTab("trajectory")}>{ready || drafts ? "Continuar minha trajetória" : "Começar minha trajetória"} <ArrowRight /></button>
+            <button type="button" className="ux-btn-ghost" onClick={() => navigate({ to: "/curriculos" })}><FileText /> Criar um currículo</button>
+          </div>
+        </div>
+      </section>
+
+      {/* GAUGE */}
+      <section className="ux-w ux-card ux-gauge" onMouseMove={spot}>
+        <header><p className="ux-card-title">Força da história</p><span className="ux-tag">{ready} de 7 prontos</span></header>
+        <div className="ux-gauge-wrap">
+          <svg viewBox="0 0 220 140" aria-hidden="true">
+            <defs>
+              <linearGradient id="uxg" x1="0" x2="1"><stop offset="0" className="ux-stop-a" /><stop offset="1" className="ux-stop-b" /></linearGradient>
+              <filter id="uxblur"><feGaussianBlur stdDeviation="5" /></filter>
+            </defs>
+            <path d="M 14 126 A 96 96 0 0 1 206 126" className="ux-gauge-track" />
+            <path d="M 14 126 A 96 96 0 0 1 206 126" className="ux-gauge-arc ux-gauge-blur" filter="url(#uxblur)" style={{ strokeDasharray: gaugeLen, strokeDashoffset: gaugeLen * (1 - gaugeVal) }} />
+            <path d="M 14 126 A 96 96 0 0 1 206 126" className="ux-gauge-arc" stroke="url(#uxg)" style={{ strokeDasharray: gaugeLen, strokeDashoffset: gaugeLen * (1 - gaugeVal) }} />
+          </svg>
+          <div className="ux-gauge-center">
+            <strong>{ready}<small>/7</small></strong>
+            <span>capítulos prontos</span>
+          </div>
+        </div>
+        <p className="ux-gauge-note">{next ? <>Próximo: <b>{next.name}</b> · {stateLabel[next.state]}</> : "Todos os capítulos estão prontos."}</p>
+        <div className="ux-segments">{chapters.map((c) => <span key={c.id} className={`is-${c.state}`} title={`${c.name}: ${stateLabel[c.state]}`} />)}</div>
+      </section>
+
+      {/* CONSTELLATION */}
+      <section className="ux-w ux-card ux-graph" onMouseMove={spot}>
+        <header><div><p className="ux-card-title">Constelação da sua trajetória</p><p className="ux-card-sub">Cada capítulo conectado à sua essência</p></div>
+          <button type="button" className="ux-round" onClick={() => onTab("trajectory")} aria-label="Abrir minha trajetória"><ArrowUpRight /></button></header>
+        <div className="ux-graph-stage">
+          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs><radialGradient id="uxcore"><stop offset="0" className="ux-stop-b" /><stop offset="1" className="ux-stop-none" /></radialGradient></defs>
+            <circle cx={cx} cy={cy} r="110" className="ux-graph-halo" />
+            <circle cx={cx} cy={cy} r="78" className="ux-graph-ring" />
+            {nodes.map((n, i) => (
+              <path key={n.id} d={`M ${cx} ${cy} C ${cx + 120} ${cy}, ${n.x - 140} ${n.y}, ${n.x - 12} ${n.y}`}
+                className={cn("ux-graph-link", `is-${n.state}`, hoverNode === i && "is-hot")} />
+            ))}
+            <circle cx={cx} cy={cy} r="46" fill="url(#uxcore)" className="ux-graph-core" />
+          </svg>
+          <div className="ux-graph-center" style={{ left: `${(cx / W) * 100}%`, top: "50%" }}>
+            {data.photoUrl ? <img src={data.photoUrl} alt="" /> : <span>{(first[0] || "E").toUpperCase()}</span>}
+          </div>
+          {nodes.map((n, i) => (
+            <button key={n.id} type="button" className={cn("ux-node", `is-${n.state}`)}
+              style={{ left: `${(n.x / W) * 100}%`, top: `${(n.y / H) * 100}%` }}
+              onMouseEnter={() => setHoverNode(i)} onMouseLeave={() => setHoverNode(null)} onFocus={() => setHoverNode(i)} onBlur={() => setHoverNode(null)}
+              onClick={() => onTab("trajectory")}>
+              <i />{n.name}<small>{stateLabel[n.state]}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* PEAK CURVE */}
+      <section className="ux-w ux-card ux-peak" onMouseMove={spot}>
+        <div className="ux-peak-field" aria-hidden="true"><i /><i /><i /></div>
+        <header><div><p className="ux-card-title">Curva da sua trajetória</p><p className="ux-card-sub">Marcos registrados ao longo dos anos</p></div>
+          {active && <div className="ux-peak-read"><small>{active.y}</small><strong>{active.total}</strong><span>marcos acumulados</span></div>}</header>
+        {path ? (
+          <div className="ux-peak-chart" onMouseLeave={() => setPeak(null)}>
+            <svg viewBox={`0 0 ${CWd} ${CHt}`} preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="uxarea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="ux-stop-b" /><stop offset="1" className="ux-stop-none" /></linearGradient></defs>
+              {[0.25, 0.5, 0.75].map((g) => <line key={g} x1="0" x2={CWd} y1={CHt * g} y2={CHt * g} className="ux-peak-gridline" />)}
+              <path d={`${path.d} L ${CWd} ${CHt} L 0 ${CHt} Z`} fill="url(#uxarea)" className="ux-curve-area" />
+              <path d={path.d} className="ux-curve-line" />
+              {active && <line x1={active.x} x2={active.x} y1={active.y > 0 ? active.y : 0} y2={CHt} className="ux-peak-guide" />}
+            </svg>
+            {active && <span className="ux-peak-dot" style={{ left: `${(active.x / CWd) * 100}%`, top: `${(active.y / CHt) * 100}%` }} />}
+            <div className="ux-peak-hits">{path.p.map((pt, i) => <button key={pt.y} type="button" aria-label={`${pt.y}: ${pt.total} marcos`} onMouseEnter={() => setPeak(i)} onFocus={() => setPeak(i)} />)}</div>
+            <div className="ux-peak-axis">{path.p.filter((_, i, a) => a.length <= 8 || i % Math.ceil(a.length / 8) === 0).map((pt) => <span key={pt.y}>{pt.y}</span>)}</div>
+          </div>
+        ) : (
+          <div className="ux-peak-empty">
+            <svg viewBox="0 0 640 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 C160 90 200 60 320 70 S520 40 640 50" className="ux-curve-dashed" /></svg>
+            <p className="ux-display">Sua história começa aqui.</p>
+            <p>Adicione experiências, formações ou projetos com o ano para ver sua curva ganhar forma.</p>
+            <button type="button" className="ux-link" onClick={() => onTab("trajectory")}>Adicionar meu primeiro marco <ArrowRight /></button>
+          </div>
+        )}
+      </section>
+
+      {/* QUICK TILES */}
+      <section className="ux-w ux-tiles">
+        {[
+          { label: "Minha trajetória", sub: `${ready + drafts} de 7 iniciados`, icon: BookOpen, run: () => onTab("trajectory") },
+          { label: "Currículos", sub: "Cinco modelos prontos", icon: FileText, run: () => navigate({ to: "/curriculos" }) },
+          { label: "Comunidade", sub: "Comunicados da ESENTORA", icon: Users, run: () => navigate({ to: "/comunidade" }) },
+          { label: "Suporte", sub: data.tickets.length ? `${data.tickets.length} conversa(s)` : "Fale com a equipe", icon: LifeBuoy, run: () => onTab("support") },
+        ].map((t) => (
+          <button key={t.label} type="button" className="ux-tile" onMouseMove={spot} onClick={t.run}>
+            <span className="ux-tile-icon"><t.icon /></span>
+            <span className="ux-tile-switch" aria-hidden="true"><i /></span>
+            <strong>{t.label}</strong><small>{t.sub}</small>
+          </button>
+        ))}
+      </section>
+
+      {/* PRODUCTS */}
+      <section className="ux-w ux-card ux-products" onMouseMove={spot}>
+        <header><div><p className="ux-card-title">Suas soluções</p><p className="ux-card-sub">Uma história. Muitas formas de se apresentar.</p></div>
+          <button type="button" className="ux-pill" onClick={() => onTab("products")}>Ver todas</button></header>
+        <div className="ux-product-grid">
+          {PRODUCTS.map((p) => (
+            <button key={p.id} type="button" className={cn("ux-product", owned.has(p.id) && "is-owned")} onMouseMove={spot} onClick={() => onTab("products")}>
+              <span className="ux-product-mark">{p.name.slice(0, 1)}</span>
+              <strong>{p.name}</strong>
+              <small>{owned.has(p.id) ? "Ativo" : "Conhecer"}</small>
+              <ArrowUpRight className="ux-product-arrow" />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* ACTIVITY */}
+      <section className="ux-w ux-card ux-activity" onMouseMove={spot}>
+        <header><p className="ux-card-title">Por aqui</p><Sparkles className="ux-card-icon" /></header>
+        {activity.length ? (
+          <ul>{activity.map((a) => (
+            <li key={a.id}><button type="button" onClick={() => onTab(a.tab)}>
+              <span className="ux-act-icon"><a.icon /></span>
+              <span className="ux-act-text"><strong>{a.title}</strong><small>{a.tag} · {new Date(a.date).toLocaleDateString("pt-BR")}</small></span>
+              <ArrowRight />
+            </button></li>
+          ))}</ul>
+        ) : (
+          <div className="ux-act-empty"><p>Quando sua história ganhar um novo capítulo, as novidades aparecem aqui.</p></div>
+        )}
+        <button type="button" className="ux-btn-soft" onClick={() => onTab("support")}><LifeBuoy /> Conversar com a ESENTORA</button>
+      </section>
+    </div>
+  );
 }
