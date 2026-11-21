@@ -960,3 +960,307 @@
 @keyframes mc-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (max-width: 640px) { .member-space .member-page-heading { margin:-20px -16px 24px; padding:40px 20px 32px; } .member-space .member-page-heading::before { display:none; } .member-space .member-page-heading h1 { font-size:36px; } }
 @media (prefers-reduced-motion: reduce) { .member-space .member-page-heading > *, .member-space .member-page-heading::after, .member-space .member-page-heading::before, .member-space .member-page-content > * { animation:none !important; } .member-space .member-page-content .bg-card:hover { transform:none; } }
+
+/* ===================== ESENTORA ULTRA — member area (rebuilt) ===================== */
+.ux-app {
+  --ux-bg: color-mix(in oklab, var(--deep) 22%, var(--background));
+  --ux-panel: color-mix(in oklab, var(--card) 72%, transparent);
+  --ux-line: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --ux-glow: color-mix(in oklab, var(--aqua) 55%, transparent);
+  --ux-night: color-mix(in oklab, var(--deep) 70%, black);
+  position: relative; min-height: 100vh; color: var(--foreground);
+  background: var(--ux-bg); font-family: Manrope, system-ui, sans-serif; overflow-x: clip;
+}
+.dark .ux-app { --ux-bg: color-mix(in oklab, var(--deep) 30%, black); --ux-panel: color-mix(in oklab, var(--deep) 40%, black 40%); }
+.ux-atmosphere { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.ux-atmosphere span { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; animation: ux-drift 22s ease-in-out infinite alternate; }
+.ux-atmosphere span:nth-child(1) { width: 46vw; height: 46vw; left: -10vw; top: -14vw; background: color-mix(in oklab, var(--aqua) 40%, transparent); }
+.ux-atmosphere span:nth-child(2) { width: 38vw; height: 38vw; right: -8vw; top: 20vh; background: color-mix(in oklab, var(--deep) 70%, transparent); animation-duration: 28s; }
+.ux-atmosphere span:nth-child(3) { width: 30vw; height: 30vw; left: 30vw; bottom: -12vw; background: color-mix(in oklab, var(--peach) 22%, transparent); animation-duration: 34s; }
+@keyframes ux-drift { to { transform: translate3d(6vw, 4vh, 0) scale(1.12); } }
+
+/* Sidebar */
+.ux-sidebar { position: fixed; z-index: 40; top: 14px; bottom: 14px; left: 14px; width: 264px; display: flex; flex-direction: column;
+  border-radius: 28px; color: var(--deep-foreground); overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--deep) 92%, black), var(--ux-night));
+  border: 1px solid color-mix(in oklab, var(--aqua) 18%, transparent);
+  box-shadow: 0 30px 80px -30px color-mix(in oklab, var(--deep) 80%, black), inset 0 1px 0 color-mix(in oklab, white 10%, transparent);
+  transition: width .35s cubic-bezier(.2,.8,.2,1), transform .35s; }
+.ux-sidebar::before { content: ""; position: absolute; inset: -40% -60% auto auto; width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--aqua) 35%, transparent), transparent 70%); pointer-events: none; }
+.ux-app.is-mini .ux-sidebar { width: 84px; }
+.ux-sidebar-head { position: relative; display: flex; align-items: center; justify-content: space-between; height: 88px; padding: 0 24px; }
+.ux-brand-mini { font-size: 22px; font-weight: 700; color: var(--aqua); }
+.ux-nav { position: relative; flex: 1; overflow-y: auto; padding: 4px 14px; display: grid; gap: 18px; align-content: start; }
+.ux-nav-group { display: grid; gap: 4px; }
+.ux-nav-title { padding: 0 12px 6px; font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: color-mix(in oklab, var(--deep-muted) 70%, transparent); }
+.ux-nav-item { position: relative; display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 10px; border-radius: 16px; width: 100%;
+  color: color-mix(in oklab, var(--deep-foreground) 72%, transparent); font-size: 14px; font-weight: 600; text-align: left; transition: color .25s, background .25s, transform .25s; }
+.ux-nav-item:hover { color: var(--deep-foreground); background: color-mix(in oklab, white 6%, transparent); transform: translateX(2px); }
+.ux-nav-item.is-active { color: var(--deep-foreground);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--aqua) 30%, transparent), color-mix(in oklab, var(--aqua) 4%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--aqua) 30%, transparent), 0 10px 30px -12px var(--ux-glow); }
+.ux-nav-item.is-active::before { content: ""; position: absolute; left: -14px; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--aqua); box-shadow: 0 0 14px var(--aqua); }
+.ux-nav-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 11px; flex-shrink: 0; background: color-mix(in oklab, white 5%, transparent); }
+.ux-nav-item.is-active .ux-nav-icon { background: var(--aqua); color: var(--deep); box-shadow: 0 0 18px var(--ux-glow); }
+.ux-nav-icon svg { width: 16px; height: 16px; }
+.ux-nav-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ux-nav-badge { min-width: 22px; padding: 0 7px; border-radius: 99px; background: var(--peach); color: var(--deep); font-size: 11px; font-weight: 800; text-align: center; line-height: 20px; }
+.ux-sidebar-card { position: relative; margin: 12px 16px; padding: 20px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--aqua) 18%, transparent), color-mix(in oklab, white 3%, transparent));
+  border: 1px solid color-mix(in oklab, var(--aqua) 22%, transparent); }
+.ux-sidebar-orb { position: absolute; right: -30px; bottom: -40px; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--aqua), color-mix(in oklab, var(--aqua) 0%, transparent) 70%); opacity: .6; animation: ux-breathe 5s ease-in-out infinite; }
+@keyframes ux-breathe { 50% { transform: scale(1.15); opacity: .9; } }
+.ux-sidebar-card-kicker { font-size: 10px; letter-spacing: .24em; font-weight: 700; color: var(--aqua); }
+.ux-sidebar-card-title { position: relative; margin-top: 8px; font-family: "Instrument Serif", serif; font-size: 22px; line-height: 1.1; }
+.ux-sidebar-card-title em { color: var(--aqua); }
+.ux-sidebar-card-link { position: relative; display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--aqua); }
+.ux-sidebar-card-link svg { width: 14px; height: 14px; transition: transform .25s; }
+.ux-sidebar-card-link:hover svg { transform: translateX(3px); }
+.ux-sidebar-foot { position: relative; padding: 10px 14px 14px; border-top: 1px solid color-mix(in oklab, white 8%, transparent); display: grid; gap: 4px; }
+.ux-collapse { justify-content: center; align-items: center; height: 34px; border-radius: 12px; color: color-mix(in oklab, var(--deep-foreground) 60%, transparent); }
+.ux-collapse:hover { background: color-mix(in oklab, white 6%, transparent); color: var(--deep-foreground); }
+.ux-collapse svg { width: 16px; height: 16px; }
+.ux-scrim { position: fixed; inset: 0; z-index: 35; background: color-mix(in oklab, var(--deep) 60%, transparent); backdrop-filter: blur(4px); }
+@media (max-width: 1023px) { .ux-sidebar { transform: translateX(calc(-100% - 20px)); width: 272px !important; } .ux-sidebar.is-open { transform: none; } }
+
+/* Stage + topbar */
+.ux-stage { position: relative; z-index: 1; min-width: 0; padding-left: 292px; transition: padding .35s cubic-bezier(.2,.8,.2,1); }
+.ux-app.is-mini .ux-stage { padding-left: 112px; }
+@media (max-width: 1023px) { .ux-stage, .ux-app.is-mini .ux-stage { padding-left: 0; } }
+.ux-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 18px 28px 14px; }
+.ux-topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--ux-bg) 30%, transparent); backdrop-filter: blur(10px); mask: linear-gradient(180deg, black 60%, transparent); }
+.ux-greet p { font-size: 12px; color: var(--muted-foreground); }
+.ux-greet strong { font-family: "Instrument Serif", serif; font-size: 26px; font-weight: 400; line-height: 1; }
+.ux-search { position: relative; flex: 1; max-width: 460px; margin-left: auto; }
+.ux-search input { width: 100%; height: 48px; padding: 0 70px 0 46px; border-radius: 99px; font-size: 14px; outline: none; color: inherit;
+  background: var(--ux-panel); border: 1px solid var(--ux-line); backdrop-filter: blur(18px); transition: border-color .25s, box-shadow .25s; }
+.ux-search input:focus { border-color: var(--aqua); box-shadow: 0 0 0 4px color-mix(in oklab, var(--aqua) 18%, transparent); }
+.ux-search-icon { position: absolute; left: 18px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--muted-foreground); }
+.ux-search kbd { position: absolute; right: 12px; top: 50%; translate: 0 -50%; display: flex; align-items: center; gap: 2px; padding: 3px 8px; border-radius: 8px; font-size: 11px; color: var(--muted-foreground); border: 1px solid var(--ux-line); }
+.ux-search kbd svg { width: 11px; height: 11px; }
+.ux-search-results { position: absolute; inset: 56px 0 auto; padding: 6px; border-radius: 20px; background: var(--popover); border: 1px solid var(--ux-line); box-shadow: 0 30px 60px -20px color-mix(in oklab, var(--deep) 50%, transparent); animation: ux-pop .25s ease-out; }
+.ux-search-results button { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 14px; font-size: 14px; }
+.ux-search-results button:hover { background: color-mix(in oklab, var(--aqua) 14%, transparent); }
+.ux-search-results svg { width: 14px; height: 14px; }
+@keyframes ux-pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.ux-top-actions { display: flex; align-items: center; gap: 8px; }
+.ux-icon-btn { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+  background: var(--ux-panel); border: 1px solid var(--ux-line); backdrop-filter: blur(18px); transition: transform .25s, border-color .25s; }
+.ux-sidebar .ux-icon-btn { background: transparent; color: var(--deep-foreground); }
+.ux-icon-btn:hover { transform: translateY(-2px); border-color: var(--aqua); }
+.ux-icon-btn svg { width: 18px; height: 18px; }
+.ux-dot-badge { position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: var(--peach); color: var(--deep); font-size: 10px; font-weight: 800; line-height: 18px; box-shadow: 0 0 0 3px var(--ux-bg); }
+.ux-profile { display: flex; align-items: center; gap: 10px; padding: 4px 16px 4px 4px; border-radius: 99px; background: var(--ux-panel); border: 1px solid var(--ux-line); backdrop-filter: blur(18px); transition: border-color .25s; }
+.ux-profile:hover { border-color: var(--aqua); }
+.ux-profile img, .ux-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--aqua); }
+.ux-avatar { display: grid; place-items: center; background: var(--deep); color: var(--aqua); font-size: 12px; font-weight: 700; }
+.ux-profile-text { display: grid; text-align: left; line-height: 1.2; }
+.ux-profile-text strong { font-size: 13px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ux-profile-text small { font-size: 11px; color: var(--aqua-ink); }
+.ux-pill-link { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; padding: 10px 16px; border-radius: 99px; border: 1px solid var(--ux-line); }
+.ux-pill-link svg { width: 14px; height: 14px; }
+@media (max-width: 767px) { .ux-greet, .ux-profile-text, .ux-search kbd { display: none; } .ux-topbar { padding: 14px 16px; gap: 10px; } .ux-search input { padding-right: 16px; } }
+
+.ux-main { max-width: 1520px; margin: 0 auto; padding: 8px 28px 48px; }
+@media (max-width: 767px) { .ux-main { padding: 4px 16px 40px; } }
+.ux-page-head { position: relative; margin-bottom: 28px; padding: 32px 36px; border-radius: 30px; overflow: hidden; color: var(--deep-foreground);
+  background: radial-gradient(120% 140% at 100% 0%, color-mix(in oklab, var(--aqua) 40%, transparent), transparent 55%), linear-gradient(135deg, var(--deep), var(--ux-night));
+  border: 1px solid color-mix(in oklab, var(--aqua) 20%, transparent); animation: ux-rise .6s cubic-bezier(.2,.8,.2,1); }
+.ux-page-head h1 { font-family: "Instrument Serif", serif; font-size: clamp(34px, 4vw, 54px); line-height: 1.02; }
+.ux-page-sub { margin-top: 10px; max-width: 640px; font-size: 14px; color: color-mix(in oklab, var(--deep-foreground) 75%, transparent); }
+.ux-kicker { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--aqua); }
+.ux-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--aqua); box-shadow: 0 0 0 0 var(--ux-glow); animation: ux-ping 2.4s infinite; flex-shrink: 0; }
+@keyframes ux-ping { 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.ux-page-content { animation: ux-rise .5s .08s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ux-rise { from { opacity: 0; transform: translateY(16px); } }
+
+/* Dashboard grid */
+.ux-dash { display: grid; gap: 18px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.ux-hero { grid-column: span 8; } .ux-gauge { grid-column: span 4; }
+.ux-graph { grid-column: span 7; } .ux-peak { grid-column: span 5; }
+.ux-tiles { grid-column: span 12; } .ux-products { grid-column: span 8; } .ux-activity { grid-column: span 4; }
+@media (max-width: 1279px) { .ux-hero, .ux-graph, .ux-products { grid-column: span 12; } .ux-gauge, .ux-peak, .ux-activity { grid-column: span 6; } }
+@media (max-width: 767px) { .ux-dash > * { grid-column: span 12 !important; } }
+
+.ux-card, .ux-hero, .ux-tile, .ux-product { --mx: 50%; --my: 0%; }
+.ux-card { position: relative; padding: 22px; border-radius: 28px; overflow: hidden; background: var(--ux-panel); border: 1px solid var(--ux-line);
+  backdrop-filter: blur(24px) saturate(140%); box-shadow: 0 20px 50px -30px color-mix(in oklab, var(--deep) 60%, transparent); transition: transform .35s, border-color .35s; }
+.ux-card::after, .ux-tile::after, .ux-product::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(360px circle at var(--mx) var(--my), color-mix(in oklab, var(--aqua) 16%, transparent), transparent 60%); }
+.ux-card:hover::after, .ux-tile:hover::after, .ux-product:hover::after, .ux-hero:hover::after { opacity: 1; }
+.ux-card:hover { border-color: color-mix(in oklab, var(--aqua) 35%, transparent); }
+.ux-card > header { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.ux-card-title { font-size: 16px; font-weight: 700; }
+.ux-card-sub { margin-top: 2px; font-size: 12px; color: var(--muted-foreground); }
+.ux-card-icon { width: 18px; height: 18px; color: var(--aqua); }
+.ux-tag { padding: 5px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; color: var(--aqua-ink); background: color-mix(in oklab, var(--aqua) 14%, transparent); border: 1px solid color-mix(in oklab, var(--aqua) 28%, transparent); }
+.ux-pill { padding: 8px 16px; border-radius: 99px; font-size: 12px; font-weight: 700; border: 1px solid var(--ux-line); transition: background .25s, border-color .25s; }
+.ux-pill:hover { border-color: var(--aqua); background: color-mix(in oklab, var(--aqua) 12%, transparent); }
+.ux-round { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--ux-line); transition: transform .3s, background .3s; }
+.ux-round:hover { transform: rotate(45deg); background: var(--aqua); color: var(--deep); }
+.ux-round svg { width: 16px; height: 16px; }
+.ux-stop-a { stop-color: var(--aqua); stop-opacity: .5; } .ux-stop-b { stop-color: var(--aqua); stop-opacity: .9; } .ux-stop-none { stop-color: var(--aqua); stop-opacity: 0; }
+
+/* Hero */
+.ux-hero { position: relative; min-height: 380px; padding: 34px; border-radius: 32px; overflow: hidden; color: var(--deep-foreground);
+  background: var(--ux-night); border: 1px solid color-mix(in oklab, var(--aqua) 22%, transparent); }
+.ux-hero::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .4s; pointer-events: none; background: radial-gradient(420px circle at var(--mx) var(--my), color-mix(in oklab, var(--aqua) 18%, transparent), transparent 60%); }
+.ux-hero-glow { position: absolute; inset: 0; pointer-events: none; }
+.ux-hero-glow i { position: absolute; border-radius: 50%; filter: blur(60px); }
+.ux-hero-glow i:nth-child(1) { width: 520px; height: 520px; right: -160px; bottom: -280px; background: color-mix(in oklab, var(--aqua) 70%, transparent); animation: ux-breathe 8s ease-in-out infinite; }
+.ux-hero-glow i:nth-child(2) { width: 340px; height: 200px; right: 10%; top: -100px; background: color-mix(in oklab, var(--deep) 90%, var(--aqua)); opacity: .8; }
+.ux-hero-glow i:nth-child(3) { width: 240px; height: 240px; left: 40%; bottom: -160px; background: color-mix(in oklab, var(--peach) 45%, transparent); opacity: .5; animation: ux-drift 14s ease-in-out infinite alternate; }
+.ux-hero-grid { position: absolute; inset: 0; opacity: .14; pointer-events: none;
+  background-image: linear-gradient(color-mix(in oklab, white 30%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, white 30%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px; mask: radial-gradient(ellipse at 80% 100%, black, transparent 70%); }
+.ux-hero-body { position: relative; z-index: 1; display: grid; gap: 22px; }
+.ux-hero-id { display: flex; align-items: center; gap: 18px; }
+.ux-hero-photo { position: relative; width: 78px; height: 78px; border-radius: 50%; flex-shrink: 0; padding: 3px;
+  background: conic-gradient(from 0deg, var(--aqua), transparent 40%, var(--aqua) 70%, transparent); animation: ux-spin 8s linear infinite; }
+.ux-hero-photo img, .ux-hero-photo span { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--deep); font-size: 26px; font-weight: 700; color: var(--aqua); animation: ux-spin 8s linear infinite reverse; }
+.ux-hero-photo > svg { position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; padding: 6px; border-radius: 50%; background: var(--aqua); color: var(--deep); animation: ux-spin 8s linear infinite reverse; }
+@keyframes ux-spin { to { transform: rotate(360deg); } }
+.ux-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--aqua);
+  background: color-mix(in oklab, var(--aqua) 12%, transparent); border: 1px solid color-mix(in oklab, var(--aqua) 30%, transparent); }
+.ux-hero h1 { margin-top: 8px; font-family: "Instrument Serif", serif; font-size: clamp(38px, 4.4vw, 60px); line-height: 1; }
+.ux-hero h1 em, .ux-hero h2 em { color: var(--aqua); }
+.ux-hero-meta { margin-top: 6px; font-size: 13px; color: color-mix(in oklab, var(--deep-foreground) 65%, transparent); }
+.ux-hero h2 { font-family: "Instrument Serif", serif; font-size: clamp(22px, 2.2vw, 30px); max-width: 520px; line-height: 1.15; color: color-mix(in oklab, var(--deep-foreground) 85%, transparent); }
+.ux-ask { position: relative; display: flex; align-items: center; max-width: 640px; height: 58px; padding: 0 8px 0 50px; border-radius: 99px;
+  background: color-mix(in oklab, white 7%, transparent); border: 1px solid color-mix(in oklab, white 14%, transparent); backdrop-filter: blur(16px); transition: border-color .3s, box-shadow .3s; }
+.ux-ask:focus-within { border-color: var(--aqua); box-shadow: 0 0 0 5px color-mix(in oklab, var(--aqua) 16%, transparent), 0 0 40px -6px var(--ux-glow); }
+.ux-ask-icon { position: absolute; left: 18px; width: 18px; height: 18px; color: var(--aqua); }
+.ux-ask input { flex: 1; min-width: 0; background: transparent; outline: none; font-size: 14px; color: var(--deep-foreground); }
+.ux-ask input::placeholder { color: color-mix(in oklab, var(--deep-foreground) 50%, transparent); }
+.ux-ask-mic { display: grid; place-items: center; width: 38px; color: color-mix(in oklab, var(--deep-foreground) 50%, transparent); } .ux-ask-mic svg { width: 16px; height: 16px; }
+.ux-ask button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--aqua); color: var(--deep); transition: transform .25s, box-shadow .25s; }
+.ux-ask button:hover { transform: scale(1.08); box-shadow: 0 0 24px var(--ux-glow); } .ux-ask button svg { width: 16px; height: 16px; }
+.ux-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ux-btn-primary, .ux-btn-ghost, .ux-btn-soft { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 99px; font-size: 14px; font-weight: 700; transition: transform .25s, box-shadow .25s, background .25s; }
+.ux-btn-primary { background: var(--peach); color: var(--deep); box-shadow: 0 12px 30px -12px color-mix(in oklab, var(--peach) 80%, transparent); }
+.ux-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -12px color-mix(in oklab, var(--peach) 90%, transparent); }
+.ux-btn-ghost { color: var(--deep-foreground); border: 1px solid color-mix(in oklab, white 20%, transparent); }
+.ux-btn-ghost:hover { background: color-mix(in oklab, white 8%, transparent); }
+.ux-btn-primary svg, .ux-btn-ghost svg, .ux-btn-soft svg { width: 16px; height: 16px; }
+@media (max-width: 767px) { .ux-hero { padding: 24px; min-height: 0; } .ux-hero-photo { width: 62px; height: 62px; } }
+
+/* Gauge */
+.ux-gauge { display: flex; flex-direction: column; }
+.ux-gauge-wrap { position: relative; margin: 6px auto 0; width: 100%; max-width: 280px; }
+.ux-gauge-wrap svg { width: 100%; overflow: visible; }
+.ux-gauge-track { fill: none; stroke: var(--ux-line); stroke-width: 14; stroke-linecap: round; }
+.ux-gauge-arc { fill: none; stroke: var(--aqua); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+.ux-gauge-blur { opacity: .7; stroke-width: 18; }
+.ux-gauge-center { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; }
+.ux-gauge-center strong { font-family: "Instrument Serif", serif; font-size: 56px; font-weight: 400; line-height: 1; }
+.ux-gauge-center small { font-size: 22px; color: var(--muted-foreground); }
+.ux-gauge-center span { display: block; font-size: 12px; color: var(--muted-foreground); }
+.ux-gauge-note { margin-top: 14px; text-align: center; font-size: 13px; color: var(--muted-foreground); } .ux-gauge-note b { color: var(--foreground); }
+.ux-segments { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: auto; padding-top: 18px; }
+.ux-segments span { height: 8px; border-radius: 99px; background: var(--ux-line); }
+.ux-segments .is-rascunho { background: color-mix(in oklab, var(--aqua) 45%, transparent); }
+.ux-segments .is-completo { background: var(--aqua); box-shadow: 0 0 12px var(--ux-glow); }
+
+/* Constellation */
+.ux-graph { background: var(--ux-night); color: var(--deep-foreground); border-color: color-mix(in oklab, var(--aqua) 18%, transparent); }
+.ux-graph .ux-card-sub { color: color-mix(in oklab, var(--deep-foreground) 60%, transparent); }
+.ux-graph .ux-round { border-color: color-mix(in oklab, white 16%, transparent); }
+.ux-graph-stage { position: relative; aspect-ratio: 560 / 360; }
+.ux-graph-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ux-graph-halo { fill: color-mix(in oklab, var(--aqua) 6%, transparent); stroke: color-mix(in oklab, var(--aqua) 12%, transparent); }
+.ux-graph-ring { fill: none; stroke: color-mix(in oklab, var(--aqua) 40%, transparent); stroke-dasharray: 2 6; animation: ux-spin 40s linear infinite; transform-origin: 120px 180px; }
+.ux-graph-core { animation: ux-breathe 4s ease-in-out infinite; transform-origin: 120px 180px; }
+.ux-graph-link { fill: none; stroke: color-mix(in oklab, var(--deep-foreground) 18%, transparent); stroke-width: 1.4; stroke-dasharray: 400; stroke-dashoffset: 0; transition: stroke .3s, stroke-width .3s; }
+.ux-graph-link.is-rascunho { stroke: color-mix(in oklab, var(--aqua) 50%, transparent); }
+.ux-graph-link.is-completo { stroke: var(--aqua); filter: drop-shadow(0 0 4px var(--aqua)); }
+.ux-graph-link.is-hot { stroke: var(--peach); stroke-width: 2.4; }
+.ux-graph-center { position: absolute; translate: -50% -50%; width: 17%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--aqua), 0 0 40px var(--ux-glow); }
+.ux-graph-center img, .ux-graph-center span { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; background: var(--deep); color: var(--aqua); font-size: 26px; font-weight: 700; }
+.ux-node { position: absolute; translate: 0 -50%; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  color: var(--deep-foreground); background: color-mix(in oklab, var(--deep) 75%, black); border: 1px solid color-mix(in oklab, white 12%, transparent); transition: transform .25s, border-color .25s, box-shadow .25s; }
+.ux-node small { font-weight: 500; font-size: 10px; color: color-mix(in oklab, var(--deep-foreground) 55%, transparent); }
+.ux-node i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in oklab, var(--deep-foreground) 30%, transparent); }
+.ux-node.is-rascunho i { background: color-mix(in oklab, var(--aqua) 60%, transparent); }
+.ux-node.is-completo i { background: var(--aqua); box-shadow: 0 0 10px var(--aqua); }
+.ux-node:hover, .ux-node:focus-visible { transform: translateX(4px) scale(1.04); border-color: var(--peach); box-shadow: 0 0 24px -4px color-mix(in oklab, var(--peach) 60%, transparent); outline: none; }
+@media (max-width: 640px) { .ux-node small { display: none; } .ux-node { font-size: 10px; padding: 4px 8px 4px 6px; } }
+
+/* Peak curve */
+.ux-peak { background: var(--ux-night); color: var(--deep-foreground); border-color: color-mix(in oklab, var(--aqua) 18%, transparent); min-height: 330px; }
+.ux-peak .ux-card-sub { color: color-mix(in oklab, var(--deep-foreground) 60%, transparent); }
+.ux-peak-field { position: absolute; inset: 0; pointer-events: none; }
+.ux-peak-field i { position: absolute; border-radius: 50%; filter: blur(50px); }
+.ux-peak-field i:nth-child(1) { width: 70%; height: 60%; left: 40%; top: -20%; background: color-mix(in oklab, var(--aqua) 45%, transparent); }
+.ux-peak-field i:nth-child(2) { width: 90%; height: 50%; left: -20%; bottom: -30%; background: color-mix(in oklab, var(--aqua) 30%, transparent); }
+.ux-peak-field i:nth-child(3) { width: 60%; height: 60%; left: 20%; top: 25%; background: black; opacity: .5; }
+.ux-peak-read { text-align: right; line-height: 1.1; }
+.ux-peak-read small { font-size: 11px; color: color-mix(in oklab, var(--deep-foreground) 55%, transparent); }
+.ux-peak-read strong { display: block; font-family: "Instrument Serif", serif; font-size: 40px; font-weight: 400; color: var(--aqua); }
+.ux-peak-read span { font-size: 11px; color: color-mix(in oklab, var(--deep-foreground) 55%, transparent); }
+.ux-peak-chart { position: relative; z-index: 1; height: 220px; }
+.ux-peak-chart svg { position: absolute; inset: 0 0 22px; width: 100%; height: calc(100% - 22px); overflow: visible; }
+.ux-peak-gridline { stroke: color-mix(in oklab, white 8%, transparent); stroke-dasharray: 3 6; }
+.ux-curve-area { opacity: .35; }
+.ux-curve-line { fill: none; stroke: var(--aqua); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1600; filter: drop-shadow(0 0 8px var(--aqua)); }
+.ux-peak-guide { stroke: color-mix(in oklab, var(--deep-foreground) 40%, transparent); stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.ux-peak-dot { position: absolute; z-index: 2; width: 16px; height: 16px; translate: -50% calc(-50% - 11px * 0); margin-top: calc(-22px * (1 - 0)); border-radius: 50%; background: var(--deep-foreground); box-shadow: 0 0 0 4px var(--aqua), 0 0 24px var(--aqua); transition: left .25s, top .25s; pointer-events: none; }
+.ux-peak-chart .ux-peak-dot { margin-top: 0; top: 0; }
+.ux-peak-hits { position: absolute; inset: 0 0 22px; display: flex; z-index: 3; } .ux-peak-hits button { flex: 1; }
+.ux-peak-axis { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; font-size: 10px; color: color-mix(in oklab, var(--deep-foreground) 50%, transparent); }
+.ux-peak-empty { position: relative; z-index: 1; text-align: center; padding-top: 8px; }
+.ux-peak-empty svg { width: 100%; height: 90px; }
+.ux-curve-dashed { fill: none; stroke: color-mix(in oklab, var(--aqua) 60%, transparent); stroke-width: 2; stroke-dasharray: 4 8; vector-effect: non-scaling-stroke; animation: ux-dash 6s linear infinite; }
+@keyframes ux-dash { to { stroke-dashoffset: -120; } }
+.ux-display { font-family: "Instrument Serif", serif; font-size: 30px; }
+.ux-peak-empty p:not(.ux-display) { margin: 6px auto 0; max-width: 340px; font-size: 13px; color: color-mix(in oklab, var(--deep-foreground) 65%, transparent); }
+.ux-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--aqua); }
+.ux-link svg { width: 14px; height: 14px; transition: transform .25s; } .ux-link:hover svg { transform: translateX(3px); }
+
+/* Tiles */
+.ux-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 1023px) { .ux-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ux-tile { position: relative; display: grid; gap: 4px; padding: 20px; min-height: 150px; border-radius: 24px; text-align: left; overflow: hidden; align-content: end;
+  background: var(--ux-panel); border: 1px solid var(--ux-line); backdrop-filter: blur(20px); transition: transform .3s, border-color .3s; }
+.ux-tile:hover { transform: translateY(-4px); border-color: color-mix(in oklab, var(--aqua) 40%, transparent); }
+.ux-tile-icon { position: absolute; top: 18px; left: 18px; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: color-mix(in oklab, var(--aqua) 16%, transparent); color: var(--aqua-ink); transition: background .3s, color .3s, box-shadow .3s; }
+.ux-tile:hover .ux-tile-icon { background: var(--aqua); color: var(--deep); box-shadow: 0 0 24px var(--ux-glow); }
+.ux-tile-icon svg { width: 20px; height: 20px; }
+.ux-tile-switch { position: absolute; top: 24px; right: 18px; width: 42px; height: 24px; border-radius: 99px; background: var(--ux-line); transition: background .3s; }
+.ux-tile-switch i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--card); box-shadow: 0 2px 6px color-mix(in oklab, black 25%, transparent); transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
+.ux-tile:hover .ux-tile-switch { background: var(--aqua); } .ux-tile:hover .ux-tile-switch i { transform: translateX(18px); }
+.ux-tile strong { font-size: 15px; } .ux-tile small { font-size: 12px; color: var(--muted-foreground); }
+
+/* Products */
+.ux-product-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.ux-product { position: relative; display: grid; gap: 2px; padding: 18px; min-height: 130px; border-radius: 20px; text-align: left; align-content: end; overflow: hidden;
+  background: color-mix(in oklab, var(--foreground) 3%, transparent); border: 1px solid var(--ux-line); transition: transform .3s, border-color .3s; }
+.ux-product:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--aqua) 40%, transparent); }
+.ux-product.is-owned { background: linear-gradient(150deg, color-mix(in oklab, var(--aqua) 18%, transparent), transparent); border-color: color-mix(in oklab, var(--aqua) 35%, transparent); }
+.ux-product-mark { position: absolute; top: 12px; left: 16px; font-family: "Instrument Serif", serif; font-size: 40px; line-height: 1; color: color-mix(in oklab, var(--aqua) 70%, var(--foreground)); opacity: .8; }
+.ux-product strong { font-size: 15px; } .ux-product small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted-foreground); }
+.ux-product.is-owned small { color: var(--aqua-ink); }
+.ux-product-arrow { position: absolute; top: 16px; right: 16px; width: 16px; height: 16px; opacity: .4; transition: transform .3s, opacity .3s; }
+.ux-product:hover .ux-product-arrow { opacity: 1; transform: translate(2px, -2px); }
+
+/* Activity */
+.ux-activity { display: flex; flex-direction: column; }
+.ux-activity ul { position: relative; z-index: 1; display: grid; gap: 6px; }
+.ux-activity li button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border-radius: 16px; text-align: left; transition: background .25s; }
+.ux-activity li button:hover { background: color-mix(in oklab, var(--aqua) 10%, transparent); }
+.ux-activity li button > svg { width: 14px; height: 14px; opacity: .5; }
+.ux-act-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; background: color-mix(in oklab, var(--aqua) 14%, transparent); color: var(--aqua-ink); }
+.ux-act-icon svg { width: 16px; height: 16px; }
+.ux-act-text { flex: 1; min-width: 0; display: grid; } .ux-act-text strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ux-act-text small { font-size: 11px; color: var(--muted-foreground); }
+.ux-act-empty { position: relative; z-index: 1; flex: 1; display: grid; place-items: center; padding: 20px; text-align: center; font-size: 13px; color: var(--muted-foreground); border: 1px dashed var(--ux-line); border-radius: 18px; }
+.ux-btn-soft { position: relative; z-index: 1; margin-top: 14px; justify-content: center; background: color-mix(in oklab, var(--aqua) 12%, transparent); color: var(--aqua-ink); }
+.ux-btn-soft:hover { background: var(--aqua); color: var(--deep); }
+
+/* Inner pages inherit glass cards */
+.ux-page-content .rounded-2xl, .ux-page-content .rounded-3xl { backdrop-filter: blur(16px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ux-app *, .ux-app *::before, .ux-app *::after { animation: none !important; transition-duration: .01ms !important; }
+}
