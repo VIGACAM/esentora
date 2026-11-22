@@ -85,16 +85,16 @@ export function MemberOverview({ data, onTab }: { data: Data; onTab: (t: SpaceTa
   const W = 560, H = 360, cx = 120, cy = H / 2;
   const nodes = chapters.map((c, i) => {
     const t = (i / (chapters.length - 1)) * Math.PI * 0.9 - Math.PI * 0.45;
-    return { ...c, x: cx + 300 * Math.cos(t) + 40, y: cy + 160 * Math.sin(t) };
+    return { ...c, x: cx + 250 * Math.cos(t) + 30, y: cy + 160 * Math.sin(t) };
   });
 
   // Curve geometry
   const CWd = 640, CHt = 220;
   const path = curve ? (() => {
     const maxT = curve[curve.length - 1]!.total || 1;
-    const p = curve.map((c, i) => ({ x: (i / (curve.length - 1)) * CWd, y: CHt - 20 - (c.total / maxT) * (CHt - 50), ...c }));
-    let d = `M ${p[0]!.x} ${p[0]!.y}`;
-    for (let i = 1; i < p.length; i++) { const a = p[i - 1]!, b = p[i]!; const mx = (a.x + b.x) / 2; d += ` C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`; }
+    const p = curve.map((c, i) => ({ x: (i / (curve.length - 1)) * CWd, py: CHt - 20 - (c.total / maxT) * (CHt - 50), year: c.y, total: c.total }));
+    let d = `M ${p[0]!.x} ${p[0]!.py}`;
+    for (let i = 1; i < p.length; i++) { const a = p[i - 1]!, b = p[i]!; const mx = (a.x + b.x) / 2; d += ` C ${mx} ${a.py}, ${mx} ${b.py}, ${b.x} ${b.py}`; }
     return { d, p };
   })() : null;
   const active = path && peak !== null ? path.p[peak] : path?.p[path.p.length - 1];
@@ -189,7 +189,7 @@ export function MemberOverview({ data, onTab }: { data: Data; onTab: (t: SpaceTa
       <section className="ux-w ux-card ux-peak" onMouseMove={spot}>
         <div className="ux-peak-field" aria-hidden="true"><i /><i /><i /></div>
         <header><div><p className="ux-card-title">Curva da sua trajetória</p><p className="ux-card-sub">Marcos registrados ao longo dos anos</p></div>
-          {active && <div className="ux-peak-read"><small>{active.y}</small><strong>{active.total}</strong><span>marcos acumulados</span></div>}</header>
+          {active && <div className="ux-peak-read"><small>{active.year}</small><strong>{active.total}</strong><span>marcos acumulados</span></div>}</header>
         {path ? (
           <div className="ux-peak-chart" onMouseLeave={() => setPeak(null)}>
             <svg viewBox={`0 0 ${CWd} ${CHt}`} preserveAspectRatio="none" aria-hidden="true">
@@ -197,11 +197,11 @@ export function MemberOverview({ data, onTab }: { data: Data; onTab: (t: SpaceTa
               {[0.25, 0.5, 0.75].map((g) => <line key={g} x1="0" x2={CWd} y1={CHt * g} y2={CHt * g} className="ux-peak-gridline" />)}
               <path d={`${path.d} L ${CWd} ${CHt} L 0 ${CHt} Z`} fill="url(#uxarea)" className="ux-curve-area" />
               <path d={path.d} className="ux-curve-line" />
-              {active && <line x1={active.x} x2={active.x} y1={active.y > 0 ? active.y : 0} y2={CHt} className="ux-peak-guide" />}
+              {active && <line x1={active.x} x2={active.x} y1={active.py} y2={CHt} className="ux-peak-guide" />}
             </svg>
-            {active && <span className="ux-peak-dot" style={{ left: `${(active.x / CWd) * 100}%`, top: `${(active.y / CHt) * 100}%` }} />}
-            <div className="ux-peak-hits">{path.p.map((pt, i) => <button key={pt.y} type="button" aria-label={`${pt.y}: ${pt.total} marcos`} onMouseEnter={() => setPeak(i)} onFocus={() => setPeak(i)} />)}</div>
-            <div className="ux-peak-axis">{path.p.filter((_, i, a) => a.length <= 8 || i % Math.ceil(a.length / 8) === 0).map((pt) => <span key={pt.y}>{pt.y}</span>)}</div>
+            {active && <span className="ux-peak-dot" style={{ left: `${(active.x / CWd) * 100}%`, top: `calc((100% - 22px) * ${active.py / CHt})` }} />}
+            <div className="ux-peak-hits">{path.p.map((pt, i) => <button key={pt.year} type="button" aria-label={`${pt.year}: ${pt.total} marcos`} onMouseEnter={() => setPeak(i)} onFocus={() => setPeak(i)} />)}</div>
+            <div className="ux-peak-axis">{path.p.filter((_, i, a) => a.length <= 8 || i % Math.ceil(a.length / 8) === 0).map((pt) => <span key={pt.year}>{pt.year}</span>)}</div>
           </div>
         ) : (
           <div className="ux-peak-empty">

@@ -84,7 +84,7 @@ export function SpaceShell({
   const first = (member?.name || "").split(" ")[0];
 
   const NavItem = ({ active, icon: Icon, label, badge, onClick, to }: {
-    active?: boolean; icon: typeof Home; label: string; badge?: number; onClick?: () => void; to?: "/comunidade" | "/curriculos" | "/admin" | "/membros";
+    active?: boolean | undefined; icon: typeof Home; label: string; badge?: number | undefined; onClick?: (() => void) | undefined; to?: "/comunidade" | "/curriculos" | "/admin" | "/membros";
   }) => {
     const inner = (
       <>
@@ -108,7 +108,7 @@ export function SpaceShell({
           <Link to="/" aria-label="ESENTORA início" className="ux-brand">
             {mini ? <span className="ux-brand-mini">E</span> : <Logo tone="onDeep" />}
           </Link>
-          <button type="button" className="ux-icon-btn lg:hidden" onClick={() => setOpen(false)} aria-label="Fechar navegação"><X /></button>
+          <button type="button" className="ux-icon-btn ux-menu-only" onClick={() => setOpen(false)} aria-label="Fechar navegação"><X /></button>
         </div>
 
         <nav className="ux-nav" aria-label={admin ? "Administração" : "Área de membros"}>
@@ -144,7 +144,7 @@ export function SpaceShell({
 
         <div className="ux-sidebar-foot">
           <NavItem icon={LogOut} label="Sair da conta" onClick={logout} />
-          <button type="button" className="ux-collapse hidden lg:flex" onClick={() => setMini((v) => !v)} aria-label={mini ? "Expandir navegação" : "Recolher navegação"}>
+          <button type="button" className="ux-collapse ux-desk-only" onClick={() => setMini((v) => !v)} aria-label={mini ? "Expandir navegação" : "Recolher navegação"}>
             {mini ? <ChevronRight /> : <ChevronLeft />}
           </button>
         </div>
@@ -153,7 +153,7 @@ export function SpaceShell({
 
       <div className="ux-stage">
         <header className="ux-topbar">
-          <button type="button" className="ux-icon-btn lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir navegação"><Menu /></button>
+          <button type="button" className="ux-icon-btn ux-menu-only" onClick={() => setOpen(true)} aria-label="Abrir navegação"><Menu /></button>
           <div className="ux-greet">
             {member && first ? <><p>Bem-vindo de volta,</p><strong>{first}</strong></> : <><p>ESENTORA</p><strong>{admin ? "Central" : "Seu espaço"}</strong></>}
           </div>
