@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { SpaceShell, type SpaceTab } from "@/components/ecosystem/shell";
+import { GlassPanel, QuietState } from "@/components/ecosystem/workbench";
 import { MemberOverview } from "@/components/ecosystem/member-overview";
 import { TrajetoriaPage } from "@/components/trajetoria/trajetoria-page";
 import { Button } from "@/components/ui/button";
@@ -462,9 +463,9 @@ function SupportPanel({ tickets }: { tickets: Space["tickets"] }) {
     onError: (e) => toast.error(e.message),
   });
   return (
-    <div className="member-support-layout grid gap-10 lg:grid-cols-2">
-      <section>
-        <h2 className="mb-5 font-display text-2xl">Nova conversa</h2>
+    <div className="atelier-support-layout">
+      <GlassPanel title="Como podemos ajudar?" eyebrow="Atendimento ESENTORA" className="atelier-support-compose">
+        <p className="atelier-caption mb-6">Uma conversa privada com nossa equipe. Escolha o assunto e conte o que precisa.</p>
         <form
           className="space-y-4"
           onSubmit={(e) => {
@@ -512,19 +513,14 @@ function SupportPanel({ tickets }: { tickets: Space["tickets"] }) {
             {create.isPending ? "Enviando…" : "Abrir solicitação"}
           </Button>
         </form>
-      </section>
-      <section>
-        <h2 className="mb-5 font-display text-2xl">Suas solicitações</h2>
-        {!tickets.length && (
-          <p className="border-y border-border py-10 text-sm text-muted-foreground">
-            Nenhuma conversa aberta por enquanto.
-          </p>
-        )}
+      </GlassPanel>
+      <GlassPanel title="Suas conversas" eyebrow="Acompanhar atendimento" className="atelier-support-inbox">
+        {!tickets.length && <QuietState title="Estamos por perto.">Suas solicitações e respostas aparecerão aqui.</QuietState>}
         {tickets.map((t) => (
           <Button
             key={t.id}
             variant="ghost"
-            className="mb-2 h-auto w-full justify-between whitespace-normal border-b border-border py-4 text-left"
+            className={`atelier-ticket ${selected === t.id ? "is-active" : ""}`}
             onClick={() => setSelected(t.id)}
           >
             <span>
@@ -534,8 +530,8 @@ function SupportPanel({ tickets }: { tickets: Space["tickets"] }) {
             <ArrowRight />
           </Button>
         ))}
-        {selected && <TicketConversation id={selected} />}
-      </section>
+        {selected && <TicketConversation key={selected} id={selected} />}
+      </GlassPanel>
     </div>
   );
 }
@@ -554,9 +550,11 @@ function TicketConversation({ id }: { id: string }) {
     onError: (e) => toast.error(e.message),
   });
   return (
-    <div className="mt-5 space-y-4">
+    <div className="atelier-conversation space-y-4">
+      {q.isPending && <p className="text-sm text-muted-foreground">Abrindo conversa…</p>}
+      {q.error && <p role="alert">Não foi possível carregar as respostas.</p>}
       {q.data?.map((m) => (
-        <div key={m.id} className="border-l-2 border-aqua pl-4">
+        <div key={m.id} className="atelier-message">
           <p className="whitespace-pre-wrap text-sm">{m.body}</p>
           <p className="mt-2 text-xs text-muted-foreground">
             {new Date(m.created_at).toLocaleString("pt-BR")}
@@ -580,47 +578,19 @@ function TicketConversation({ id }: { id: string }) {
 function Notifications({ rows }: { rows: Space["notifications"] }) {
   const fn = useServerFn(readNotification);
   const qc = useQueryClient();
-  const mark = useMutation({
-    mutationFn: fn,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["member-space"] }),
-  });
-  return (
-    <section>
-      {!rows.length && (
-        <div className="py-12">
-          <Bell className="mb-4 size-8 text-sage" />
-          <h2 className="font-display text-2xl">Tudo em dia.</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Seus avisos aparecerão aqui quando houver uma atualização.
-          </p>
-        </div>
-      )}
-      {rows.map((n) => (
-        <article
-          key={n.id}
-          className="flex flex-wrap items-start justify-between gap-4 border-b border-border py-6"
-        >
-          <div>
-            <h2 className="font-semibold">{n.title}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{n.body}</p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {new Date(n.created_at).toLocaleString("pt-BR")}
-            </p>
-          </div>
-          {!n.read_at ? (
-            <Button variant="outline" size="sm" onClick={() => mark.mutate({ data: { id: n.id } })}>
-              <Check />
-              Marcar como lida
-            </Button>
-          ) : (
-            <span className="text-xs text-muted-foreground">Lida</span>
-          )}
-        </article>
-      ))}
-    </section>
-  );
+  const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
+  const mark = useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: ["member-space"] }), onError: () => toast.error("Não foi possível atualizar o aviso.") });
+  const visible = rows.filter(n => filter === "all" || (filter === "unread" ? !n.read_at : !!n.read_at));
+  return <div className="atelier-notifications">
+    <aside className="atelier-filter-rail"><p className="atelier-eyebrow">Sua caixa de avisos</p>{[{id:"all",label:"Ver todos"},{id:"unread",label:"Ver não lidos"},{id:"read",label:"Ver lidos"}].map(item => <Button key={item.id} variant="ghost" className={filter === item.id ? "is-active" : ""} aria-pressed={filter === item.id} onClick={() => setFilter(item.id as typeof filter)}><Bell />{item.label}</Button>)}<p className="atelier-caption">Atualizações dos seus materiais, atendimentos e da sua conta.</p></aside>
+    <GlassPanel title={filter === "unread" ? "Para você acompanhar" : filter === "read" ? "Avisos já lidos" : "Últimas atualizações"} eyebrow="Notificações ESENTORA">
+      {!visible.length && <QuietState title="Tudo em dia.">Nenhum aviso {filter === "unread" ? "não lido" : filter === "read" ? "lido" : "registrado"} por aqui.</QuietState>}
+      <div className="atelier-notice-stream">{visible.map(n => <article key={n.id} className={`atelier-notice ${n.read_at ? "is-read" : ""}`}><span className="atelier-notice-dot"/><div><time>{new Date(n.created_at).toLocaleString("pt-BR")}</time><h3>{n.title}</h3><p>{n.body}</p>{!n.read_at ? <Button variant="ghost" size="sm" disabled={mark.isPending} onClick={() => mark.mutate({ data: { id: n.id } })}><Check />Marcar como lida</Button> : <span className="atelier-caption">Lida</span>}</div></article>)}</div>
+    </GlassPanel>
+  </div>;
 }
 function SettingsPanel({ profile, photoUrl }: { profile: Profile; photoUrl: string | null }) {
+  const [section, setSection] = useState<"profile" | "security">("profile");
   const photoFn = useServerFn(saveMemberPhoto);
   const qc = useQueryClient();
   const [uploading, setUploading] = useState(false);
@@ -642,9 +612,12 @@ function SettingsPanel({ profile, photoUrl }: { profile: Profile; photoUrl: stri
     }
   }
   return (
-    <div className="member-settings-layout grid gap-12 lg:grid-cols-2">
+    <div className="atelier-settings-layout">
+      <aside className="atelier-filter-rail"><p className="atelier-eyebrow">Minha conta</p><Button variant="ghost" className={section === "profile" ? "is-active" : ""} aria-pressed={section === "profile"} onClick={() => setSection("profile")}><BookOpen />Editar perfil</Button><Button variant="ghost" className={section === "security" ? "is-active" : ""} aria-pressed={section === "security"} onClick={() => setSection("security")}><LockKeyhole />Gerenciar segurança</Button><p className="atelier-caption">Você mantém o controle das suas informações.</p></aside>
+      <GlassPanel title={section === "profile" ? "Sua identidade profissional" : "Proteja seu espaço"} eyebrow={section === "profile" ? "Perfil e objetivos" : "Segurança da conta"}>
       <form
-        className="space-y-5"
+        hidden={section !== "profile"}
+        className="atelier-profile-form space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate({
@@ -659,8 +632,8 @@ function SettingsPanel({ profile, photoUrl }: { profile: Profile; photoUrl: stri
           });
         }}
       >
-        <h2 className="font-display text-2xl">Seus dados e objetivos</h2>
-        <div className="flex items-center gap-4">
+        <div className="atelier-photo-field">
+          {!photoUrl && <span className="atelier-profile-initials">{name.slice(0, 1) || "E"}</span>}
           {photoUrl && (
             <img
               src={photoUrl}
@@ -737,9 +710,9 @@ function SettingsPanel({ profile, photoUrl }: { profile: Profile; photoUrl: stri
         </Label>
         <Button disabled={save.isPending}>Salvar meus dados</Button>
       </form>
-      <div>
-        <form className="space-y-5" onSubmit={change}>
-          <h2 className="font-display text-2xl">Segurança</h2>
+      <div hidden={section !== "security"}>
+        <form className="atelier-security-form space-y-5" onSubmit={change}>
+          <p className="atelier-caption">Atualize sua senha usando a senha atual para confirmar a alteração.</p>
           <Label>
             Senha atual
             <Input
@@ -776,6 +749,7 @@ function SettingsPanel({ profile, photoUrl }: { profile: Profile; photoUrl: stri
           Encerrar outras sessões
         </Button>
       </div>
+      </GlassPanel>
     </div>
   );
 }

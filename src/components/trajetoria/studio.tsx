@@ -112,16 +112,17 @@ export function ResumeStudio({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="atelier-studio space-y-8">
       {/* Gallery */}
       <section>
         <h3 className="mb-3 text-sm font-semibold text-foreground">Escolha o modelo</h3>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-5">
+        <div className="atelier-template-gallery">
           {TEMPLATES.map((t) => {
             const isAllowed = allowed.includes(t.id);
             const isActive = template === t.id && !ats;
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={t.id}
                 type="button"
                 onClick={() => {
@@ -132,11 +133,11 @@ export function ResumeStudio({
                 }}
                 aria-pressed={isActive}
                 className={cn(
-                  "group relative overflow-hidden rounded-2xl border text-left transition",
+                  "atelier-template group",
                   isActive ? "border-aqua ring-2 ring-aqua/40" : "border-border hover:border-aqua/50",
                 )}
               >
-                <div className="pointer-events-none h-40 overflow-hidden bg-white">
+                <div className="atelier-template-paper pointer-events-none">
                   <div style={{ transform: "scale(0.19)", transformOrigin: "top left", width: A4_WIDTH }}>
                     <ResumeDocument template={t.id} story={story} name={name} photoUrl={photo} accent={accent} showPhoto />
                   </div>
@@ -149,7 +150,7 @@ export function ResumeStudio({
                     <LockKeyhole className="size-3.5 text-muted-foreground" />
                   )}
                 </div>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -158,9 +159,9 @@ export function ResumeStudio({
         </p>
       </section>
 
-      <div className="grid gap-8 2xl:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="atelier-studio-layout">
         {/* Options */}
-        <section className="space-y-6 self-start rounded-3xl border border-border bg-card p-5">
+        <section className="atelier-studio-tools space-y-6">
           <div>
             <Label className="text-xs font-semibold uppercase text-muted-foreground">Cor de destaque</Label>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -263,7 +264,7 @@ export function ResumeStudio({
               </Button>
             </div>
           </div>
-          <div className="overflow-auto rounded-2xl border border-border bg-secondary/50 p-4 sm:p-8">
+          <div className="atelier-document-preview">
             {locked ? (
               <LockedPreview template={template} story={story} name={name} accent={accent} />
             ) : (
@@ -295,7 +296,8 @@ export function ResumeStudio({
 }
 
 function LockedPreview({ template, story, name, accent }: { template: TemplateId; story: Story; name: string; accent: string }) {
-  const t = TEMPLATES.find((x) => x.id === template)!;
+  const t = TEMPLATES.find((x) => x.id === template);
+  if (!t) return null;
   return (
     <div className="relative mx-auto overflow-hidden rounded-lg" style={{ width: A4_WIDTH * 0.5 }}>
       <div className="pointer-events-none opacity-40 blur-[2px]" style={{ transform: "scale(0.5)", transformOrigin: "top left", width: A4_WIDTH }}>

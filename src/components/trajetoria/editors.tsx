@@ -24,7 +24,7 @@ export type EditorProps = {
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   // Wrapping <label> associates the text with the first control inside.
   return (
-    <label className="block">
+    <label className="atelier-field">
       <span className="text-xs font-semibold uppercase text-muted-foreground">{label}</span>
       <div className="mt-1.5">{children}</div>
       {hint && <p className="mt-1 text-[11px] font-normal normal-case text-muted-foreground">{hint}</p>}
@@ -34,43 +34,43 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
 
 function Card({ children, onRemove }: { children: ReactNode; onRemove: () => void }) {
   return (
-    <div className="relative rounded-2xl border border-border bg-card p-5">
+    <div className="atelier-record">
       <Button
         variant="ghost"
         size="icon"
-        className="absolute right-3 top-3 text-muted-foreground hover:text-destructive"
+        className="atelier-record-remove text-muted-foreground hover:text-destructive"
         onClick={onRemove}
         aria-label="Remover registro"
       >
         <Trash2 className="size-4" />
       </Button>
-      <div className="grid gap-4 pr-10">{children}</div>
+      <div className="grid gap-5">{children}</div>
     </div>
   );
 }
 
 function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button variant="outline" className="w-full border-dashed py-6" onClick={onClick}>
+    <Button variant="outline" className="atelier-add-record" onClick={onClick}>
       <Plus className="size-4" /> {label}
     </Button>
   );
 }
 
-const inputCls = "bg-background";
+const inputCls = "atelier-input";
 
 /* ---------- Apresentação ---------- */
 export function SummaryEditor({ story, onChange }: EditorProps) {
   return (
     <div className="space-y-5">
       <Field
-        label="Sua apresentação"
-        hint="Escreva livremente — a IA pode ajudar a organizar depois, sempre com sua revisão."
+        label="Resumo profissional"
+        hint="Descreva sua área, experiência e principais competências em um resumo objetivo."
       >
         <Textarea
-          rows={7}
+          rows={4}
           className={inputCls}
-          placeholder="Ex.: Sou uma pessoa que gosta de resolver problemas e aprender. Comecei trabalhando cedo…"
+          placeholder="Sua área de atuação, o que você faz e quais competências deseja destacar."
           value={story.summary}
           onChange={(e) => onChange({ ...story, summary: e.target.value })}
         />
@@ -104,7 +104,7 @@ export function ExperiencesEditor({ story, onChange }: EditorProps) {
     <div className="space-y-4">
       {story.experiences.map((e, i) => (
         <Card key={e.id} onRemove={() => onChange({ ...story, experiences: story.experiences.filter((x) => x.id !== e.id) })}>
-          <p className="text-xs font-semibold uppercase text-aqua-ink">Capítulo {i + 1}</p>
+          <p className="text-xs font-semibold uppercase text-aqua-ink">Experiência {i + 1}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Empresa ou organização">
               <Input className={inputCls} value={e.company} onChange={(ev) => update(e.id, { company: ev.target.value })} />
@@ -126,8 +126,8 @@ export function ExperiencesEditor({ story, onChange }: EditorProps) {
             </Field>
             <Field label="Localização e modalidade">
               <div className="flex gap-2">
-                <Input className={inputCls} placeholder="Cidade" value={e.location} onChange={(ev) => update(e.id, { location: ev.target.value })} />
-                <Input className={inputCls} placeholder="Presencial, remoto…" value={e.modality} onChange={(ev) => update(e.id, { modality: ev.target.value })} />
+                <Input className={inputCls} aria-label="Cidade da experiência" placeholder="Cidade" value={e.location} onChange={(ev) => update(e.id, { location: ev.target.value })} />
+                <Input className={inputCls} aria-label="Modalidade de trabalho" placeholder="Presencial, remoto…" value={e.modality} onChange={(ev) => update(e.id, { modality: ev.target.value })} />
               </div>
             </Field>
             <Field label="Início">
@@ -233,7 +233,7 @@ export function SkillsEditor({ story, onChange }: EditorProps) {
         O nível é uma autoavaliação sua — não uma certificação nem uma medição objetiva.
       </p>
       {story.skills.map((s) => (
-        <div key={s.id} className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4">
+        <div key={s.id} className="atelier-record atelier-inline-record">
           <label className="block min-w-40 flex-1">
             <span className="text-xs text-muted-foreground">Competência</span>
             <Input className={`mt-1 ${inputCls}`} value={s.name} onChange={(ev) => update(s.id, { name: ev.target.value })} />
@@ -270,7 +270,7 @@ export function LanguagesEditor({ story, onChange }: EditorProps) {
   return (
     <div className="space-y-4">
       {story.languages.map((l) => (
-        <div key={l.id} className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4">
+        <div key={l.id} className="atelier-record atelier-inline-record">
           <label className="block min-w-36 flex-1">
             <span className="text-xs text-muted-foreground">Idioma</span>
             <Input className={`mt-1 ${inputCls}`} value={l.name} onChange={(ev) => update(l.id, { name: ev.target.value })} />
@@ -316,6 +316,7 @@ export function ProjectsEditor({ story, onChange }: EditorProps) {
               <Input className={inputCls} placeholder="Ex.: 2023" value={p.period} onChange={(ev) => update(p.id, { period: ev.target.value })} />
             </Field>
           </div>
+          <div className="grid gap-4 sm:grid-cols-2"><Field label="Sua função no projeto"><Input className={inputCls} value={p.role} onChange={ev => update(p.id, { role: ev.target.value })} /></Field><Field label="Ferramentas utilizadas"><Input className={inputCls} value={p.tools} onChange={ev => update(p.id, { tools: ev.target.value })} /></Field></div>
           <Field label="O que foi" hint="O problema, sua contribuição, o processo e o resultado.">
             <Textarea rows={3} className={inputCls} value={p.description} onChange={(ev) => update(p.id, { description: ev.target.value })} />
           </Field>

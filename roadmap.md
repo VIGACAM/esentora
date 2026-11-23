@@ -1,3 +1,9 @@
+# Reconstrução das telas internas — novembro 2026
+- [ ] Refazer trajetória, notificações, suporte, configurações e comunidade com novos painéis e navegação contextual
+- [ ] Substituir o editor livre de currículos por campos estruturados, prévia e gráfico com dados reais
+- [ ] Reconstruir a Central flutuante e os gráficos operacionais sem mudar permissões ou dados
+- [ ] Verificar salvamento, navegação, celular, movimento reduzido e testes
+
 # Redesenho do painel de membros
 - [x] Reconstruir navegação, início e apresentação de todas as áreas, preservando dados e ações
 - [x] Conferir navegação autenticada entre áreas e currículos, salvamento do perfil, temas claro/escuro, movimento reduzido e celular sem transbordamento; 53 testes aprovados

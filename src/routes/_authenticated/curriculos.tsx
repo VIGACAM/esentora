@@ -7,7 +7,11 @@ import { toast } from "sonner";
 
 import { SpaceShell } from "@/components/ecosystem/shell";
 import { getMemberSpace } from "@/lib/ecosystem.functions";
-import { trajectorySchema, trajectoryText } from "@/lib/ecosystem";
+import { parseStory, storyToText, CHAPTERS, type Story, type ChapterId } from "@/lib/trajetoria/story";
+import { decodeResume, encodeResume } from "@/lib/trajetoria/resume-content";
+import { GlassPanel, ChapterRail, CareerGraph, QuietState } from "@/components/ecosystem/workbench";
+import { SummaryEditor, ExperiencesEditor, EducationEditor, SkillsEditor, LanguagesEditor, ProjectsEditor, ObjectivesEditor } from "@/components/trajetoria/editors";
+import { ResumeStudio } from "@/components/trajetoria/studio";
 import { RegionSwitch } from "@/components/esentora/header";
 import { Logo } from "@/components/esentora/logo";
 import { RegionProvider, useRegion } from "@/components/esentora/region";
@@ -145,12 +149,12 @@ function ResumesPage() {
   return (
     <SpaceShell
       member={space.data ? { name: space.data.profile.name, photoUrl: space.data.photoUrl, unread: space.data.notifications.filter(n => !n.read_at).length, planLabel: premium ? "Membro Premium" : "Membro ESENTORA" } : undefined}
-      title="Seus currículos simples."
+      title="Seu próximo currículo."
       subtitle="Organize, revise e apresente apenas o que faz parte da sua história."
     >
-      <div className="member-resume-workspace mx-auto grid max-w-6xl gap-8 py-4 lg:grid-cols-[280px_1fr]">
-        <aside className="space-y-6">
-          <section className="rounded-lg border border-border bg-card p-5">
+      <div className="atelier-resume-library">
+        <aside className="atelier-library-rail">
+          <section className="atelier-plan">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-foreground">Seu plano</h2>
               <Badge variant={premium ? "default" : "secondary"}>
@@ -180,7 +184,7 @@ function ResumesPage() {
                   {createdThisMonth} de {FREE_RESUMES_PER_MONTH} currículos usados este mês. Sem
                   adaptação para vagas.
                 </p>
-                <div className="rounded-xl bg-secondary p-3 text-foreground">
+                <div className="atelier-plan-upgrade">
                   <p className="font-medium">Premium</p>
                   <p className="text-xs text-muted-foreground">
                     Currículos ilimitados + até {ADAPTATIONS_PER_RESUME} adaptações por currículo.
@@ -241,16 +245,12 @@ function ResumesPage() {
             key={current.id}
             resume={current}
             premium={premium}
-            trajectory={
-              space.data
-                ? trajectoryText(trajectorySchema.parse(space.data.profile.trajectory))
-                : ""
-            }
+            trajectory={parseStory(space.data?.profile.story)}
+            profileName={space.data?.profile.name ?? ""}
+            photoUrl={space.data?.photoUrl ?? null}
           />
         ) : (
-          <div className="grid place-items-center rounded-lg border border-dashed border-border p-12 text-center text-muted-foreground">
-            Crie seu primeiro currículo para começar.
-          </div>
+          <GlassPanel title="Sua presença profissional"><QuietState title="Sua história começa aqui." action={<Button disabled={create.isPending || !canCreateResume(premium, createdThisMonth)} onClick={() => create.mutate()}><Plus /> Criar meu currículo</Button>}>Organize cada experiência em campos próprios e revise seu documento antes de exportar.</QuietState></GlassPanel>
         )}
       </div>
     </SpaceShell>
@@ -260,15 +260,27 @@ function ResumesPage() {
 function ResumeEditor({
   resume,
   premium,
-  trajectory,
+  trajectory, profileName, photoUrl,
 }: {
   resume: Resume;
   premium: boolean;
-  trajectory: string;
+  trajectory: Story;
+  profileName: string;
+  photoUrl: string | null;
 }) {
   const qc = useQueryClient();
   const [title, setTitle] = useState(resume.title);
-  const [content, setContent] = useState(resume.content);
+  const initial = decodeResume(resume.content);
+  const [story, setStory] = useState(initial.story);
+  const [name, setName] = useState(initial.name || profileName);
+  const [legacyText, setLegacyText] = useState(initial.legacyText);
+  const [chapter, setChapter] = useState<ChapterId>("apresentacao");
+  const [preview, setPreview] = useState(false);
+  const [changed, setChanged] = useState(false);
+  const content = changed ? encodeResume(story, name, legacyText) : resume.content;
+  const updateStory = (next: Story) => { setStory(next); setChanged(true); };
+  const editors = { apresentacao: SummaryEditor, experiencias: ExperiencesEditor, formacao: EducationEditor, competencias: SkillsEditor, idiomas: LanguagesEditor, projetos: ProjectsEditor, objetivos: ObjectivesEditor };
+  const Editor = editors[chapter];
   const [jobTitle, setJobTitle] = useState("");
   const [job, setJob] = useState("");
   const adapt = useServerFn(adaptResume);
@@ -276,8 +288,10 @@ function ResumeEditor({
 
   useEffect(() => {
     setTitle(resume.title);
-    setContent(resume.content);
-  }, [resume.title, resume.content]);
+    const loaded = decodeResume(resume.content);
+    setStory(loaded.story); setLegacyText(loaded.legacyText);
+    setName(loaded.name || profileName); setChanged(false);
+  }, [resume.title, resume.content, profileName]);
 
   const adaptations = useQuery({
     queryKey: ["adaptations", resume.id],
@@ -348,7 +362,7 @@ function ResumeEditor({
     pre.style.whiteSpace = "pre-wrap";
     pre.style.fontFamily = "Georgia, serif";
     pre.style.lineHeight = "1.5";
-    pre.textContent = content;
+    pre.textContent = storyToText(story, name);
     w.document.body.append(h, pre);
     w.print();
   }
@@ -358,54 +372,22 @@ function ResumeEditor({
 
   return (
     <div className="space-y-8">
-      <section className="space-y-3">
-        <Input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="text-lg font-semibold"
-          aria-label="Título do currículo"
-        />
-        <Textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          rows={18}
-          placeholder={
-            "Escreva seu currículo: resumo, experiências (cargo, empresa, período, o que fez), formação, habilidades e idiomas."
-          }
-          aria-label="Conteúdo do currículo"
-        />
-        <div className="flex flex-wrap gap-2">
-          {trajectory && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                if (!content.trim() || confirm("Substituir o texto atual pela sua trajetória?"))
-                  setContent(trajectory);
-              }}
-            >
-              Usar minha trajetória
-            </Button>
-          )}
-          <Button onClick={() => save.mutate()} disabled={!dirty || save.isPending}>
-            Salvar
-          </Button>
-          <Button variant="outline" onClick={download}>
-            <Download className="size-4" /> Baixar (.txt)
-          </Button>
-          <Button variant="outline" onClick={print}>
-            <Printer className="size-4" /> Imprimir / PDF
-          </Button>
-          <Button
-            variant="ghost"
-            className="ml-auto text-destructive"
-            onClick={() => confirm("Excluir este currículo?") && remove.mutate()}
-          >
-            <Trash2 className="size-4" /> Excluir
-          </Button>
+      <div className="atelier-document-bar">
+        <div><Label htmlFor="resume-title">Nome do documento</Label><Input id="resume-title" value={title} onChange={e => setTitle(e.target.value)} /></div>
+        <div className="atelier-document-actions"><Button variant="outline" onClick={() => setPreview(!preview)}>{preview ? "Editar informações" : "Ver modelos e exportar"}</Button><Button onClick={() => save.mutate()} disabled={!dirty || save.isPending}>{save.isPending ? "Salvando…" : "Salvar currículo"}</Button><Button variant="ghost" size="icon" aria-label="Excluir currículo" title="Excluir currículo" onClick={() => confirm("Excluir este currículo?") && remove.mutate()}><Trash2 /></Button></div>
+      </div>
+      {preview ? <ResumeStudio story={story} name={name} photoUrl={photoUrl} pro={premium} /> : <>
+        <CareerGraph story={story} />
+        <div className="atelier-edit-layout"><aside className="atelier-edit-rail"><ChapterRail story={story} active={chapter} onSelect={setChapter} /><Button variant="outline" onClick={() => { if (confirm("Usar as informações da sua trajetória neste currículo? O texto antigo continuará disponível para revisão.")) updateStory(trajectory); }}>Usar minha trajetória</Button></aside>
+          <GlassPanel title={CHAPTERS.find(c => c.id === chapter)?.name ?? "Informações"} eyebrow="Preencher · revisar · apresentar" className="atelier-editor">
+            {chapter === "apresentacao" && <label className="atelier-field">Nome completo<Input value={name} onChange={e => { setName(e.target.value); setChanged(true); }} /></label>}
+            <Editor story={story} onChange={updateStory} />
+            <footer className="atelier-editor-footer"><span>Somente informações reais. Você decide o que apresentar.</span><Button variant="outline" onClick={() => { const i = CHAPTERS.findIndex(c => c.id === chapter); const next = CHAPTERS[i + 1]; if (next) setChapter(next.id); else setPreview(true); }}>{chapter === "objetivos" ? "Revisar documento" : "Avançar seção"}<Plus /></Button></footer>
+          </GlassPanel>
         </div>
-      </section>
-
-      <section className="rounded-lg border border-border bg-card p-5">
+        {legacyText && <GlassPanel title="Seu currículo anterior" eyebrow="Fonte preservada"><details><summary>Revisar texto original</summary><Textarea aria-label="Texto original preservado" rows={8} value={legacyText} onChange={e => { setLegacyText(e.target.value); setChanged(true); }} /><p className="atelier-caption">Distribua as informações nos campos acima. O texto original permanece salvo e não é incorporado automaticamente ao novo PDF.</p></details></GlassPanel>}
+      </>}
+      <section className="atelier-panel atelier-adapt">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold text-foreground">
             <Sparkles className="size-4 text-primary" /> Adaptar para uma vaga
@@ -451,7 +433,7 @@ function ResumeEditor({
 
         <div className="mt-6 space-y-4">
           {adaptations.data?.map((a) => (
-            <article key={a.id} className="rounded-xl border border-border p-4">
+            <article key={a.id} className="atelier-suggestion">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-medium text-foreground">
                   {a.job_title || "Vaga sem título"}{" "}

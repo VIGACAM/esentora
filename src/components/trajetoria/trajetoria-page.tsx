@@ -37,7 +37,8 @@ import {
   SkillsEditor,
   SummaryEditor,
 } from "./editors";
-import { ChapterNav, TrajetoriaIntro } from "./journey";
+import { TrajetoriaIntro } from "./journey";
+import { ChapterRail, CareerGraph, GlassPanel } from "@/components/ecosystem/workbench";
 import { QualityPanel } from "./quality";
 import { ResumeStudio } from "./studio";
 import { ApplicationsPanel, VersionsPanel } from "./tracker";
@@ -69,7 +70,7 @@ const EDITORS: Record<ChapterId, ComponentType<{ story: Story; onChange: (s: Sto
 
 export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
   const pro = hasResumePro(premium, grants);
-  const [view, setView] = useState<View>("entrada");
+  const [view, setView] = useState<View>("apresentacao");
   const [story, setStory] = useState<Story>(() => {
     const s = parseStory(profile.story);
     if (!s.contact.email && profile.name) return s;
@@ -119,7 +120,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
   const Editor = isChapter ? EDITORS[view as ChapterId] : null;
 
   return (
-    <div className="member-trajectory space-y-6">
+    <div className="atelier-trajectory space-y-6">
       {/* Status line */}
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
@@ -152,6 +153,8 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
         </span>
       </div>
 
+      <div className="atelier-document-bar"><p className="text-sm text-muted-foreground">Seu currículo, informação por informação.</p><div className="atelier-document-actions"><Button variant="outline" onClick={() => setView(view === "entrada" ? "apresentacao" : "entrada")}>{view === "entrada" ? "Editar minha trajetória" : "Importar currículo"}</Button><Button onClick={() => setView("estudio")}>Ver currículo e exportar</Button></div></div>
+      {view !== "entrada" && <CareerGraph story={story} />}
       {view === "entrada" ? (
         <EntradaView
           story={story}
@@ -164,12 +167,12 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
           }}
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_320px]">
-          <div className="space-y-4">
-            <ChapterNav story={story} active={view} onSelect={(id) => setView(id)} />
+        <div className="atelier-trajectory-layout">
+          <div className="atelier-edit-rail">
+            <ChapterRail story={story} active={view} onSelect={(id) => setView(id)} />
             <div className="space-y-1 border-t border-border pt-4">
               <NavButton icon={LayoutTemplate} label="Estúdio de currículos" active={view === "estudio"} onClick={() => setView("estudio")} />
-              <NavButton icon={BarChart3} label={`Qualidade · ${report.total}/100`} active={view === "qualidade"} onClick={() => setView("qualidade")} />
+              <NavButton icon={BarChart3} label="Revisar qualidade" active={view === "qualidade"} onClick={() => setView("qualidade")} />
               <NavButton icon={Target} label="Aderência à vaga" active={view === "vaga"} onClick={() => setView("vaga")} locked={!pro} />
               <NavButton icon={History} label="Versões salvas" active={view === "versoes"} onClick={() => setView("versoes")} locked={!pro} />
               <NavButton icon={BriefcaseBusiness} label="Candidaturas" active={view === "candidaturas"} onClick={() => setView("candidaturas")} locked={!pro} />
@@ -178,8 +181,8 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
 
           <div className="min-w-0">
             {isChapter && Editor && chapterInfo ? (
-              <section className="member-chapter-editor rounded-lg border border-border bg-card p-5 sm:p-8">
-                <p className="font-display text-2xl leading-snug text-foreground sm:text-3xl">{chapterInfo.prompt}</p>
+              <GlassPanel title={chapterInfo.name} eyebrow="Sua trajetória · informações profissionais" className="atelier-editor">
+                <p className="text-sm text-muted-foreground">{chapterInfo.prompt}</p>
                 <div className="mt-6">
                   <Editor story={story} onChange={setStory} />
                 </div>
@@ -191,7 +194,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
                     </Button>
                   )}
                 </div>
-              </section>
+              </GlassPanel>
             ) : view === "estudio" ? (
               <ResumeStudio story={story} name={profile.name} photoUrl={photoUrl} pro={pro} />
             ) : view === "qualidade" ? (
@@ -206,7 +209,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
           </div>
 
           {isChapter && featureAllowed("aiInterview", pro) && (
-            <div className="lg:col-span-2 xl:col-span-1">
+            <div className="atelier-assistant">
               <AssistantPanel story={story} chapter={view as ChapterId} pro={pro} onApply={applySuggestion} />
             </div>
           )}
@@ -249,7 +252,7 @@ function ChapterStepper({ story, view, onSelect }: { story: Story; view: Chapter
 
 function LockedFeature({ name, benefit }: { name: string; benefit: string }) {
   return (
-    <div className="grid place-items-center rounded-3xl border border-dashed border-border p-12 text-center">
+    <div className="atelier-panel atelier-empty">
       <div className="max-w-sm">
         <Target className="mx-auto size-6 text-aqua-ink" />
         <h3 className="mt-3 font-display text-2xl text-foreground">{name}</h3>
@@ -365,7 +368,7 @@ function EntradaView({
       </div>
 
       {pasteOpen && (
-        <div className="space-y-3 rounded-2xl border border-border bg-card p-5 swap-in">
+        <div className="atelier-panel space-y-3 swap-in">
           <Label htmlFor="paste-resume">Texto do seu currículo atual</Label>
           <Textarea
             id="paste-resume"
@@ -432,7 +435,7 @@ function JobFitPanel({ story, pro }: { story: Story; pro: boolean }) {
     );
 
   return (
-    <section className="space-y-5 rounded-3xl border border-border bg-card p-5 sm:p-8">
+    <section className="atelier-panel space-y-5">
       <div>
         <h3 className="font-display text-2xl text-foreground">Sua trajetória × a oportunidade</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
