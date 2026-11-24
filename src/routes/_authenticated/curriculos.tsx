@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { SpaceShell } from "@/components/ecosystem/shell";
 import { getMemberSpace } from "@/lib/ecosystem.functions";
 import { parseStory, storyToText, CHAPTERS, type Story, type ChapterId } from "@/lib/trajetoria/story";
-import { decodeResume, encodeResume } from "@/lib/trajetoria/resume-content";
+import { decodeResume, encodeResume, resumeData } from "@/lib/trajetoria/resume-content";
 import { GlassPanel, ChapterRail, CareerGraph, QuietState } from "@/components/ecosystem/workbench";
 import { SummaryEditor, ExperiencesEditor, EducationEditor, SkillsEditor, LanguagesEditor, ProjectsEditor, ObjectivesEditor } from "@/components/trajetoria/editors";
 import { ResumeStudio } from "@/components/trajetoria/studio";
@@ -57,6 +57,7 @@ type Resume = {
   id: string;
   title: string;
   content: string;
+  data: unknown;
   created_at: string;
   updated_at: string;
 };
@@ -270,28 +271,28 @@ function ResumeEditor({
 }) {
   const qc = useQueryClient();
   const [title, setTitle] = useState(resume.title);
-  const initial = decodeResume(resume.content);
+  const initial = decodeResume(resume.content, resume.data);
   const [story, setStory] = useState(initial.story);
   const [name, setName] = useState(initial.name || profileName);
   const [legacyText, setLegacyText] = useState(initial.legacyText);
   const [chapter, setChapter] = useState<ChapterId>("apresentacao");
   const [preview, setPreview] = useState(false);
   const [changed, setChanged] = useState(false);
-  const content = changed ? encodeResume(story, name, legacyText) : resume.content;
+  const content = changed ? storyToText(story, name) : resume.content;
   const updateStory = (next: Story) => { setStory(next); setChanged(true); };
   const editors = { apresentacao: SummaryEditor, experiencias: ExperiencesEditor, formacao: EducationEditor, competencias: SkillsEditor, idiomas: LanguagesEditor, projetos: ProjectsEditor, objetivos: ObjectivesEditor };
   const Editor = editors[chapter];
   const [jobTitle, setJobTitle] = useState("");
   const [job, setJob] = useState("");
   const adapt = useServerFn(adaptResume);
-  const dirty = title !== resume.title || content !== resume.content;
+  const dirty = title !== resume.title || (changed && encodeResume(story, name, legacyText) !== encodeResume(initial.story, initial.name || profileName, initial.legacyText));
 
   useEffect(() => {
     setTitle(resume.title);
-    const loaded = decodeResume(resume.content);
+    const loaded = decodeResume(resume.content, resume.data);
     setStory(loaded.story); setLegacyText(loaded.legacyText);
     setName(loaded.name || profileName); setChanged(false);
-  }, [resume.title, resume.content, profileName]);
+  }, [resume.title, resume.content, resume.data, profileName]);
 
   const adaptations = useQuery({
     queryKey: ["adaptations", resume.id],
@@ -309,7 +310,7 @@ function ResumeEditor({
     mutationFn: async () => {
       const { error } = await supabase
         .from("resumes")
-        .update({ title, content, updated_at: new Date().toISOString() })
+        .update({ title, content, ...(changed ? { data: resumeData(story, name, legacyText) } : {}), updated_at: new Date().toISOString() })
         .eq("id", resume.id);
       if (error) throw error;
     },
@@ -342,30 +343,6 @@ function ResumeEditor({
     },
     onError: (e) => toast.error(e.message),
   });
-
-  function download() {
-    const blob = new Blob([`${title}\n\n${content}`], { type: "text/plain;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${title.replace(/[^\w\- ]+/g, "").trim() || "curriculo"}.txt`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
-
-  function print() {
-    const w = window.open("", "_blank");
-    if (!w) return;
-    w.document.title = title;
-    const h = w.document.createElement("h1");
-    h.textContent = title;
-    const pre = w.document.createElement("div");
-    pre.style.whiteSpace = "pre-wrap";
-    pre.style.fontFamily = "Georgia, serif";
-    pre.style.lineHeight = "1.5";
-    pre.textContent = storyToText(story, name);
-    w.document.body.append(h, pre);
-    w.print();
-  }
 
   const used = adaptations.data?.length ?? 0;
   const allowed = canAdapt(premium, used);

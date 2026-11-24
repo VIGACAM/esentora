@@ -1,0 +1,2 @@
+# Internal presentation
+- Rebuilt internal screens share workbench surfaces, chapter navigation and dated-record charts; administrative navigation retains its permission registry. Why: presentation changes must not alter permissions or fabricate metrics.

@@ -1,8 +1,9 @@
 # Reconstrução das telas internas — novembro 2026
-- [ ] Refazer trajetória, notificações, suporte, configurações e comunidade com novos painéis e navegação contextual
-- [ ] Substituir o editor livre de currículos por campos estruturados, prévia e gráfico com dados reais
-- [ ] Reconstruir a Central flutuante e os gráficos operacionais sem mudar permissões ou dados
-- [ ] Verificar salvamento, navegação, celular, movimento reduzido e testes
+- [x] Refazer trajetória, notificações, suporte, configurações e comunidade com novos painéis e navegação contextual
+- [x] Substituir o editor livre de currículos por campos estruturados, prévia e gráfico com dados reais; preservar texto legado separado e conteúdo legível para sugestões
+- [x] Reconstruir a Central flutuante e os gráficos operacionais sem mudar permissões ou dados
+- [x] Verificar as sete telas autenticadas, menus no celular, movimento reduzido, filtro administrativo e 56 testes; currículo temporário preenchido, salvo, recarregado, exportado em impressão PDF/TXT e removido
+- Limite: geração de sugestões não conferida; o serviço informou falta de créditos. Assistente agora abre por ação explícita, sem consumir créditos na entrada.
 
 # Redesenho do painel de membros
 - [x] Reconstruir navegação, início e apresentação de todas as áreas, preservando dados e ações

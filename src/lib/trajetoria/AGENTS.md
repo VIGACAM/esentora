@@ -1,0 +1,2 @@
+# Trajectory persistence
+- Simple resume editors store versioned structured metadata in existing `resumes.data` and readable text in `resumes.content`, preserving legacy source separately. Why: AI and administrative consumers must continue receiving readable résumé text.

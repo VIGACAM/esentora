@@ -1286,7 +1286,9 @@
 .atelier-document-bar > div:first-child { min-width:220px;max-width:400px;flex:1; }
 .atelier-document-bar label { display:block;margin-bottom:8px;font-size:11px;color:var(--muted-foreground); }
 .atelier-document-actions { display:flex;flex-wrap:wrap;align-items:center;gap:8px; }
-.atelier-resume-library { display:grid;grid-template-columns:210px minmax(0,1fr);gap:30px;align-items:start; }
+.atelier-resume-library { display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;align-items:start; }
+.atelier-library-rail { min-width:0; }
+.atelier-plan-upgrade button { width:100%;height:auto;min-height:36px;white-space:normal;line-height:1.6; }
 .atelier-library-rail { display:grid;gap:30px;position:sticky;top:100px; }
 .atelier-plan { padding:20px 0;border-bottom:1px solid var(--atelier-border); }
 .atelier-plan-upgrade { border-top:1px dashed var(--atelier-border);padding-top:18px; }
@@ -1339,6 +1341,7 @@
 .atelier-suggestion { border-left:2px solid var(--aqua);padding:18px 0 18px 20px; }
 .atelier-studio { min-width:0; }
 .atelier-template-gallery { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px; }
+@media(min-width:1024px) and (max-width:1399px) { .atelier-resume-library { grid-template-columns:1fr; }.atelier-library-rail { grid-template-columns:250px minmax(0,1fr);position:static; } }
 .atelier-template { display:block;padding:0;height:auto;overflow:hidden;border:1px solid var(--atelier-border);border-radius:6px;text-align:left;white-space:normal; }
 .atelier-template-paper { height:135px;overflow:hidden;background:var(--surface); }
 .atelier-template-paper > div { pointer-events:none; }

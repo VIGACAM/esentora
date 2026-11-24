@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodeResume, encodeResume } from "@/lib/trajetoria/resume-content";
+import { decodeResume, encodeResume, resumeData } from "@/lib/trajetoria/resume-content";
 import { emptyStory } from "@/lib/trajetoria/story";
 
 describe("structured resume persistence", () => {
@@ -17,5 +17,12 @@ describe("structured resume persistence", () => {
     expect(result.story.contact.email).toBe("pessoa@example.test");
     expect(result.name).toBe("Pessoa");
     expect(result.legacyText).toBe("Fonte original");
+  });
+  it("reads structured metadata separately from the plain text used by AI", () => {
+    const story = emptyStory();
+    story.summary = "Experiência em atendimento e organização.";
+    const decoded = decodeResume("RESUMO PROFISSIONAL\nExperiência em atendimento e organização.", resumeData(story, "Pessoa"));
+    expect(decoded.story.summary).toBe("Experiência em atendimento e organização.");
+    expect(decoded.legacyText).toBe("");
   });
 });

@@ -71,6 +71,7 @@ const EDITORS: Record<ChapterId, ComponentType<{ story: Story; onChange: (s: Sto
 export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
   const pro = hasResumePro(premium, grants);
   const [view, setView] = useState<View>("apresentacao");
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [story, setStory] = useState<Story>(() => {
     const s = parseStory(profile.story);
     if (!s.contact.email && profile.name) return s;
@@ -153,14 +154,14 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
         </span>
       </div>
 
-      <div className="atelier-document-bar"><p className="text-sm text-muted-foreground">Seu currículo, informação por informação.</p><div className="atelier-document-actions"><Button variant="outline" onClick={() => setView(view === "entrada" ? "apresentacao" : "entrada")}>{view === "entrada" ? "Editar minha trajetória" : "Importar currículo"}</Button><Button onClick={() => setView("estudio")}>Ver currículo e exportar</Button></div></div>
+      <div className="atelier-document-bar"><p className="text-sm text-muted-foreground">Seu currículo, informação por informação.</p><div className="atelier-document-actions">{isChapter && featureAllowed("aiInterview", pro) && <Button variant="outline" aria-pressed={assistantOpen} onClick={() => setAssistantOpen(!assistantOpen)}>{assistantOpen ? "Fechar assistente" : "Abrir assistente"}</Button>}<Button variant="outline" onClick={() => setView(view === "entrada" ? "apresentacao" : "entrada")}>{view === "entrada" ? "Editar minha trajetória" : "Importar currículo"}</Button><Button onClick={() => setView("estudio")}>Ver currículo e exportar</Button></div></div>
       {view !== "entrada" && <CareerGraph story={story} />}
       {view === "entrada" ? (
         <EntradaView
           story={story}
           pro={pro}
           onStart={() => setView("apresentacao")}
-          onInterview={() => setView("apresentacao")}
+          onInterview={() => { setView("apresentacao"); setAssistantOpen(true); }}
           onMerged={(s) => {
             setStory(s);
             setView("apresentacao");
@@ -208,7 +209,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
             )}
           </div>
 
-          {isChapter && featureAllowed("aiInterview", pro) && (
+          {assistantOpen && isChapter && featureAllowed("aiInterview", pro) && (
             <div className="atelier-assistant">
               <AssistantPanel story={story} chapter={view as ChapterId} pro={pro} onApply={applySuggestion} />
             </div>
