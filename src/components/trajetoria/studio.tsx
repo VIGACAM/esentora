@@ -1,316 +1,128 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Copy, Download, LockKeyhole, Printer, Save, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, LockKeyhole, Printer, Save, ScanText, ZoomIn, ZoomOut } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FrostedFolderLookbook } from "@/components/ui/frosted-folder-lookbook";
 import { saveResumeVersion } from "@/lib/trajetoria.functions";
-import { allowedTemplates, TEMPLATES, type TemplateId } from "@/lib/trajetoria/plans";
+import { allowedTemplates, TEMPLATES, TEMPLATE_IDS, type TemplateId } from "@/lib/trajetoria/plans";
 import { scoreStory } from "@/lib/trajetoria/quality";
-import { storyToText, type Story } from "@/lib/trajetoria/story";
+import { hasResumeContent, PRESENTATION_GOALS, type PresentationGoal } from "@/lib/trajetoria/recruitment";
+import { storySchema, storyToText, type Story } from "@/lib/trajetoria/story";
 import { A4_WIDTH, ResumeDocument } from "@/lib/trajetoria/templates";
 import { cn } from "@/lib/utils";
 
 const ACCENTS = [
-  { name: "Verde profundo", value: "#173D3A" },
-  { name: "Floresta", value: "#1d3b2a" },
-  { name: "Verde-água escuro", value: "#0f766e" },
-  { name: "Grafite", value: "#172522" },
-  { name: "Azul noite", value: "#1e3a5f" },
-];
+  { name: "Verde profundo", token: "deep", value: "#173D3A" },
+  { name: "Verde-água", token: "aqua", value: "#0f766e" },
+  { name: "Grafite", token: "graphite", value: "#172522" },
+] as const;
+// Explicitly fictitious, gallery only. The exported document always uses the member's story.
+const EXAMPLE = storySchema.parse({
+  summary: "Exemplo fictício de apresentação profissional. Descreva aqui sua atuação, suas competências e o próximo passo da sua trajetória.",
+  desiredRoles: "Área de atuação",
+  experiences: [{ id: "exemplo", company: "Organização fictícia", role: "Função de exemplo", start: "2022", end: "2025", description: "Descrição de exemplo das atividades realizadas e do contexto da função.", results: "Contribuição qualitativa de exemplo, sem métricas inventadas." }],
+  education: [{ id: "curso", course: "Formação de exemplo", institution: "Instituição fictícia", end: "2021" }],
+  skills: [{ id: "habilidade", name: "Competência de exemplo", category: "Técnica" }],
+  projects: [{ id: "projeto", title: "Projeto de exemplo", description: "Descreva sua participação e uma entrega real do projeto." }],
+});
 
-/**
- * Resume studio: the five models with live A4 preview, accent color, optional
- * photo, ATS version and real PDF export (print — selectable text, not an image).
- */
-export function ResumeStudio({
-  story,
-  name,
-  photoUrl,
-  pro,
-}: {
-  story: Story;
-  name: string;
-  photoUrl: string | null;
-  pro: boolean;
+export function ResumeStudio({ story, name, photoUrl, pro, initialTemplate = "essencial", initialAts = false, allowSave = true }: {
+  story: Story; name: string; photoUrl: string | null; pro: boolean;
+  initialTemplate?: TemplateId; initialAts?: boolean; allowSave?: boolean;
 }) {
   const allowed = allowedTemplates(pro);
-  const [template, setTemplate] = useState<TemplateId>(allowed[0] ?? "essencial");
-  const [accent, setAccent] = useState(ACCENTS[0]?.value ?? "#173D3A");
-  const [showPhoto, setShowPhoto] = useState(true);
+  const [template, setTemplate] = useState<TemplateId>(initialTemplate);
+  const [accent, setAccent] = useState<string>(ACCENTS[0].value);
+  const [showPhoto, setShowPhoto] = useState(false);
   const [localPhoto, setLocalPhoto] = useState<string | null>(null);
   const photo = localPhoto ?? photoUrl;
-  const [ats, setAts] = useState(false);
+  const [ats, setAts] = useState(initialAts);
   const [zoom, setZoom] = useState(0.62);
   const [jobTitle, setJobTitle] = useState("");
+  const [goal, setGoal] = useState<PresentationGoal>("direto");
   const previewRef = useRef<HTMLDivElement>(null);
   const saveVersion = useServerFn(saveResumeVersion);
   const qc = useQueryClient();
-
   const report = useMemo(() => scoreStory(story), [story]);
   const locked = !allowed.includes(template);
+  const hasContent = hasResumeContent(story);
+  const recommendation = PRESENTATION_GOALS.find(g => g.id === goal) ?? PRESENTATION_GOALS[0];
+  const selected = TEMPLATES.find(t => t.id === template);
 
+  function selectTemplate(id: string) {
+    const valid = TEMPLATE_IDS.find(t => t === id);
+    if (!valid) return;
+    setTemplate(valid); setAts(false);
+    const isAllowed = allowed.includes(valid);
+    window.__lovableEvents?.track?.("project.resume_template_selected", { template: valid, allowed: isAllowed });
+    if (!isAllowed) toast.info("Este modelo está disponível no Vita e no Premium. Você pode explorar a prévia.");
+  }
   const save = useMutation({
-    mutationFn: () =>
-      saveVersion({
-        data: {
-          title: jobTitle.trim() ? `Currículo — ${jobTitle.trim()}` : `Currículo ${TEMPLATES.find((t) => t.id === template)?.name}`,
-          model: ats ? `${template}-ats` : template,
-          jobTitle: jobTitle.trim(),
-          score: report.total,
-          story,
-        },
-      }),
-    onSuccess: () => {
-      toast.success("Versão salva no seu histórico.");
-      qc.invalidateQueries({ queryKey: ["resume-versions"] });
-    },
-    onError: (e) => toast.error(e.message),
+    mutationFn: () => saveVersion({ data: {
+      title: jobTitle.trim() ? `Currículo — ${jobTitle.trim()}` : `Currículo ${selected?.name ?? "Essencial"}`,
+      model: ats ? `${template}-ats` : template, jobTitle: jobTitle.trim(), score: report.total, story,
+    } }),
+    onSuccess: () => { toast.success("Versão salva no seu histórico."); qc.invalidateQueries({ queryKey: ["resume-versions"] }); qc.invalidateQueries({ queryKey: ["resumes"] }); },
+    onError: e => toast.error(e.message),
   });
-
   function exportPdf() {
     const node = previewRef.current;
     if (!node) return;
     const w = window.open("", "_blank");
-    if (!w) {
-      toast.error("O navegador bloqueou a janela de impressão. Permita pop-ups para exportar.");
-      return;
-    }
-    const fileName = `Curriculo_${name.replace(/\s+/g, "_")}${jobTitle.trim() ? `_${jobTitle.trim().replace(/\s+/g, "_")}` : ""}`;
-    w.document.write(`<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8" />
-<title>${fileName}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
-<style>
-  @page { size: A4; margin: 0; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin: 0; background: #fff; }
-</style>
-</head>
-<body>${node.innerHTML}</body>
-</html>`);
-    w.document.close();
-    w.focus();
+    if (!w) { toast.error("Permita a janela de impressão no navegador para exportar."); return; }
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"/><style>@page{size:A4;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#fff}</style></head><body>${node.innerHTML}</body></html>`);
+    w.document.title = `Currículo — ${name}${jobTitle.trim() ? ` — ${jobTitle.trim()}` : ""}`;
+    w.document.close(); w.focus();
     window.__lovableEvents?.track?.("project.resume_pdf_exported", { template, ats, with_photo: showPhoto && !!photo });
-    setTimeout(() => w.print(), 600);
-    toast.info("Na janela de impressão, escolha “Salvar como PDF”.");
+    void w.document.fonts.ready.then(() => { setTimeout(() => w.print(), 300); });
+    toast.info("Na janela de impressão, escolha Salvar como PDF.");
   }
-
   function downloadTxt() {
-    const blob = new Blob([storyToText(story, name)], { type: "text/plain;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `Curriculo_${name.replace(/\s+/g, "_")}.txt`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const url = URL.createObjectURL(new Blob([storyToText(story, name)], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = `Curriculo_${name.replace(/\s+/g, "_")}.txt`; a.click(); URL.revokeObjectURL(url);
   }
-
   return (
-    <div className="atelier-studio space-y-8">
-      {/* Gallery */}
-      <section>
-        <h3 className="mb-3 text-sm font-semibold text-foreground">Escolha o modelo</h3>
-        <div className="atelier-template-gallery">
-          {TEMPLATES.map((t) => {
-            const isAllowed = allowed.includes(t.id);
-            const isActive = template === t.id && !ats;
-            return (
-              <Button
-                variant="ghost"
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  setTemplate(t.id);
-                  setAts(false);
-                  window.__lovableEvents?.track?.("project.resume_template_selected", { template: t.id, allowed: isAllowed });
-                  if (!isAllowed) toast.info(`O modelo ${t.name} faz parte do Vita e do Premium.`);
-                }}
-                aria-pressed={isActive}
-                className={cn(
-                  "atelier-template group",
-                  isActive ? "border-aqua ring-2 ring-aqua/40" : "border-border hover:border-aqua/50",
-                )}
-              >
-                <div className="atelier-template-paper pointer-events-none">
-                  <div style={{ transform: "scale(0.19)", transformOrigin: "top left", width: A4_WIDTH }}>
-                    <ResumeDocument template={t.id} story={story} name={name} photoUrl={photo} accent={accent} showPhoto />
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-1 border-t border-border bg-card px-3 py-2">
-                  <span className="text-xs font-semibold text-foreground">{t.name}</span>
-                  {isAllowed ? (
-                    isActive && <Check className="size-3.5 text-aqua-ink" />
-                  ) : (
-                    <LockKeyhole className="size-3.5 text-muted-foreground" />
-                  )}
-                </div>
-              </Button>
-            );
-          })}
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">
-          {TEMPLATES.find((t) => t.id === template)?.tagline}
-        </p>
+    <div className="resume-lab">
+      <header className="resume-lab-heading">
+        <div><p className="atelier-eyebrow">ESENTORA VITA / ESTÚDIO</p><h2>A forma certa de <em>se apresentar.</em></h2></div>
+        <span className="resume-lab-edition">05 MODELOS<br />UMA HISTÓRIA REAL</span>
+      </header>
+      <FrostedFolderLookbook selected={template} onSelect={selectTemplate} sheets={TEMPLATES.map(t => ({
+        id: t.id, title: t.name, detail: PRESENTATION_GOALS.find(g => g.template === t.id)?.label ?? t.tagline,
+        locked: !allowed.includes(t.id), content: <div className="resume-mini-document"><ResumeDocument template={t.id} story={hasContent ? story : EXAMPLE} name={hasContent ? name : "Exemplo fictício"} photoUrl={null} accent={accent} showPhoto={false} /></div>,
+      }))} />
+      {!hasContent && <p className="atelier-caption">As lâminas da coleção usam conteúdo fictício de exemplo. Seu documento abaixo contém somente suas informações.</p>}
+      <div className="resume-model-index" aria-label="Modelos de currículo">
+        {TEMPLATES.map((t,i) => <Button key={t.id} variant="ghost" className={cn(template === t.id && "is-active")} aria-pressed={template === t.id} onClick={() => selectTemplate(t.id)}><span>0{i+1}</span>{t.name}{!allowed.includes(t.id) ? <LockKeyhole className="size-3.5" /> : template === t.id ? <Check className="size-3.5" /> : null}</Button>)}
+      </div>
+      <section className="resume-direction">
+        <div><p className="atelier-eyebrow">DIREÇÃO DO DOCUMENTO</p><h3>O que você quer evidenciar?</h3></div>
+        <div className="resume-goals">{PRESENTATION_GOALS.map(g => <Button key={g.id} variant="outline" aria-pressed={goal === g.id} className={cn(goal === g.id && "is-active")} onClick={() => setGoal(g.id)}>{g.label}</Button>)}</div>
+        <div className="resume-recommendation"><ScanText /><p><strong>Considere o modelo {TEMPLATES.find(t => t.id === recommendation.template)?.name}.</strong> {recommendation.reason}</p><Button variant="ghost" onClick={() => selectTemplate(recommendation.template)}>Ver modelo<ArrowRight className="size-4" /></Button></div>
       </section>
-
-      <div className="atelier-studio-layout">
-        {/* Options */}
-        <section className="atelier-studio-tools space-y-6">
-          <div>
-            <Label className="text-xs font-semibold uppercase text-muted-foreground">Cor de destaque</Label>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {ACCENTS.map((c) => (
-                <button
-                  key={c.value}
-                  type="button"
-                  title={c.name}
-                  aria-label={`Cor ${c.name}`}
-                  onClick={() => setAccent(c.value)}
-                  className={cn("size-8 rounded-full border-2 transition", accent === c.value ? "border-aqua" : "border-transparent")}
-                  style={{ background: c.value }}
-                />
-              ))}
-            </div>
+      <div className="resume-proof-layout">
+        <section className="resume-proof">
+          <header><div><p className="atelier-eyebrow">SEU DOCUMENTO</p><h3>{selected?.name}{ats ? " · ATS" : ""}</h3></div><div className="resume-zoom"><Button size="icon" variant="ghost" aria-label="Reduzir prévia" title="Reduzir prévia" onClick={() => setZoom(z => Math.max(.3, +(z-.1).toFixed(2)))}><ZoomOut className="size-4" /></Button><span>{Math.round(zoom*100)}%</span><Button size="icon" variant="ghost" aria-label="Ampliar prévia" title="Ampliar prévia" onClick={() => setZoom(z => Math.min(1.2, +(z+.1).toFixed(2)))}><ZoomIn className="size-4" /></Button></div></header>
+          <div className="resume-paper-stage">
+            <div className="resume-paper-scaled" style={{ width: A4_WIDTH*zoom, minHeight: 1123*zoom }}><div ref={previewRef} style={{ transform: `scale(${zoom})`, transformOrigin: "top left", width: A4_WIDTH }}><ResumeDocument template={template} story={story} name={name} photoUrl={photo} accent={accent} ats={ats} showPhoto={showPhoto && !ats} /></div></div>
           </div>
-          <label className="flex items-center justify-between gap-3 text-sm text-foreground">
-            Incluir fotografia
-            <input type="checkbox" checked={showPhoto} onChange={(e) => setShowPhoto(e.target.checked)} />
-          </label>
-          <label className="-mt-3 block text-[11px] text-muted-foreground">
-            <span className="font-semibold text-foreground underline underline-offset-2 cursor-pointer">
-              {photo ? "Trocar foto deste currículo" : "Escolher foto de perfil"}
-            </span>
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="sr-only"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                if (f.size > 5 * 1024 * 1024) { toast.error("A foto deve ter até 5 MB."); return; }
-                const r = new FileReader();
-                r.onload = () => { setLocalPhoto(String(r.result)); setShowPhoto(true); };
-                r.readAsDataURL(f);
-              }}
-            />
-            <span className="mt-1 block">
-              {photo ? "" : "Sem foto, o modelo mostra o espaço reservado. "}A foto é opcional — desmarque para removê-la do documento.
-            </span>
-          </label>
-          <label className="flex items-center justify-between gap-3 text-sm text-foreground">
-            Versão ATS simplificada
-            <input type="checkbox" checked={ats} onChange={(e) => setAts(e.target.checked)} />
-          </label>
-          <p className="-mt-3 text-[11px] leading-relaxed text-muted-foreground">
-            A versão ATS é linear e sem elementos gráficos, para processos seletivos automatizados.
-            É uma avaliação técnica orientativa — cada empresa usa critérios diferentes.
-          </p>
-          <div>
-            <Label htmlFor="job-target" className="text-xs font-semibold uppercase text-muted-foreground">
-              Vaga de referência (opcional)
-            </Label>
-            <Input id="job-target" className="mt-2" placeholder="Ex.: Analista de marketing" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
-          </div>
-          <div className="space-y-2 border-t border-border pt-4">
-            <Button className="w-full" onClick={exportPdf} disabled={locked}>
-              <Printer className="size-4" /> Exportar PDF / imprimir
-            </Button>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" onClick={downloadTxt}>
-                <Download className="size-4" /> .txt
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => navigator.clipboard.writeText(storyToText(story, name)).then(() => toast.success("Currículo copiado."))}
-              >
-                <Copy className="size-4" /> Copiar
-              </Button>
-            </div>
-            {pro ? (
-              <Button variant="outline" className="w-full" disabled={save.isPending} onClick={() => save.mutate()}>
-                <Save className="size-4" /> {save.isPending ? "Salvando…" : "Salvar como versão"}
-              </Button>
-            ) : (
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
-                Versões direcionadas a vagas fazem parte do Vita e do Premium.
-              </p>
-            )}
-          </div>
-          <div className="rounded-xl bg-secondary p-3 text-center">
-            <p className="text-[11px] text-muted-foreground">Qualidade atual</p>
-            <p className="font-display text-3xl text-aqua-ink">{report.total}<span className="text-base text-muted-foreground">/100</span></p>
-          </div>
+          {locked && <div className="resume-access"><LockKeyhole className="size-4" /><p>Prévia do modelo {selected?.name}. A exportação deste modelo requer Vita ou Premium.</p></div>}
         </section>
-
-        {/* Live preview */}
-        <section className="min-w-0">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-foreground">
-              Prévia ao vivo {ats && <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">versão ATS</span>}
-            </h3>
-            <div className="flex items-center gap-1">
-              <Button size="icon" variant="ghost" aria-label="Reduzir" onClick={() => setZoom((z) => Math.max(0.3, +(z - 0.1).toFixed(2)))}>
-                <ZoomOut className="size-4" />
-              </Button>
-              <span className="w-12 text-center text-xs text-muted-foreground">{Math.round(zoom * 100)}%</span>
-              <Button size="icon" variant="ghost" aria-label="Ampliar" onClick={() => setZoom((z) => Math.min(1.2, +(z + 0.1).toFixed(2)))}>
-                <ZoomIn className="size-4" />
-              </Button>
-            </div>
-          </div>
-          <div className="atelier-document-preview">
-            {locked ? (
-              <LockedPreview template={template} story={story} name={name} accent={accent} />
-            ) : (
-              <div
-                className="mx-auto shadow-xl transition-transform"
-                style={{ width: A4_WIDTH * zoom }}
-              >
-                <div ref={previewRef} style={{ transform: `scale(${zoom})`, transformOrigin: "top left" }}>
-                  <ResumeDocument
-                    template={template}
-                    story={story}
-                    name={name}
-                    photoUrl={photo}
-                    accent={accent}
-                    ats={ats}
-                    showPhoto={showPhoto}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">
-            A prévia corresponde ao PDF final. O documento tem texto selecionável e paginação A4.
-          </p>
-        </section>
-      </div>
-    </div>
-  );
-}
-
-function LockedPreview({ template, story, name, accent }: { template: TemplateId; story: Story; name: string; accent: string }) {
-  const t = TEMPLATES.find((x) => x.id === template);
-  if (!t) return null;
-  return (
-    <div className="relative mx-auto overflow-hidden rounded-lg" style={{ width: A4_WIDTH * 0.5 }}>
-      <div className="pointer-events-none opacity-40 blur-[2px]" style={{ transform: "scale(0.5)", transformOrigin: "top left", width: A4_WIDTH }}>
-        <ResumeDocument template={template} story={story} name={name} photoUrl={null} accent={accent} showPhoto={false} />
-      </div>
-      <div className="absolute inset-0 grid place-items-center bg-background/60">
-        <div className="max-w-xs rounded-2xl border border-border bg-card p-5 text-center shadow-lg">
-          <LockKeyhole className="mx-auto size-5 text-aqua-ink" />
-          <p className="mt-2 text-sm font-semibold text-foreground">Modelo {t.name}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {t.tagline} Disponível no Vita e no Premium — seus dados já estão prontos para ele.
-          </p>
-        </div>
+        <aside className="resume-inspector">
+          <p className="atelier-eyebrow">FINALIZAR DOCUMENTO</p><h3>Seu estilo, suas escolhas.</h3>
+          <fieldset><legend>Cor de destaque</legend><div className="resume-swatches">{ACCENTS.map(c => <Button key={c.value} variant="ghost" size="icon" className={cn("resume-swatch", `resume-swatch-${c.token}`, accent === c.value && "is-active")} aria-label={`Usar cor ${c.name}`} title={c.name} aria-pressed={accent === c.value} onClick={() => setAccent(c.value)}>{accent === c.value && <Check className="size-4" />}</Button>)}</div></fieldset>
+          <label className="resume-toggle"><span>Preparar para triagem ATS</span><input type="checkbox" checked={ats} onChange={e => setAts(e.target.checked)} /></label>
+          <p className="atelier-caption">Texto linear, sem colunas nem fotografia. Os critérios de triagem variam entre empresas.</p>
+          <label className="resume-toggle"><span>Incluir fotografia</span><input type="checkbox" checked={showPhoto} disabled={ats} onChange={e => setShowPhoto(e.target.checked)} /></label>
+          <label className="resume-photo-upload">{photo ? "Trocar fotografia" : "Escolher fotografia"}<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={e => { const f=e.target.files?.[0]; if(!f)return; if(f.size>5*1024*1024){toast.error("A foto deve ter até 5 MB.");return;} const r=new FileReader();r.onload=()=>{setLocalPhoto(String(r.result));setShowPhoto(true);};r.readAsDataURL(f); }} /></label>
+          <div><Label htmlFor="job-target">Vaga de referência</Label><Input id="job-target" className="mt-2" value={jobTitle} onChange={e => setJobTitle(e.target.value)} placeholder="Cargo ou área · opcional" /></div>
+          <div className="resume-export-actions"><Button onClick={exportPdf} disabled={locked || !hasContent}><Printer className="size-4" />Exportar PDF / imprimir</Button><div><Button variant="outline" onClick={downloadTxt} disabled={!hasContent}><Download className="size-4" />Baixar texto</Button><Button variant="outline" onClick={() => { void navigator.clipboard.writeText(storyToText(story,name)).then(()=>toast.success("Currículo copiado."),()=>toast.error("Não foi possível copiar.")); }} disabled={!hasContent}><Copy className="size-4" />Copiar</Button></div>{pro && allowSave && <Button variant="outline" onClick={() => save.mutate()} disabled={save.isPending || !hasContent || locked}><Save className="size-4" />{save.isPending ? "Salvando…" : "Salvar como versão"}</Button>}</div>
+          <div className="resume-editorial-note"><span>REVISÃO FINAL</span><p>Confira nomes, datas e contatos. Você escolhe o que apresentar; nenhum modelo acrescenta qualificações.</p></div>
+        </aside>
       </div>
     </div>
   );

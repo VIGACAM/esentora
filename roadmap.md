@@ -1,3 +1,9 @@
+# Estúdio de currículos — evolução
+- [ ] Refinar os cinco modelos, recomendações por objetivo e lookbook interativo dos anexos
+- [ ] Melhorar revisão profissional, aderência e acesso às versões e candidaturas existentes
+- [ ] Corrigir fundos tipográficos e incluir revelação ESENTORA no carregamento
+- [ ] Testar regras, salvamento e interações autenticadas no computador e celular
+
 # Reconstrução das telas internas — novembro 2026
 - [x] Refazer trajetória, notificações, suporte, configurações e comunidade com novos painéis e navegação contextual
 - [x] Substituir o editor livre de currículos por campos estruturados, prévia e gráfico com dados reais; preservar texto legado separado e conteúdo legível para sugestões
