@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { analyzeJobFit, importStoryText, saveStory } from "@/lib/trajetoria.functions";
 import { featureAllowed, hasResumePro } from "@/lib/trajetoria/plans";
+import { findJobEvidence } from "@/lib/trajetoria/recruitment";
 import { scoreStory } from "@/lib/trajetoria/quality";
 import {
   CHAPTERS,
@@ -199,7 +200,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
             ) : view === "estudio" ? (
               <ResumeStudio story={story} name={profile.name} photoUrl={photoUrl} pro={pro} />
             ) : view === "qualidade" ? (
-              <QualityPanel report={report} />
+              <QualityPanel report={report} story={story} onGo={(id) => setView(id)} />
             ) : view === "vaga" ? (
               <JobFitPanel story={story} pro={pro} />
             ) : view === "versoes" ? (
@@ -256,7 +257,7 @@ function LockedFeature({ name, benefit }: { name: string; benefit: string }) {
     <div className="atelier-panel atelier-empty">
       <div className="max-w-sm">
         <Target className="mx-auto size-6 text-aqua-ink" />
-        <h3 className="mt-3 font-display text-2xl text-foreground">{name}</h3>
+        <h3 className="mt-3 font-display text-3xl font-normal text-foreground">{name}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{benefit}</p>
         <p className="mt-3 text-xs text-muted-foreground">
           Faz parte do ESENTORA Vita e do Premium. A contratação online ainda está em preparação —
@@ -417,6 +418,8 @@ function JobFitPanel({ story, pro }: { story: Story; pro: boolean }) {
   const [jobTitle, setJobTitle] = useState("");
   const [job, setJob] = useState("");
   const [result, setResult] = useState("");
+  const [requirements, setRequirements] = useState("");
+  const evidence = findJobEvidence(story, requirements.split(/[,;\n]/));
 
   const run = useMutation({
     mutationFn: () => analyze({ data: { jobTitle, job, story } }),
@@ -453,6 +456,14 @@ function JobFitPanel({ story, pro }: { story: Story; pro: boolean }) {
       <div>
         <Label htmlFor="fit-desc">Descrição da vaga</Label>
         <Textarea id="fit-desc" rows={7} className="mt-1.5" value={job} onChange={(e) => setJob(e.target.value)} placeholder="Cole aqui a descrição completa da oportunidade…" />
+      </div>
+      <div>
+        <Label htmlFor="fit-req">Requisitos para conferir</Label>
+        <Input id="fit-req" className="mt-1.5" value={requirements} onChange={(e) => setRequirements(e.target.value)} placeholder="Ex.: Excel, atendimento, inglês" />
+        <p className="mt-2 text-xs text-muted-foreground">Busca literal nas suas informações. Ausência aqui não significa ausência de competência.</p>
+        {evidence.map((e) => (
+          <div key={e.requirement} className="job-evidence-row"><strong>{e.requirement}</strong><span>{e.source ? `Encontrado em: ${e.source}` : "Não aparece no que você registrou — revise se faz parte da sua experiência."}</span></div>
+        ))}
       </div>
       <Button disabled={job.trim().length < 40 || run.isPending} onClick={() => run.mutate()}>
         {run.isPending ? "Analisando…" : "Analisar aderência"}

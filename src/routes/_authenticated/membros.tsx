@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { SpaceShell, type SpaceTab } from "@/components/ecosystem/shell";
 import { GlassPanel, QuietState } from "@/components/ecosystem/workbench";
 import { MemberOverview } from "@/components/ecosystem/member-overview";
+import { LiquidGlassLogoReveal } from "@/components/ui/liquid-glass-logo-reveal";
 import { TrajetoriaPage } from "@/components/trajetoria/trajetoria-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -90,7 +91,7 @@ function MemberPage() {
   if (query.isPending)
     return (
       <SpaceShell title="Seu espaço está chegando">
-        <p className="animate-pulse text-muted-foreground">Reunindo sua trajetória…</p>
+        <LiquidGlassLogoReveal />
       </SpaceShell>
     );
   if (query.error || !query.data)

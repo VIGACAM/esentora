@@ -76,13 +76,13 @@ export function VersionsPanel() {
         Alterar uma versão nunca modifica sua trajetória principal.
       </p>
       {!versions.data?.length && (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-border p-12 text-center text-sm text-muted-foreground">
+        <div className="grid place-items-center atelier-panel p-12 text-center text-sm text-muted-foreground">
           Nenhuma versão salva ainda. Gere uma no estúdio de currículos.
         </div>
       )}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div>
         {versions.data?.map((v) => (
-          <article key={v.id} className="rounded-2xl border border-border bg-card p-5">
+          <article key={v.id} className="resume-version-row">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="truncate text-sm font-semibold text-foreground">{v.title}</h3>
@@ -208,7 +208,7 @@ export function ApplicationsPanel() {
       </div>
 
       {open && (
-        <div className="space-y-3 rounded-2xl border border-border bg-card p-5 swap-in">
+        <div className="atelier-panel space-y-3 swap-in">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="app-company">Empresa</Label>
@@ -234,14 +234,14 @@ export function ApplicationsPanel() {
       )}
 
       {!applications.data?.length && !open && (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-border p-12 text-center text-sm text-muted-foreground">
+        <div className="grid place-items-center atelier-panel p-12 text-center text-sm text-muted-foreground">
           Nenhuma candidatura registrada ainda.
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="application-stream">
         {applications.data?.map((a) => (
-          <article key={a.id} className="rounded-2xl border border-border bg-card p-5">
+          <article key={a.id} className="application-record">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">

@@ -1,7 +1,7 @@
 # Estúdio de currículos — evolução
-- [ ] Refinar os cinco modelos, recomendações por objetivo e lookbook interativo dos anexos
-- [ ] Melhorar revisão profissional, aderência e acesso às versões e candidaturas existentes
-- [ ] Corrigir fundos tipográficos e incluir revelação ESENTORA no carregamento
+- [x] Refinar os cinco modelos, recomendações por objetivo e lookbook interativo dos anexos
+- [x] Melhorar revisão profissional, aderência e acesso às versões e candidaturas existentes
+- [x] Corrigir fundos tipográficos e incluir revelação ESENTORA no carregamento
 - [ ] Testar regras, salvamento e interações autenticadas no computador e celular
 
 # Reconstrução das telas internas — novembro 2026
