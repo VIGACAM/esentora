@@ -3,6 +3,13 @@ import { decodeResume, encodeResume, resumeData } from "@/lib/trajetoria/resume-
 import { emptyStory } from "@/lib/trajetoria/story";
 
 describe("structured resume persistence", () => {
+  it("opens saved studio snapshots without replacing their contents with the current story", () => {
+    const story = emptyStory();
+    story.summary = "Resumo original desta versão salva";
+    const decoded = decodeResume("Texto legível da versão", story);
+    expect(decoded.story.summary).toBe("Resumo original desta versão salva");
+    expect(decoded.legacyText).toBe("");
+  });
   it("retains existing unstructured resumes without inventing fields", () => {
     const decoded = decodeResume("Analista na empresa — 2021");
     expect(decoded.legacyText).toBe("Analista na empresa — 2021");
