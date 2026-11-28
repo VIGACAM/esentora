@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Story } from "./story";
 import type { TemplateId } from "./plans";
+import { parseMonth } from "./recruitment";
 
 /**
  * The five ESENTORA resume models (brief §32). Real A4 documents rendered
@@ -25,7 +26,7 @@ const page: CSSProperties = {
   minHeight: A4H,
   background: "#ffffff",
   color: "#1c2b28",
-  fontFamily: "'Work Sans','Segoe UI',Arial,sans-serif",
+  fontFamily: "'Manrope','Segoe UI',Arial,sans-serif",
   fontSize: 12.5,
   lineHeight: 1.55,
   overflow: "hidden",
@@ -33,7 +34,7 @@ const page: CSSProperties = {
   textAlign: "left",
 };
 
-const serif = "'DM Serif Display',Georgia,serif";
+const serif = "'Instrument Serif',Georgia,serif";
 
 function period(start: string, end: string, current: boolean) {
   if (!start && !end) return "";
@@ -48,7 +49,7 @@ function contactLine(story: Story): string[] {
 function SectionTitle({ children, color, line = true }: { children: ReactNode; color: string; line?: boolean }) {
   return (
     <div style={{ margin: "18px 0 8px" }}>
-      <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color }}>{children}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 0, textTransform: "uppercase", color }}>{children}</div>
       {line && <div style={{ height: 2, width: 44, background: color, marginTop: 4, borderRadius: 2 }} />}
     </div>
   );
@@ -130,9 +131,10 @@ function EducationBlock({ story, muted }: { story: Story; muted: string }) {
           <div style={{ fontSize: 12, color: muted }}>
             {e.institution}
             {e.level ? ` · ${e.level}` : ""}
-            {e.end ? ` · ${e.end}` : ""}
+            {e.start || e.end ? ` · ${period(e.start, e.end, false)}` : ""}
             {e.status ? ` · ${e.status}` : ""}
           </div>
+          {e.notes.trim() && <p style={{ margin: "4px 0", fontSize: 11.5 }}>{e.notes}</p>}
         </div>
       ))}
     </>
@@ -148,7 +150,7 @@ function Essencial({ story, name, photoUrl, accent = "#173D3A", showPhoto }: Tem
         <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
           {showPhoto && <Photo url={photoUrl} size={92} radius="50%" border="3px solid rgba(255,255,255,.5)" />}
           <div>
-            <div style={{ fontFamily: serif, fontSize: 30, letterSpacing: "0.02em" }}>{name}</div>
+            <div style={{ fontFamily: serif, fontSize: 30, letterSpacing: 0 }}>{name}</div>
             {story.desiredRoles.trim() && <div style={{ fontSize: 13, opacity: 0.85, marginTop: 2 }}>{story.desiredRoles}</div>}
             {!!contacts.length && <div style={{ fontSize: 11, opacity: 0.75, marginTop: 8 }}>{contacts.join("  ·  ")}</div>}
           </div>
@@ -180,7 +182,7 @@ function Essencial({ story, name, photoUrl, accent = "#173D3A", showPhoto }: Tem
               {story.skills.filter((s) => s.name.trim()).map((s) => (
                 <span key={s.id} style={{ fontSize: 12 }}>
                   {s.name}
-                  <SkillDots level={s.level} color={accent} />
+                  <span style={{ marginLeft: 6, fontSize: 10, color: "#5d6b67" }}>{s.level}</span>
                 </span>
               ))}
             </div>
@@ -226,7 +228,7 @@ function Profissional({ story, name, photoUrl, accent = "#173D3A", showPhoto }: 
         {story.desiredRoles.trim() && <div style={{ fontSize: 11.5, textAlign: "center", opacity: 0.8, marginTop: 6 }}>{story.desiredRoles}</div>}
         {!!contacts.length && (
           <>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", margin: "24px 0 8px", opacity: 0.9 }}>Contato</div>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0, textTransform: "uppercase", margin: "24px 0 8px", opacity: 0.9 }}>Contato</div>
             {contacts.map((c) => (
               <div key={c} style={{ fontSize: 11, opacity: 0.8, marginBottom: 4, wordBreak: "break-word" }}>{c}</div>
             ))}
@@ -234,18 +236,18 @@ function Profissional({ story, name, photoUrl, accent = "#173D3A", showPhoto }: 
         )}
         {!!story.skills.length && (
           <>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", margin: "24px 0 10px", opacity: 0.9 }}>Competências</div>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0, textTransform: "uppercase", margin: "24px 0 10px", opacity: 0.9 }}>Competências</div>
             {story.skills.filter((s) => s.name.trim()).map((s) => (
               <div key={s.id} style={{ marginBottom: 9 }}>
                 <div style={{ fontSize: 11.5 }}>{s.name}</div>
-                <SkillBar level={s.level} color="#55D6C2" track="rgba(255,255,255,.18)" />
+                <div style={{ fontSize: 10, opacity: .75 }}>{s.level}</div>
               </div>
             ))}
           </>
         )}
         {!!story.languages.length && (
           <>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", margin: "24px 0 8px", opacity: 0.9 }}>Idiomas</div>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0, textTransform: "uppercase", margin: "24px 0 8px", opacity: 0.9 }}>Idiomas</div>
             {story.languages.filter((l) => l.name.trim()).map((l) => (
               <div key={l.id} style={{ fontSize: 11.5, opacity: 0.85, marginBottom: 3 }}>{l.name} — {l.level}</div>
             ))}
@@ -289,7 +291,7 @@ function Profissional({ story, name, photoUrl, accent = "#173D3A", showPhoto }: 
 
 /* ---------- 03 · EXECUTIVO — forest green + gold, institutional ---------- */
 function Executivo({ story, name, photoUrl, accent = "#1d3b2a", showPhoto }: TemplateProps) {
-  const gold = "#b9975b";
+  const gold = accent;
   const contacts = contactLine(story);
   return (
     <div style={{ ...page, padding: "44px 52px" }}>
@@ -297,8 +299,8 @@ function Executivo({ story, name, photoUrl, accent = "#1d3b2a", showPhoto }: Tem
         <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
           {showPhoto && <Photo url={photoUrl} size={86} radius={8} />}
           <div>
-            <div style={{ fontFamily: serif, fontSize: 30, color: accent, letterSpacing: "0.03em" }}>{name}</div>
-            {story.desiredRoles.trim() && <div style={{ fontSize: 12.5, color: gold, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", marginTop: 4 }}>{story.desiredRoles}</div>}
+            <div style={{ fontFamily: serif, fontSize: 30, color: accent, letterSpacing: 0 }}>{name}</div>
+            {story.desiredRoles.trim() && <div style={{ fontSize: 12.5, color: gold, fontWeight: 600, letterSpacing: 0, textTransform: "uppercase", marginTop: 4 }}>{story.desiredRoles}</div>}
           </div>
         </div>
         {!!contacts.length && (
@@ -365,14 +367,12 @@ function Executivo({ story, name, photoUrl, accent = "#1d3b2a", showPhoto }: Tem
 
 /* ---------- 04 · CRIATIVO — expressive teal/orange/purple, projects first ---------- */
 function Criativo({ story, name, photoUrl, accent = "#0f766e", showPhoto }: TemplateProps) {
-  const orange = "#e8722a";
-  const purple = "#7c5cbf";
+  const orange = accent;
+  const purple = accent;
   const contacts = contactLine(story);
   return (
     <div style={page}>
-      <div style={{ position: "relative", padding: "38px 46px 26px", background: `linear-gradient(120deg, ${accent} 0%, #0d5a53 70%)`, color: "#fff", overflow: "hidden" }}>
-        <div style={{ position: "absolute", right: -40, top: -40, width: 170, height: 170, borderRadius: "50%", background: orange, opacity: 0.85 }} />
-        <div style={{ position: "absolute", right: 90, bottom: -60, width: 120, height: 120, borderRadius: "50%", background: purple, opacity: 0.7 }} />
+      <div style={{ position: "relative", padding: "38px 46px 26px", background: accent, color: "#fff", overflow: "hidden" }}>
         <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 20 }}>
           {showPhoto && <Photo url={photoUrl} size={88} radius="26% 50% 50% 50%" border="3px solid rgba(255,255,255,.6)" />}
           <div>
@@ -389,7 +389,7 @@ function Criativo({ story, name, photoUrl, accent = "#0f766e", showPhoto }: Temp
             <SectionTitle color={orange}>Projetos em destaque</SectionTitle>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
               {story.projects.map((p) => (
-                <div key={p.id} style={{ flex: "1 1 45%", border: `1.5px solid ${purple}33`, borderRadius: 10, padding: "10px 12px", breakInside: "avoid" }}>
+                <div key={p.id} style={{ flex: "1 1 45%", border: `1.5px solid ${purple}33`, borderRadius: 4, padding: "10px 12px", breakInside: "avoid" }}>
                   <strong style={{ fontSize: 12.5, color: purple }}>{p.title}</strong>
                   {p.description.trim() && <p style={{ margin: "3px 0 0", fontSize: 11.5 }}>{p.description.trim()}</p>}
                   {p.tools.trim() && <p style={{ margin: "3px 0 0", fontSize: 10.5, color: "#6b7a75" }}>{p.tools.trim()}</p>}
@@ -411,7 +411,7 @@ function Criativo({ story, name, photoUrl, accent = "#0f766e", showPhoto }: Temp
               {story.skills.filter((s) => s.name.trim()).map((s) => (
                 <div key={s.id} style={{ marginBottom: 8 }}>
                   <span style={{ fontSize: 11.5 }}>{s.name}</span>
-                  <SkillBar level={s.level} color={purple} />
+                  <span style={{ marginLeft: 8, fontSize: 10, color: "#5d6b67" }}>{s.level}</span>
                 </div>
               ))}
             </div>
@@ -479,7 +479,7 @@ function Contemporaneo({ story, name, photoUrl, accent = "#123f3a", showPhoto }:
               {story.skills.filter((s) => s.name.trim()).map((s) => (
                 <div key={s.id}>
                   <span style={{ fontSize: 11.5 }}>{s.name}</span>
-                  <SkillBar level={s.level} color={aqua} />
+                  <span style={{ marginLeft: 8, fontSize: 10, color: "#5d6b67" }}>{s.level}</span>
                 </div>
               ))}
             </div>
@@ -582,7 +582,12 @@ function AtsLinear({ story, name }: TemplateProps) {
   );
 }
 
-export function ResumeDocument(props: TemplateProps & { template: TemplateId }) {
+export function ResumeDocument(input: TemplateProps & { template: TemplateId }) {
+  const props = { ...input, story: {
+    ...input.story,
+    experiences: [...input.story.experiences].filter(e => e.role.trim() || e.company.trim() || e.description.trim()).sort((a,b) => (b.current ? 999999 : parseMonth(b.start) ?? 0) - (a.current ? 999999 : parseMonth(a.start) ?? 0)),
+    education: [...input.story.education].filter(e => e.course.trim() || e.institution.trim()).sort((a,b) => (parseMonth(b.end) ?? 0) - (parseMonth(a.end) ?? 0)),
+  } };
   if (props.ats) return <AtsLinear {...props} />;
   switch (props.template) {
     case "profissional":

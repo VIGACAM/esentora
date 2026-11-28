@@ -10,6 +10,8 @@ export function resumeData(story: Story, name: string, legacyText = "") {
 export function decodeResume(content: string, metadata?: unknown): { story: Story; name: string; legacyText: string } {
   try {
     const value: unknown = metadata ?? JSON.parse(content);
+    const direct = storySchema.safeParse(value);
+    if (direct.success && value && typeof value === "object" && "summary" in value) return { story: direct.data, name: "", legacyText: "" };
     if (value && typeof value === "object" && "format" in value && value.format === FORMAT && "story" in value) {
       const result = storySchema.safeParse(value.story);
       if (result.success) return { story: result.data, name: "name" in value && typeof value.name === "string" ? value.name : "", legacyText: "legacyText" in value && typeof value.legacyText === "string" ? value.legacyText : "" };

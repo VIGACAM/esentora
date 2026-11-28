@@ -309,6 +309,8 @@ export type Database = {
           created_at: string
           id: string
           link: string
+          next_action: string
+          next_action_at: string | null
           notes: string
           resume_id: string | null
           role: string
@@ -321,6 +323,8 @@ export type Database = {
           created_at?: string
           id?: string
           link?: string
+          next_action?: string
+          next_action_at?: string | null
           notes?: string
           resume_id?: string | null
           role?: string
@@ -333,6 +337,8 @@ export type Database = {
           created_at?: string
           id?: string
           link?: string
+          next_action?: string
+          next_action_at?: string | null
           notes?: string
           resume_id?: string | null
           role?: string

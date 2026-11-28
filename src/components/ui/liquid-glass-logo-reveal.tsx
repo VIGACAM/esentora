@@ -53,7 +53,7 @@ export function LiquidGlassLogoReveal({ compact = false }: { compact?: boolean }
     };
     const program = gl.createProgram(); const buffer = gl.createBuffer(); const texture = gl.createTexture();
     if (!program || !buffer || !texture) return;
-    async function start() {
+    const start = async () => {
       try {
         await document.fonts.ready;
         if (disposed) return;
@@ -99,7 +99,7 @@ export function LiquidGlassLogoReveal({ compact = false }: { compact?: boolean }
         };
         raf=requestAnimationFrame(draw);
       } catch { setReady(false); }
-    }
+    };
     void start();
     return () => { disposed=true; cancelAnimationFrame(raf);gl.deleteTexture(texture);gl.deleteBuffer(buffer);gl.deleteProgram(program);shaders.forEach(s=>gl.deleteShader(s)); };
   }, []);

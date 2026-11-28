@@ -204,7 +204,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
             ) : view === "vaga" ? (
               <JobFitPanel story={story} pro={pro} />
             ) : view === "versoes" ? (
-              pro ? <VersionsPanel /> : <LockedFeature name="Versões direcionadas" benefit="Transforme sua trajetória em diferentes versões de currículo, uma para cada oportunidade." />
+              pro ? <VersionsPanel name={profile.name} photoUrl={photoUrl} /> : <LockedFeature name="Versões direcionadas" benefit="Transforme sua trajetória em diferentes versões de currículo, uma para cada oportunidade." />
             ) : (
               pro ? <ApplicationsPanel /> : <LockedFeature name="Acompanhamento de candidaturas" benefit="Registre vagas, etapas do processo e o currículo usado em cada oportunidade." />
             )}

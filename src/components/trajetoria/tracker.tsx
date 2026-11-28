@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BriefcaseBusiness, ExternalLink, FileText, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { ResumeStudio } from "./studio";
+import { decodeResume } from "@/lib/trajetoria/resume-content";
+import { TEMPLATE_IDS } from "@/lib/trajetoria/plans";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -28,6 +31,8 @@ type Version = {
   score: number | null;
   created_at: string;
   updated_at: string;
+  content: string;
+  data: unknown;
 };
 
 type Application = {
@@ -39,19 +44,22 @@ type Application = {
   resume_id: string | null;
   notes: string;
   created_at: string;
+  next_action_at: string | null;
+  next_action: string;
 };
 
 const fmtDate = (d: string) => new Date(d).toLocaleDateString("pt-BR");
 
 /** Saved resume versions generated from the studio. */
-export function VersionsPanel() {
+export function VersionsPanel({ name = "", photoUrl = null }: { name?: string; photoUrl?: string | null }) {
+  const [selected, setSelected] = useState<string | null>(null);
   const qc = useQueryClient();
   const versions = useQuery({
     queryKey: ["resume-versions"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("resumes")
-        .select("id, title, model, job_title, score, created_at, updated_at")
+        .select("id, title, model, job_title, score, created_at, updated_at, content, data")
         .not("model", "is", null)
         .order("updated_at", { ascending: false });
       if (error) throw error;
@@ -75,7 +83,9 @@ export function VersionsPanel() {
         Cada versão guarda o modelo, a vaga de referência e a pontuação do momento em que foi salva.
         Alterar uma versão nunca modifica sua trajetória principal.
       </p>
-      {!versions.data?.length && (
+      {versions.isPending && <p className="atelier-caption">Reunindo suas versões…</p>}
+      {versions.error && <p className="text-sm text-destructive">Não foi possível abrir o histórico. <Button variant="ghost" onClick={() => versions.refetch()}>Tentar novamente</Button></p>}
+      {!versions.isPending && !versions.error && !versions.data?.length && (
         <div className="grid place-items-center atelier-panel p-12 text-center text-sm text-muted-foreground">
           Nenhuma versão salva ainda. Gere uma no estúdio de currículos.
         </div>
@@ -101,6 +111,7 @@ export function VersionsPanel() {
               Criada em {fmtDate(v.created_at)} · atualizada em {fmtDate(v.updated_at)}
             </p>
             <div className="mt-3 flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => setSelected(selected === v.id ? null : v.id)}>{selected === v.id ? "Fechar versão" : "Abrir versão"}</Button>
               <Button
                 size="sm"
                 variant="ghost"
@@ -110,6 +121,7 @@ export function VersionsPanel() {
                 <Trash2 className="size-3.5" /> Excluir
               </Button>
             </div>
+            {selected === v.id && <ResumeStudio story={decodeResume(v.content, v.data).story} name={decodeResume(v.content, v.data).name || name} photoUrl={photoUrl} pro initialTemplate={TEMPLATE_IDS.find(t => v.model?.startsWith(t)) ?? "essencial"} initialAts={!!v.model?.endsWith("-ats")} allowSave={false} />}
           </article>
         ))}
       </div>
@@ -121,7 +133,9 @@ export function VersionsPanel() {
 export function ApplicationsPanel() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ company: "", role: "", link: "", notes: "" });
+  const [form, setForm] = useState({ company: "", role: "", link: "", notes: "", next_action_at: "", next_action: "" });
+  const [mode, setMode] = useState<"processos" | "agenda">("processos");
+  const [statusFilter, setStatusFilter] = useState("");
 
   const applications = useQuery({
     queryKey: ["job-applications"],
@@ -135,31 +149,36 @@ export function ApplicationsPanel() {
     },
   });
   const versions = useQuery({
-    queryKey: ["resume-versions"],
+    queryKey: ["resume-version-options"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("resumes")
         .select("id, title")
         .not("model", "is", null)
         .order("updated_at", { ascending: false });
+      if (error) throw error;
       return (data ?? []) as { id: string; title: string }[];
     },
   });
 
   const add = useMutation({
     mutationFn: async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) throw new Error("Entre novamente para registrar a candidatura.");
       const { error } = await supabase.from("job_applications").insert({
-        user_id: (await supabase.auth.getUser()).data.user!.id,
+        user_id: auth.user.id,
         company: form.company.trim(),
         role: form.role.trim(),
         link: form.link.trim(),
         notes: form.notes.trim(),
+        next_action_at: form.next_action_at || null,
+        next_action: form.next_action.trim(),
       });
       if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["job-applications"] });
-      setForm({ company: "", role: "", link: "", notes: "" });
+      setForm({ company: "", role: "", link: "", notes: "", next_action_at: "", next_action: "" });
       setOpen(false);
       toast.success("Candidatura registrada.");
     },
@@ -196,6 +215,16 @@ export function ApplicationsPanel() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["job-applications"] }),
   });
 
+  const scheduled = (applications.data ?? []).filter(a => a.next_action_at).sort((a,b) => (a.next_action_at ?? "").localeCompare(b.next_action_at ?? ""));
+  const visible = (mode === "agenda" ? scheduled : applications.data ?? []).filter(a => !statusFilter || a.status === statusFilter);
+  const setSchedule = useMutation({
+    mutationFn: async ({ id, date, action }: { id: string; date: string; action: string }) => {
+      const { error } = await supabase.from("job_applications").update({ next_action_at: date || null, next_action: action.trim(), updated_at: new Date().toISOString() }).eq("id",id);
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["job-applications"] }); toast.success("Próximo passo salvo."); },
+    onError: () => toast.error("Não foi possível salvar o próximo passo."),
+  });
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -207,6 +236,13 @@ export function ApplicationsPanel() {
         </Button>
       </div>
 
+      <div className="application-controls">
+        <Button variant={mode === "processos" ? "secondary" : "ghost"} onClick={() => setMode("processos")} aria-pressed={mode === "processos"}>Ver processos</Button>
+        <Button variant={mode === "agenda" ? "secondary" : "ghost"} onClick={() => setMode("agenda")} aria-pressed={mode === "agenda"}>Ver cronograma</Button>
+        <select aria-label="Filtrar candidaturas por situação" className="rounded-md border border-input bg-background px-3 text-xs" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="">Todas as etapas</option>{STATUSES.map(s => <option key={s}>{s}</option>)}</select>
+      </div>
+      {applications.isPending && <p className="atelier-caption">Reunindo suas candidaturas…</p>}
+      {applications.error && <p className="text-sm text-destructive">Não foi possível abrir as candidaturas. <Button variant="ghost" onClick={() => applications.refetch()}>Tentar novamente</Button></p>}
       {open && (
         <div className="atelier-panel space-y-3 swap-in">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -227,20 +263,24 @@ export function ApplicationsPanel() {
             <Label htmlFor="app-notes">Observações</Label>
             <Textarea id="app-notes" rows={2} className="mt-1" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div><Label htmlFor="app-next-date">Data do próximo passo</Label><Input id="app-next-date" type="date" value={form.next_action_at} onChange={e => setForm({ ...form, next_action_at: e.target.value })} /></div>
+            <div><Label htmlFor="app-next-action">Próximo passo</Label><Input id="app-next-action" value={form.next_action} onChange={e => setForm({ ...form, next_action: e.target.value })} placeholder="Ex.: revisar currículo ou acompanhar retorno" /></div>
+          </div>
           <Button disabled={!form.company.trim() || !form.role.trim() || add.isPending} onClick={() => add.mutate()}>
             Salvar candidatura
           </Button>
         </div>
       )}
 
-      {!applications.data?.length && !open && (
+      {!applications.isPending && !applications.error && !visible.length && !open && (
         <div className="grid place-items-center atelier-panel p-12 text-center text-sm text-muted-foreground">
-          Nenhuma candidatura registrada ainda.
+          {mode === "agenda" ? "Nenhum próximo passo agendado. Abra um processo e registre uma data." : "Nenhuma candidatura nesta seleção."}
         </div>
       )}
 
       <div className="application-stream">
-        {applications.data?.map((a) => (
+        {visible.map((a) => (
           <article key={a.id} className="application-record">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
@@ -249,6 +289,7 @@ export function ApplicationsPanel() {
                   {a.role} <span className="font-normal text-muted-foreground">· {a.company}</span>
                 </h3>
                 <p className="mt-1 text-[11px] text-muted-foreground">Registrada em {fmtDate(a.created_at)}</p>
+                {a.next_action_at && <p className="mt-2 text-xs text-aqua-ink">{new Date(`${a.next_action_at}T12:00:00`).toLocaleDateString("pt-BR")} · {a.next_action || "Próximo passo"}</p>}
               </div>
               <div className="flex items-center gap-2">
                 {a.link && (
@@ -294,6 +335,7 @@ export function ApplicationsPanel() {
               {a.resume_id && <FileText className="size-3.5 text-aqua-ink" />}
             </div>
             {a.notes && <p className="mt-2 text-xs text-muted-foreground">{a.notes}</p>}
+            <details className="mt-4 text-xs"><summary className="cursor-pointer text-aqua-ink">Organizar próximo passo</summary><form key={`${a.next_action_at}-${a.next_action}`} className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); setSchedule.mutate({ id: a.id, date: String(f.get("date") ?? ""), action: String(f.get("action") ?? "") }); }}><label>Data<Input name="date" type="date" defaultValue={a.next_action_at ?? ""} /></label><label>Ação<Input name="action" maxLength={300} defaultValue={a.next_action} /></label><Button type="submit" variant="outline" disabled={setSchedule.isPending}>Salvar próximo passo</Button></form></details>
           </article>
         ))}
       </div>
