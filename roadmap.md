@@ -2,7 +2,7 @@
 - [x] Refinar os cinco modelos, recomendações por objetivo e lookbook interativo dos anexos
 - [x] Melhorar revisão profissional, aderência e acesso às versões e candidaturas existentes
 - [x] Corrigir fundos tipográficos e incluir revelação ESENTORA no carregamento
-- [ ] Testar regras, salvamento e interações autenticadas no computador e celular
+- [x] Testar regras, salvamento e interações autenticadas no computador e celular; 61 testes aprovados, versões e cronograma conferidos após recarga, exportação PDF e movimento reduzido verificados
 
 # Reconstrução das telas internas — novembro 2026
 - [x] Refazer trajetória, notificações, suporte, configurações e comunidade com novos painéis e navegação contextual
