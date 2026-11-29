@@ -12,14 +12,11 @@ import { allowedTemplates, TEMPLATES, TEMPLATE_IDS, type TemplateId } from "@/li
 import { scoreStory } from "@/lib/trajetoria/quality";
 import { hasResumeContent, PRESENTATION_GOALS, type PresentationGoal } from "@/lib/trajetoria/recruitment";
 import { storySchema, storyToText, type Story } from "@/lib/trajetoria/story";
+import { RESUME_PALETTE } from "@/lib/trajetoria/insights";
 import { A4_WIDTH, ResumeDocument } from "@/lib/trajetoria/templates";
 import { cn } from "@/lib/utils";
 
-const ACCENTS = [
-  { name: "Verde profundo", token: "deep", value: "#173D3A" },
-  { name: "Verde-água", token: "aqua", value: "#0f766e" },
-  { name: "Grafite", token: "graphite", value: "#172522" },
-] as const;
+const ACCENTS = RESUME_PALETTE;
 // Explicitly fictitious, gallery only. The exported document always uses the member's story.
 const EXAMPLE = storySchema.parse({
   summary: "Exemplo fictício de apresentação profissional. Descreva aqui sua atuação, suas competências e o próximo passo da sua trajetória.",
@@ -114,7 +111,7 @@ export function ResumeStudio({ story, name, photoUrl, pro, initialTemplate = "es
         </section>
         <aside className="resume-inspector">
           <p className="atelier-eyebrow">FINALIZAR DOCUMENTO</p><h3>Seu estilo, suas escolhas.</h3>
-          <fieldset><legend>Cor de destaque</legend><div className="resume-swatches">{ACCENTS.map(c => <Button key={c.value} variant="ghost" size="icon" className={cn("resume-swatch", `resume-swatch-${c.token}`, accent === c.value && "is-active")} aria-label={`Usar cor ${c.name}`} title={c.name} aria-pressed={accent === c.value} onClick={() => setAccent(c.value)}>{accent === c.value && <Check className="size-4" />}</Button>)}</div></fieldset>
+          <fieldset><legend>Cor de destaque · {ACCENTS.find(c => c.value === accent)?.name}</legend><div className="resume-swatches">{ACCENTS.map(c => <Button key={c.value} variant="ghost" size="icon" className={cn("resume-swatch", accent === c.value && "is-active")} style={{ background: c.value, color: "#fff" }} aria-label={`Usar cor ${c.name}`} title={c.name} aria-pressed={accent === c.value} onClick={() => setAccent(c.value)}>{accent === c.value && <Check className="size-4" />}</Button>)}</div></fieldset>
           <label className="resume-toggle"><span>Preparar para triagem ATS</span><input type="checkbox" checked={ats} onChange={e => setAts(e.target.checked)} /></label>
           <p className="atelier-caption">Texto linear, sem colunas nem fotografia. Os critérios de triagem variam entre empresas.</p>
           <label className="resume-toggle"><span>Incluir fotografia</span><input type="checkbox" checked={showPhoto} disabled={ats} onChange={e => setShowPhoto(e.target.checked)} /></label>
