@@ -38,3 +38,5 @@
 - `user_roles.admin` remains the non-delegable general administrator; `admin_memberships` stores explicit module/action delegations checked by `admin_can`, with no browser-write permission on memberships. Why: staff access must never imply general administrative authority.
 - Administrative settings are validated by domain and versioned through `save_admin_settings`, with public projection limited to project display settings. Why: settings must affect real consumers without exposing operational data.
 - Operational order fulfillment is independent of provider payment status; offline order registration starts pending and cannot confirm payments. Why: financial reports must never confuse delivery activity with received revenue.
+
+- Trajectory extensions follow `src/lib/trajetoria/AGENTS.md`.

@@ -11,6 +11,7 @@ import { parseStory, storyToText, CHAPTERS, type Story, type ChapterId } from "@
 import { decodeResume, encodeResume, resumeData } from "@/lib/trajetoria/resume-content";
 import { GlassPanel, ChapterRail, CareerGraph, QuietState } from "@/components/ecosystem/workbench";
 import { SummaryEditor, ExperiencesEditor, EducationEditor, SkillsEditor, LanguagesEditor, ProjectsEditor, ObjectivesEditor } from "@/components/trajetoria/editors";
+import { CertificationsEditor, AwardsEditor, PublicationsEditor } from "@/components/trajetoria/credentials-editors";
 import { ResumeStudio } from "@/components/trajetoria/studio";
 import { RegionSwitch } from "@/components/esentora/header";
 import { Logo } from "@/components/esentora/logo";
@@ -280,7 +281,7 @@ function ResumeEditor({
   const [changed, setChanged] = useState(false);
   const content = changed ? storyToText(story, name) : resume.content;
   const updateStory = (next: Story) => { setStory(next); setChanged(true); };
-  const editors = { apresentacao: SummaryEditor, experiencias: ExperiencesEditor, formacao: EducationEditor, competencias: SkillsEditor, idiomas: LanguagesEditor, projetos: ProjectsEditor, objetivos: ObjectivesEditor };
+  const editors = { apresentacao: SummaryEditor, experiencias: ExperiencesEditor, formacao: EducationEditor, competencias: SkillsEditor, idiomas: LanguagesEditor, projetos: ProjectsEditor, objetivos: ObjectivesEditor, certificacoes: CertificationsEditor, reconhecimentos: AwardsEditor, publicacoes: PublicationsEditor };
   const Editor = editors[chapter];
   const [jobTitle, setJobTitle] = useState("");
   const [job, setJob] = useState("");

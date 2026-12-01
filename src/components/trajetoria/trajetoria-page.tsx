@@ -38,6 +38,7 @@ import {
   SkillsEditor,
   SummaryEditor,
 } from "./editors";
+import { CertificationsEditor, AwardsEditor, PublicationsEditor } from "./credentials-editors";
 import { TrajetoriaIntro } from "./journey";
 import { ChapterRail, CareerGraph, GlassPanel } from "@/components/ecosystem/workbench";
 import { QualityPanel } from "./quality";
@@ -67,6 +68,9 @@ const EDITORS: Record<ChapterId, ComponentType<{ story: Story; onChange: (s: Sto
   idiomas: LanguagesEditor,
   projetos: ProjectsEditor,
   objetivos: ObjectivesEditor,
+  certificacoes: CertificationsEditor,
+  reconhecimentos: AwardsEditor,
+  publicacoes: PublicationsEditor,
 };
 
 export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {

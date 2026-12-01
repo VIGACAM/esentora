@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { Story } from "./story";
+import { careerLines, experienceScope, professionalSections, type Story } from "./story";
 import type { TemplateId } from "./plans";
 import { parseMonth } from "./recruitment";
 import { ESENTORA_SIGNATURE, positioningTags, resumeHighlights, skillPillars } from "./insights";
@@ -34,6 +34,7 @@ const page: CSSProperties = {
   position: "relative",
   paddingBottom: 34,
   textAlign: "left",
+  overflowWrap: "anywhere",
 };
 
 const serif = "'Instrument Serif',Georgia,serif";
@@ -116,6 +117,9 @@ function ExperienceBlock({ story, color, muted }: { story: Story; color: string;
             {e.bond ? ` · ${e.bond}` : ""}
           </div>
           {e.description.trim() && <p style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>{e.description.trim()}</p>}
+          {e.challenge.trim() && <p style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}><strong>Desafio:</strong> {e.challenge.trim()}</p>}
+          {e.action.trim() && <p style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}><strong>Ação:</strong> {e.action.trim()}</p>}
+          {experienceScope(e).length > 0 && <p style={{ margin: "5px 0", fontSize: 11.5, color: muted }}>{experienceScope(e).join(" · ")}</p>}
           {e.results.trim() && <ImpactBox text={e.results.trim()} color={color} />}
           {e.tools.trim() && <p style={{ margin: "3px 0 0", fontSize: 11.5, color: muted }}><strong>Ferramentas:</strong> {e.tools.trim()}</p>}
         </div>
@@ -132,7 +136,7 @@ function tint(color: string, alpha: string) {
 function ImpactBox({ text, color }: { text: string; color: string }) {
   return (
     <div style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 6, padding: "7px 10px", borderRadius: 6, background: tint(color, "12") }}>
-      <span style={{ fontSize: 8.5, fontWeight: 800, letterSpacing: 1, color: "#fff", background: color, borderRadius: 3, padding: "3px 6px", flexShrink: 0, marginTop: 1 }}>IMPACTO</span>
+      <span style={{ fontSize: 8.5, fontWeight: 800, letterSpacing: 0, color: "#fff", background: color, borderRadius: 3, padding: "3px 6px", flexShrink: 0, marginTop: 1 }}>IMPACTO</span>
       <span style={{ fontSize: 11.5, whiteSpace: "pre-wrap" }}>{text}</span>
     </div>
   );
@@ -178,7 +182,7 @@ function Pillars({ story, color, title = "Como minha trajetória faz a diferenç
   if (pillars.length < 2) return null;
   return (
     <div style={{ marginTop: 16, border: `1px solid ${tint(color, "33")}`, background: tint(color, "08"), borderRadius: 8, padding: "12px 14px", breakInside: "avoid" }}>
-      <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, textTransform: "uppercase", color }}>{title}</div>
+      <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 0, textTransform: "uppercase", color }}>{title}</div>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${pillars.length}, 1fr)`, gap: 12, marginTop: 8 }}>
         {pillars.map((p, i) => (
           <div key={p.title} style={{ borderLeft: i ? `1px solid ${tint(color, "26")}` : undefined, paddingLeft: i ? 12 : 0 }}>
@@ -194,7 +198,7 @@ function Pillars({ story, color, title = "Como minha trajetória faz a diferenç
 /** Discreet authorship line printed on every model. */
 function Signature({ light }: { light?: boolean }) {
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: 12, textAlign: "center", fontSize: 8.5, letterSpacing: 0.6, color: light ? "rgba(255,255,255,.55)" : "#9aa5a1" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 12, textAlign: "center", fontSize: 8.5, letterSpacing: 0, color: light ? "rgba(255,255,255,.55)" : "#9aa5a1" }}>
       {ESENTORA_SIGNATURE}
     </div>
   );
@@ -229,6 +233,27 @@ function EducationBlock({ story, muted }: { story: Story; muted: string }) {
   );
 }
 
+/** Shared content, model-specific hierarchy; no qualifications inferred from styling. */
+function CareerPosition({ story, color, title = "Objetivo profissional" }: { story: Story; color: string; title?: string }) {
+  const entries = careerLines(story);
+  if (!story.objective.trim() && !entries.length) return null;
+  return <section style={{ marginTop: 16 }}>
+    <SectionTitle color={color}>{title}</SectionTitle>
+    {story.objective.trim() && <p style={{ margin: "0 0 8px", whiteSpace: "pre-wrap" }}>{story.objective.trim()}</p>}
+    {entries.map(entry => <p key={entry.label} style={{ margin: "4px 0", whiteSpace: "pre-wrap", fontSize: 11.5 }}><strong>{entry.label}:</strong> {entry.value}</p>)}
+  </section>;
+}
+function ProfessionalDetails({ story, color, variant = "linear", titles }: { story: Story; color: string; variant?: "linear" | "editorial" | "compact"; titles?: string[] }) {
+  const sections = professionalSections(story).filter(section => !titles || titles.includes(section.title));
+  return <>{sections.map(section => <section key={section.title}>
+    <SectionTitle color={color}>{section.title}</SectionTitle>
+    {section.records.map(record => <div key={record.id} style={{ marginBottom: 12, breakInside: "avoid", ...(variant === "editorial" ? { borderLeft: `2px solid ${color}`, paddingLeft: 12 } : {}) }}>
+      <strong style={{ fontSize: variant === "compact" ? 11.5 : 12.5 }}>{record.title}</strong>
+      {record.details.map((detail, index) => <p key={index} style={{ margin: "2px 0 0", whiteSpace: "pre-wrap", fontSize: variant === "compact" ? 10.5 : 11.5 }}>{detail}</p>)}
+    </div>)}
+  </section>)}</>;
+}
+
 /* ---------- 01 · ESSENCIAL — single column, green curved header ---------- */
 function Essencial({ story, name, photoUrl, accent = "#173D3A", showPhoto }: TemplateProps) {
   const contacts = contactLine(story);
@@ -252,6 +277,7 @@ function Essencial({ story, name, photoUrl, accent = "#173D3A", showPhoto }: Tem
             <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>
           </>
         )}
+        <CareerPosition story={story} color={accent} />
         {!!story.experiences.length && (
           <>
             <SectionTitle color={accent}>Experiência profissional</SectionTitle>
@@ -297,6 +323,7 @@ function Essencial({ story, name, photoUrl, accent = "#173D3A", showPhoto }: Tem
             ))}
           </>
         )}
+        <ProfessionalDetails story={story} color={accent} />
       </div>
       <Signature />
     </div>
@@ -343,6 +370,7 @@ function Profissional({ story, name, photoUrl, accent = "#173D3A", showPhoto }: 
             ))}
           </>
         )}
+        <ProfessionalDetails story={story} color="#eef4f2" variant="compact" titles={["Certificações e licenças"]} />
       </div>
       <div style={{ flex: 1, padding: "36px 34px" }}>
         <HighlightsBar story={story} color={accent} />
@@ -352,6 +380,7 @@ function Profissional({ story, name, photoUrl, accent = "#173D3A", showPhoto }: 
             <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>
           </>
         )}
+        <CareerPosition story={story} color={accent} title="Direção profissional" />
         {!!story.experiences.length && (
           <>
             <SectionTitle color={accent}>Experiência</SectionTitle>
@@ -375,6 +404,7 @@ function Profissional({ story, name, photoUrl, accent = "#173D3A", showPhoto }: 
             ))}
           </>
         )}
+        <ProfessionalDetails story={story} color={accent} titles={["Prêmios e reconhecimentos", "Publicações e palestras"]} />
       </div>
       <Signature />
     </div>
@@ -410,6 +440,7 @@ function Executivo({ story, name, photoUrl, accent = "#1d3b2a", showPhoto }: Tem
           <p style={{ margin: 0, fontSize: 13, whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>
         </>
       )}
+      <CareerPosition story={story} color={accent} title="Posicionamento e contribuição" />
       {!!story.experiences.length && (
         <>
           <SectionTitle color={accent}>Trajetória executiva</SectionTitle>
@@ -454,6 +485,7 @@ function Executivo({ story, name, photoUrl, accent = "#1d3b2a", showPhoto }: Tem
           </div>
         )}
       </div>
+      <ProfessionalDetails story={story} color={accent} variant="editorial" />
       <Signature />
     </div>
   );
@@ -480,6 +512,8 @@ function Criativo({ story, name, photoUrl, accent = "#0f766e", showPhoto }: Temp
       <HighlightsBar story={story} color={accent} />
       <div style={{ padding: "20px 46px 36px" }}>
         {story.summary.trim() && <p style={{ margin: "0 0 6px", fontSize: 13, fontStyle: "italic", color: "#3d4f4a", whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>}
+        <CareerPosition story={story} color={accent} title="Direção e identidade profissional" />
+        <ProfessionalDetails story={story} color={accent} variant="editorial" titles={["Publicações e palestras", "Prêmios e reconhecimentos"]} />
         <Pillars story={story} color={accent} title="Repertório criativo" />
         {!!story.projects.length && (
           <>
@@ -530,6 +564,7 @@ function Criativo({ story, name, photoUrl, accent = "#0f766e", showPhoto }: Temp
             )}
           </div>
         </div>
+        <ProfessionalDetails story={story} color={accent} titles={["Certificações e licenças"]} />
       </div>
       <Signature />
     </div>
@@ -565,6 +600,7 @@ function Contemporaneo({ story, name, photoUrl, accent = "#123f3a", showPhoto }:
             <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>
           </>
         )}
+        <CareerPosition story={story} color={accent} title="Foco profissional" />
         <Pillars story={story} color={accent} />
         {!!story.experiences.length && (
           <>
@@ -611,6 +647,7 @@ function Contemporaneo({ story, name, photoUrl, accent = "#123f3a", showPhoto }:
             </div>
           )}
         </div>
+        <ProfessionalDetails story={story} color={accent} variant="editorial" />
       </div>
       <Signature />
     </div>
@@ -631,12 +668,7 @@ function AtsLinear({ story, name }: TemplateProps) {
           <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{story.summary.trim()}</p>
         </>
       )}
-      {story.objective.trim() && (
-        <>
-          <SectionTitle color="#1c2b28">Objetivo</SectionTitle>
-          <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{story.objective.trim()}</p>
-        </>
-      )}
+      <CareerPosition story={story} color="#1c2b28" />
       {!!story.experiences.length && (
         <>
           <SectionTitle color="#1c2b28">Experiência profissional</SectionTitle>
@@ -672,6 +704,7 @@ function AtsLinear({ story, name }: TemplateProps) {
           ))}
         </>
       )}
+      <ProfessionalDetails story={story} color="#1c2b28" />
       <Signature />
     </div>
   );

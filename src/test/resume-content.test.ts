@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeResume, encodeResume, resumeData } from "@/lib/trajetoria/resume-content";
-import { emptyStory } from "@/lib/trajetoria/story";
+import { emptyStory, experienceSchema } from "@/lib/trajetoria/story";
 
 describe("structured resume persistence", () => {
   it("opens saved studio snapshots without replacing their contents with the current story", () => {
@@ -18,7 +18,7 @@ describe("structured resume persistence", () => {
   it("round trips individual fields and preserves the legacy source", () => {
     const story = emptyStory();
     story.contact.email = "pessoa@example.test";
-    story.experiences.push({ id: "exp-1", company: "Empresa", role: "Analista", start: "2021", end: "", current: true, bond: "", location: "", modality: "", description: "Atendimento", tools: "Planilhas", results: "" });
+    story.experiences.push(experienceSchema.parse({ id: "exp-1", company: "Empresa", role: "Analista", start: "2021", current: true, description: "Atendimento", tools: "Planilhas" }));
     const result = decodeResume(encodeResume(story, "Pessoa", "Fonte original"));
     expect(result.story.experiences[0]?.tools).toBe("Planilhas");
     expect(result.story.contact.email).toBe("pessoa@example.test");

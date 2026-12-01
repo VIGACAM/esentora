@@ -44,10 +44,13 @@ const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036
 export function findJobEvidence(story: Story, requirements: string[]) {
   const sources = [
     { label: "Apresentação", text: story.summary },
-    ...story.experiences.map(e => ({ label: `${e.role} · ${e.company}`, text: [e.description, e.results, e.tools].join(" ") })),
+    ...story.experiences.map(e => ({ label: `${e.role} · ${e.company}`, text: [e.description, e.challenge, e.action, e.results, e.tools, e.scope].join(" ") })),
     ...story.skills.map(s => ({ label: "Competências", text: s.name })),
     ...story.education.map(e => ({ label: "Formação", text: [e.course, e.level].join(" ") })),
     ...story.languages.map(l => ({ label: "Idiomas", text: `${l.name} ${l.level}` })),
+    ...story.certifications.filter(c => c.title.trim()).map(c => ({ label: `Certificação · ${c.title}`, text: [c.title, c.issuer, c.notes].join(" ") })),
+    ...story.awards.filter(a => a.title.trim()).map(a => ({ label: `Reconhecimento · ${a.title}`, text: [a.title, a.context].join(" ") })),
+    ...story.publications.filter(p => p.title.trim()).map(p => ({ label: `Publicação · ${p.title}`, text: [p.title, p.contribution].join(" ") })),
     ...story.projects.map(p => ({ label: p.title, text: [p.description, p.tools, p.results].join(" ") })),
   ];
   return [...new Set(requirements.map(r => r.trim()).filter(Boolean))].slice(0, 20).map(requirement => {

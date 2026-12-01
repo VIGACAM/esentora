@@ -11,6 +11,7 @@ import {
   LANGUAGE_LEVELS,
   SKILL_LEVELS,
   uid,
+  experienceSchema,
   type Story,
 } from "@/lib/trajetoria/story";
 
@@ -21,7 +22,7 @@ export type EditorProps = {
   onChange: (story: Story) => void;
 };
 
-function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   // Wrapping <label> associates the text with the first control inside.
   return (
     <label className="atelier-field">
@@ -32,7 +33,7 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
   );
 }
 
-function Card({ children, onRemove }: { children: ReactNode; onRemove: () => void }) {
+export function RecordCard({ children, onRemove }: { children: ReactNode; onRemove: () => void }) {
   return (
     <div className="atelier-record">
       <Button
@@ -49,7 +50,7 @@ function Card({ children, onRemove }: { children: ReactNode; onRemove: () => voi
   );
 }
 
-function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <Button variant="outline" className="atelier-add-record" onClick={onClick}>
       <Plus className="size-4" /> {label}
@@ -68,7 +69,8 @@ export function SummaryEditor({ story, onChange }: EditorProps) {
         hint="Descreva sua área, experiência e principais competências em um resumo objetivo."
       >
         <Textarea
-          rows={4}
+          maxLength={6000}
+          rows={6}
           className={inputCls}
           placeholder="Sua área de atuação, o que você faz e quais competências deseja destacar."
           value={story.summary}
@@ -103,7 +105,7 @@ export function ExperiencesEditor({ story, onChange }: EditorProps) {
   return (
     <div className="space-y-4">
       {story.experiences.map((e, i) => (
-        <Card key={e.id} onRemove={() => onChange({ ...story, experiences: story.experiences.filter((x) => x.id !== e.id) })}>
+        <RecordCard key={e.id} onRemove={() => onChange({ ...story, experiences: story.experiences.filter((x) => x.id !== e.id) })}>
           <p className="text-xs font-semibold uppercase text-aqua-ink">Experiência {i + 1}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Empresa ou organização">
@@ -147,14 +149,33 @@ export function ExperiencesEditor({ story, onChange }: EditorProps) {
             <Textarea rows={4} className={inputCls} value={e.description} onChange={(ev) => update(e.id, { description: ev.target.value })} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Desafio enfrentado" hint="Que situação exigiu sua atuação?">
+              <Textarea rows={3} maxLength={3000} className={inputCls} value={e.challenge} onChange={ev => update(e.id, { challenge: ev.target.value })} />
+            </Field>
+            <Field label="Ação realizada" hint="Descreva suas decisões e sua contribuição, distinguindo o trabalho da equipe.">
+              <Textarea rows={3} maxLength={4000} className={inputCls} value={e.action} onChange={ev => update(e.id, { action: ev.target.value })} />
+            </Field>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Equipe liderada" hint="Opcional. Informe apenas liderança efetivamente exercida.">
+              <Input type="number" min={0} max={1000000} step={1} className={inputCls} value={e.teamSize ?? ""} onChange={ev => update(e.id, { teamSize: ev.target.value === "" ? null : Math.max(0, Math.min(1000000, Math.trunc(Number(ev.target.value)))) })} />
+            </Field>
+            <Field label="Orçamento sob gestão" hint="Inclua moeda e período, se puder divulgar.">
+              <Input maxLength={200} className={inputCls} value={e.budget} onChange={ev => update(e.id, { budget: ev.target.value })} />
+            </Field>
+          </div>
+          <Field label="Escopo da atuação" hint="Regiões, unidades, clientes ou volume de operações. Não informe dados confidenciais.">
+            <Textarea rows={2} maxLength={1200} className={inputCls} value={e.scope} onChange={ev => update(e.id, { scope: ev.target.value })} />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Resultados e conquistas" hint="Só o que aconteceu de verdade — números só se forem reais.">
-              <Textarea rows={3} className={inputCls} value={e.results} onChange={(ev) => update(e.id, { results: ev.target.value })} />
+              <Textarea rows={4} maxLength={6000} className={inputCls} value={e.results} onChange={(ev) => update(e.id, { results: ev.target.value })} />
             </Field>
             <Field label="Ferramentas e sistemas">
               <Textarea rows={3} className={inputCls} value={e.tools} onChange={(ev) => update(e.id, { tools: ev.target.value })} />
             </Field>
           </div>
-        </Card>
+        </RecordCard>
       ))}
       <AddButton
         label="Adicionar experiência"
@@ -163,7 +184,7 @@ export function ExperiencesEditor({ story, onChange }: EditorProps) {
             ...story,
             experiences: [
               ...story.experiences,
-              { id: uid(), company: "", role: "", bond: "", location: "", modality: "", start: "", end: "", current: false, description: "", tools: "", results: "" },
+              experienceSchema.parse({ id: uid() }),
             ],
           })
         }
@@ -179,7 +200,7 @@ export function EducationEditor({ story, onChange }: EditorProps) {
   return (
     <div className="space-y-4">
       {story.education.map((e) => (
-        <Card key={e.id} onRemove={() => onChange({ ...story, education: story.education.filter((x) => x.id !== e.id) })}>
+        <RecordCard key={e.id} onRemove={() => onChange({ ...story, education: story.education.filter((x) => x.id !== e.id) })}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Instituição">
               <Input className={inputCls} value={e.institution} onChange={(ev) => update(e.id, { institution: ev.target.value })} />
@@ -208,7 +229,7 @@ export function EducationEditor({ story, onChange }: EditorProps) {
           <Field label="Informações complementares">
             <Textarea rows={2} className={inputCls} value={e.notes} onChange={(ev) => update(e.id, { notes: ev.target.value })} />
           </Field>
-        </Card>
+        </RecordCard>
       ))}
       <AddButton
         label="Adicionar formação"
@@ -307,7 +328,7 @@ export function ProjectsEditor({ story, onChange }: EditorProps) {
   return (
     <div className="space-y-4">
       {story.projects.map((p) => (
-        <Card key={p.id} onRemove={() => onChange({ ...story, projects: story.projects.filter((x) => x.id !== p.id) })}>
+        <RecordCard key={p.id} onRemove={() => onChange({ ...story, projects: story.projects.filter((x) => x.id !== p.id) })}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Título">
               <Input className={inputCls} value={p.title} onChange={(ev) => update(p.id, { title: ev.target.value })} />
@@ -328,7 +349,7 @@ export function ProjectsEditor({ story, onChange }: EditorProps) {
               <Input className={inputCls} value={p.link} onChange={(ev) => update(p.id, { link: ev.target.value })} />
             </Field>
           </div>
-        </Card>
+        </RecordCard>
       ))}
       <AddButton
         label="Adicionar projeto ou realização"
@@ -342,14 +363,31 @@ export function ProjectsEditor({ story, onChange }: EditorProps) {
 
 /* ---------- Objetivos ---------- */
 export function ObjectivesEditor({ story, onChange }: EditorProps) {
+  const update = (patch: Partial<Story["career"]>) => onChange({ ...story, career: { ...story.career, ...patch } });
   return (
-    <div className="space-y-5">
-      <Field label="Cargos ou áreas desejadas" hint="Ex.: Analista de dados, coordenação de atendimento, design de produto…">
-        <Input className={inputCls} value={story.desiredRoles} onChange={(e) => onChange({ ...story, desiredRoles: e.target.value })} />
-      </Field>
-      <Field label="Seu objetivo profissional" hint="Onde você quer chegar, em curto e longo prazo. Sem fórmulas prontas — do seu jeito.">
-        <Textarea rows={6} className={inputCls} value={story.objective} onChange={(e) => onChange({ ...story, objective: e.target.value })} />
-      </Field>
+    <div className="space-y-8">
+      <section className="space-y-5">
+        <h3 className="font-display text-2xl text-foreground">Direção profissional</h3>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Cargos ou áreas desejadas"><Input maxLength={300} className={inputCls} value={story.desiredRoles} onChange={e => onChange({ ...story, desiredRoles: e.target.value })} /></Field>
+          <Field label="Nível de atuação desejado" hint="Por exemplo: início de carreira, especialista, coordenação ou direção."><Input maxLength={120} className={inputCls} value={story.career.seniority} onChange={e => update({ seniority: e.target.value })} /></Field>
+        </div>
+        <Field label="Setores de interesse"><Input maxLength={600} className={inputCls} value={story.career.sectors} onChange={e => update({ sectors: e.target.value })} /></Field>
+        <Field label="Seu objetivo profissional" hint="Diga qual posição busca e como sua experiência real pode contribuir."><Textarea rows={5} maxLength={6000} className={inputCls} value={story.objective} onChange={e => onChange({ ...story, objective: e.target.value })} /></Field>
+      </section>
+      <section className="space-y-5 border-t border-border pt-6">
+        <h3 className="font-display text-2xl text-foreground">O valor da sua atuação</h3>
+        <Field label="Contribuição profissional" hint="Que problemas você sabe resolver? Conecte competências a experiências que sustentem sua resposta."><Textarea rows={4} maxLength={3000} className={inputCls} value={story.career.valueProposition} onChange={e => update({ valueProposition: e.target.value })} /></Field>
+        <Field label="Princípios de atuação" hint="Descreva como trabalha, colabora ou lidera. Evite adjetivos sem contexto."><Textarea rows={3} maxLength={2000} className={inputCls} value={story.career.principles} onChange={e => update({ principles: e.target.value })} /></Field>
+      </section>
+      <section className="space-y-5 border-t border-border pt-6">
+        <h3 className="font-display text-2xl text-foreground">Próximos capítulos</h3>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Objetivo para os próximos 2 anos"><Textarea rows={4} maxLength={2000} className={inputCls} value={story.career.shortTerm} onChange={e => update({ shortTerm: e.target.value })} /></Field>
+          <Field label="Visão para os próximos 5 anos"><Textarea rows={4} maxLength={2000} className={inputCls} value={story.career.longTerm} onChange={e => update({ longTerm: e.target.value })} /></Field>
+        </div>
+        <label className="flex items-center gap-3 text-sm text-foreground"><input type="checkbox" checked={story.career.includePlans} onChange={e => update({ includePlans: e.target.checked })} />Incluir planos de carreira no currículo</label>
+      </section>
     </div>
   );
 }

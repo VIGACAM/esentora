@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check, Copy, Download, LockKeyhole, Printer, Save, ScanText, ZoomIn, ZoomOut } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,7 @@ export function ResumeStudio({ story, name, photoUrl, pro, initialTemplate = "es
   const [zoom, setZoom] = useState(0.62);
   const [jobTitle, setJobTitle] = useState("");
   const [goal, setGoal] = useState<PresentationGoal>("direto");
+  const [documentHeight, setDocumentHeight] = useState(1123);
   const previewRef = useRef<HTMLDivElement>(null);
   const saveVersion = useServerFn(saveResumeVersion);
   const qc = useQueryClient();
@@ -49,6 +50,14 @@ export function ResumeStudio({ story, name, photoUrl, pro, initialTemplate = "es
   const hasContent = hasResumeContent(story);
   const recommendation = PRESENTATION_GOALS.find(g => g.id === goal) ?? PRESENTATION_GOALS[0];
   const selected = TEMPLATES.find(t => t.id === template);
+
+  useEffect(() => {
+    const node = previewRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(() => setDocumentHeight(Math.max(1123, node.offsetHeight)));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   function selectTemplate(id: string) {
     const valid = TEMPLATE_IDS.find(t => t === id);
@@ -105,7 +114,7 @@ export function ResumeStudio({ story, name, photoUrl, pro, initialTemplate = "es
         <section className="resume-proof">
           <header><div><p className="atelier-eyebrow">SEU DOCUMENTO</p><h3>{selected?.name}{ats ? " · ATS" : ""}</h3></div><div className="resume-zoom"><Button size="icon" variant="ghost" aria-label="Reduzir prévia" title="Reduzir prévia" onClick={() => setZoom(z => Math.max(.3, +(z-.1).toFixed(2)))}><ZoomOut className="size-4" /></Button><span>{Math.round(zoom*100)}%</span><Button size="icon" variant="ghost" aria-label="Ampliar prévia" title="Ampliar prévia" onClick={() => setZoom(z => Math.min(1.2, +(z+.1).toFixed(2)))}><ZoomIn className="size-4" /></Button></div></header>
           <div className="resume-paper-stage">
-            <div className="resume-paper-scaled" style={{ width: A4_WIDTH*zoom, minHeight: 1123*zoom }}><div ref={previewRef} style={{ transform: `scale(${zoom})`, transformOrigin: "top left", width: A4_WIDTH }}><ResumeDocument template={template} story={story} name={name} photoUrl={photo} accent={accent} ats={ats} showPhoto={showPhoto && !ats} /></div></div>
+            <div className="resume-paper-scaled" style={{ width: A4_WIDTH*zoom, height: documentHeight*zoom }}><div ref={previewRef} style={{ transform: `scale(${zoom})`, transformOrigin: "top left", width: A4_WIDTH }}><ResumeDocument template={template} story={story} name={name} photoUrl={photo} accent={accent} ats={ats} showPhoto={showPhoto && !ats} /></div></div>
           </div>
           {locked && <div className="resume-access"><LockKeyhole className="size-4" /><p>Prévia do modelo {selected?.name}. A exportação deste modelo requer Vita ou Premium.</p></div>}
         </section>

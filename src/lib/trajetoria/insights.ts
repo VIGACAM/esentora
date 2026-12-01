@@ -70,10 +70,14 @@ export function resumeHighlights(story: Story, now = nowMonth()): Highlight[] {
   }
   const companies = new Set(exps.map((e) => e.company.trim().toLowerCase()).filter(Boolean));
   if (companies.size >= 2) out.push({ value: `${companies.size} organizações`, label: "na trajetória registrada" });
-  const courses = story.education.filter((e) => COURSE_LEVELS.includes(e.level) || /certifica|curso/i.test(e.level)).length;
+  const courses = story.education.filter(e => e.course.trim() && (COURSE_LEVELS.includes(e.level) || /certifica|curso/i.test(e.level)) && /^conclu[ií]d[oa]$/i.test(e.status.trim())).length;
+  const certificates = story.certifications.filter(c => c.title.trim() && c.issuer.trim()).length;
   const skills = story.skills.filter((s) => s.name.trim()).length;
-  if (courses >= 2) out.push({ value: `${courses} cursos`, label: "e certificações concluídos" });
+  if (certificates) out.push({ value: `${certificates} ${certificates === 1 ? "credencial" : "credenciais"}`, label: "registradas na trajetória" });
+  else if (courses >= 2) out.push({ value: `${courses} cursos`, label: "e certificações concluídos" });
   else if (skills >= 4) out.push({ value: `${skills} competências`, label: "técnicas e comportamentais" });
+  const awards = story.awards.filter(a => a.title.trim() && a.issuer.trim()).length;
+  if (out.length < 4 && awards) out.push({ value: `${awards} ${awards === 1 ? "reconhecimento" : "reconhecimentos"}`, label: "registrados na trajetória" });
   const langs = story.languages.filter((l) => l.name.trim()).length;
   if (out.length < 4 && langs >= 2) out.push({ value: `${langs} idiomas`, label: "para comunicação profissional" });
   return out.slice(0, 4);
