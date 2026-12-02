@@ -1,7 +1,7 @@
 # Revisão integrada — objetivos e conteúdo profissional
-- [ ] Expandir objetivos, escopo de experiências, certificações, reconhecimentos e publicações com campos próprios
-- [ ] Integrar conteúdo e destaques aos cinco modelos, ATS, texto e versões sem inventar fatos
-- [ ] Verificar salvamento autenticado, prévia, exportação e celular; executar testes
+- [x] Expandir objetivos, escopo de experiências, certificações, reconhecimentos e publicações com campos próprios
+- [x] Integrar conteúdo e destaques aos cinco modelos, ATS, texto e versões sem inventar fatos
+- [x] Verificar salvamento autenticado após recarga, cinco prévias, ATS, PDF/TXT e celular; 76 testes aprovados e registros temporários removidos
 
 # Estúdio de currículos — evolução
 - [x] Refinar os cinco modelos, recomendações por objetivo e lookbook interativo dos anexos
