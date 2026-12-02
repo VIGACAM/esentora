@@ -19,7 +19,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { analyzeJobFit, importStoryText, saveStory } from "@/lib/trajetoria.functions";
 import { featureAllowed, hasResumePro } from "@/lib/trajetoria/plans";
-import { findJobEvidence } from "@/lib/trajetoria/recruitment";
+import { extractJobRequirements, fitSummary, mapJobFit } from "@/lib/trajetoria/recruitment";
+import type { JobAdaptation } from "@/lib/trajetoria/job-adaptation";
 import { scoreStory } from "@/lib/trajetoria/quality";
 import {
   CHAPTERS,
@@ -206,7 +207,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
             ) : view === "qualidade" ? (
               <QualityPanel report={report} story={story} onGo={(id) => setView(id)} />
             ) : view === "vaga" ? (
-              <JobFitPanel story={story} pro={pro} />
+              <JobFitPanel story={story} pro={pro} onChange={setStory} />
             ) : view === "versoes" ? (
               pro ? <VersionsPanel name={profile.name} photoUrl={photoUrl} /> : <LockedFeature name="Versões direcionadas" benefit="Transforme sua trajetória em diferentes versões de currículo, uma para cada oportunidade." />
             ) : (
@@ -417,22 +418,68 @@ function EntradaView({
 }
 
 /* ---------- Job fit analysis (Premium / Vita) ---------- */
-function JobFitPanel({ story, pro }: { story: Story; pro: boolean }) {
+const STATUS_LABEL = { comprovado: "Comprovado", parcial: "Parcial", "nao-localizado": "Não localizado" } as const;
+
+function JobFitPanel({ story, pro, onChange }: { story: Story; pro: boolean; onChange: (s: Story) => void }) {
   const analyze = useServerFn(analyzeJobFit);
   const [jobTitle, setJobTitle] = useState("");
   const [job, setJob] = useState("");
   const [result, setResult] = useState("");
-  const [requirements, setRequirements] = useState("");
-  const evidence = findJobEvidence(story, requirements.split(/[,;\n]/));
+  const [adaptation, setAdaptation] = useState<JobAdaptation | null>(null);
+  const [applied, setApplied] = useState<Set<string>>(new Set());
+  const fits = useMemo(() => mapJobFit(story, extractJobRequirements(job)), [story, job]);
+  const counts = fitSummary(fits);
 
   const run = useMutation({
-    mutationFn: () => analyze({ data: { jobTitle, job, story } }),
+    mutationFn: () =>
+      analyze({
+        data: {
+          jobTitle,
+          job,
+          story,
+          map: fits.map((f) => `[${STATUS_LABEL[f.status]}${f.priority === "desejavel" ? " · desejável" : ""}] ${f.text}${f.source ? ` — ${f.source}` : ""}`).join("\n").slice(0, 6000),
+        },
+      }),
     onSuccess: (res) => {
-      if (res.ok) setResult(res.analysis);
-      else toast.error(res.error);
+      if (!res.ok) return void toast.error(res.error);
+      setAdaptation(res.adaptation ?? null);
+      setResult(res.analysis);
+      setApplied(new Set());
     },
     onError: () => toast.error("Não foi possível analisar agora."),
   });
+
+  const mark = (key: string) => setApplied((prev) => new Set(prev).add(key));
+  const applySummary = () => {
+    if (!adaptation?.resumo) return;
+    onChange({ ...story, summary: adaptation.resumo });
+    mark("resumo");
+    toast.success("Resumo aplicado. Revise no capítulo Apresentação.");
+  };
+  const applyRewrite = (idx: number) => {
+    const r = adaptation?.reescritas[idx];
+    if (!r) return;
+    let hit = false;
+    const swap = (t: string) => (t.includes(r.original) ? ((hit = true), t.replace(r.original, r.sugestao)) : t);
+    const next: Story = {
+      ...story,
+      summary: swap(story.summary),
+      experiences: story.experiences.map((e) => ({ ...e, description: swap(e.description), action: swap(e.action), results: swap(e.results) })),
+    };
+    if (!hit) return void toast.error("O trecho original não foi encontrado; copie a sugestão e ajuste manualmente.");
+    onChange(next);
+    mark(`r${idx}`);
+    toast.success("Trecho atualizado na sua trajetória.");
+  };
+  const highlightSkills = () => {
+    const wanted = new Set((adaptation?.competencias_destaque ?? []).map((n) => n.toLowerCase().trim()));
+    let n = 0;
+    const skills = story.skills.map((sk) => (wanted.has(sk.name.toLowerCase().trim()) && !sk.highlight ? (n++, { ...sk, highlight: true }) : sk));
+    if (!n) return void toast.message("Essas competências já estão em destaque ou não constam com o mesmo nome.");
+    onChange({ ...story, skills });
+    mark("skills");
+    toast.success(`${n} competência(s) marcadas como destaque.`);
+  };
 
   if (!pro)
     return (
@@ -443,42 +490,122 @@ function JobFitPanel({ story, pro }: { story: Story; pro: boolean }) {
     );
 
   return (
-    <section className="atelier-panel space-y-5">
+    <section className="atelier-panel space-y-6">
       <div>
         <h3 className="font-display text-2xl text-foreground">Sua trajetória × a oportunidade</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          A análise compara a vaga com o que você contou e separa o que está comprovado, o que está
-          parcial e o que não aparece — ausência de informação não é ausência de competência.
+          Cole a vaga: cada requisito é conferido no que você registrou. Depois, a análise sugere como
+          apresentar as competências úteis que você já tem — ausência de informação não é ausência de competência.
         </p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <Label htmlFor="fit-title">Cargo da vaga</Label>
-          <Input id="fit-title" className="mt-1.5" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <div>
+            <Label htmlFor="fit-title">Cargo da vaga</Label>
+            <Input id="fit-title" className="mt-1.5" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Ex.: Analista de atendimento" />
+          </div>
+          <div>
+            <Label htmlFor="fit-desc">Descrição da vaga</Label>
+            <Textarea id="fit-desc" rows={12} className="mt-1.5" value={job} onChange={(e) => setJob(e.target.value)} placeholder={"Cole aqui a descrição completa, com requisitos e diferenciais.\nUm requisito por linha deixa a leitura mais precisa."} />
+          </div>
+          <Button disabled={job.trim().length < 40 || run.isPending} onClick={() => run.mutate()}>
+            {run.isPending ? <><Loader2 className="size-4 animate-spin" /> Adaptando…</> : "Adaptar minha apresentação"}
+          </Button>
+        </div>
+        <div className="fit-map" aria-live="polite">
+          <div className="fit-map-head">
+            <p className="atelier-eyebrow">Mapa de requisitos</p>
+            {fits.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {counts.comprovado} comprovado(s) · {counts.parcial} parcial(is) · {counts.naoLocalizado} a esclarecer
+                {counts.essentialTotal > 0 && ` · essenciais: ${counts.essentialCovered} de ${counts.essentialTotal}`}
+              </p>
+            )}
+          </div>
+          {fits.length === 0 ? (
+            <p className="py-6 text-sm text-muted-foreground">Os requisitos aparecem aqui assim que você colar a vaga.</p>
+          ) : (
+            <ul className="fit-list">
+              {fits.map((f) => (
+                <li key={f.text} className="fit-row" data-status={f.status}>
+                  <span className="fit-dot" aria-hidden />
+                  <div className="min-w-0">
+                    <p className="text-sm text-foreground">{f.text}{f.priority === "desejavel" && <em className="fit-tag">desejável</em>}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {STATUS_LABEL[f.status]}
+                      {f.source ? ` · ${f.source}` : " · revise se faz parte da sua experiência"}
+                      {f.status === "parcial" && f.matched.length > 0 && ` (${f.matched.join(", ")})`}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-3 text-[11px] text-muted-foreground">Conferência literal nas suas informações — não é chance de contratação.</p>
         </div>
       </div>
-      <div>
-        <Label htmlFor="fit-desc">Descrição da vaga</Label>
-        <Textarea id="fit-desc" rows={7} className="mt-1.5" value={job} onChange={(e) => setJob(e.target.value)} placeholder="Cole aqui a descrição completa da oportunidade…" />
-      </div>
-      <div>
-        <Label htmlFor="fit-req">Requisitos para conferir</Label>
-        <Input id="fit-req" className="mt-1.5" value={requirements} onChange={(e) => setRequirements(e.target.value)} placeholder="Ex.: Excel, atendimento, inglês" />
-        <p className="mt-2 text-xs text-muted-foreground">Busca literal nas suas informações. Ausência aqui não significa ausência de competência.</p>
-        {evidence.map((e) => (
-          <div key={e.requirement} className="job-evidence-row"><strong>{e.requirement}</strong><span>{e.source ? `Encontrado em: ${e.source}` : "Não aparece no que você registrou — revise se faz parte da sua experiência."}</span></div>
-        ))}
-      </div>
-      <Button disabled={job.trim().length < 40 || run.isPending} onClick={() => run.mutate()}>
-        {run.isPending ? "Analisando…" : "Analisar aderência"}
-      </Button>
-      {result && (
+
+      {adaptation && (
+        <div className="fit-result swap-in space-y-5">
+          <p className="atelier-eyebrow">Adaptação para revisar · {jobTitle || "vaga"}</p>
+          {adaptation.resumo && (
+            <article className="fit-card fit-card-lead">
+              <h4>Resumo direcionado</h4>
+              <p>{adaptation.resumo}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" disabled={applied.has("resumo")} onClick={applySummary}>{applied.has("resumo") ? "Resumo aplicado" : "Usar como meu resumo"}</Button>
+                <Button size="sm" variant="ghost" onClick={() => void navigator.clipboard.writeText(adaptation.resumo).then(() => toast.success("Resumo copiado."))}>Copiar</Button>
+              </div>
+            </article>
+          )}
+          <div className="grid gap-4 md:grid-cols-2">
+            {adaptation.comprovados.length > 0 && (
+              <article className="fit-card"><h4>Competências comprovadas</h4><ul>{adaptation.comprovados.map((c, i) => <li key={i}><strong>{c.requisito}</strong><span>{c.evidencia}</span></li>)}</ul></article>
+            )}
+            {adaptation.transferiveis.length > 0 && (
+              <article className="fit-card"><h4>Competências úteis que você já tem</h4><ul>{adaptation.transferiveis.map((c, i) => <li key={i}><strong>{c.requisito}</strong><span>Você registrou: {c.competencia}</span><span className="text-foreground">Como apresentar: {c.como_apresentar}</span></li>)}</ul></article>
+            )}
+            {adaptation.prioridades.length > 0 && (
+              <article className="fit-card"><h4>O que destacar nesta versão</h4><ul>{adaptation.prioridades.map((c, i) => <li key={i}><strong>{c.item}</strong><span>{c.motivo}</span></li>)}</ul></article>
+            )}
+            {adaptation.esclarecer.length > 0 && (
+              <article className="fit-card"><h4>Para confirmar com você</h4><ul>{adaptation.esclarecer.map((c, i) => <li key={i}><strong>{c.requisito}</strong><span>{c.pergunta}</span></li>)}</ul></article>
+            )}
+          </div>
+          {adaptation.reescritas.length > 0 && (
+            <article className="fit-card">
+              <h4>Reescritas alinhadas à vaga</h4>
+              <ul>
+                {adaptation.reescritas.map((r, i) => (
+                  <li key={i}>
+                    <span className="line-through">{r.original}</span>
+                    <span className="text-foreground">{r.sugestao}</span>
+                    <Button size="sm" variant="outline" className="mt-1 w-fit" disabled={applied.has(`r${i}`)} onClick={() => applyRewrite(i)}>{applied.has(`r${i}`) ? "Aplicado" : "Aplicar trecho"}</Button>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          )}
+          {(adaptation.competencias_destaque.length > 0 || adaptation.palavras_chave.length > 0) && (
+            <article className="fit-card">
+              {adaptation.competencias_destaque.length > 0 && (<>
+                <h4>Competências para destacar</h4>
+                <div className="fit-chips">{adaptation.competencias_destaque.map((k) => <span key={k}>{k}</span>)}</div>
+                <Button size="sm" variant="outline" className="mt-3" disabled={applied.has("skills")} onClick={highlightSkills}>{applied.has("skills") ? "Destaques aplicados" : "Marcar como destaque no currículo"}</Button>
+              </>)}
+              {adaptation.palavras_chave.length > 0 && (<>
+                <h4 className="mt-5">Palavras-chave honestas</h4>
+                <div className="fit-chips">{adaptation.palavras_chave.map((k) => <span key={k}>{k}</span>)}</div>
+              </>)}
+            </article>
+          )}
+          <p className="text-[11px] text-muted-foreground">Nada é alterado sem o seu clique. Depois, gere uma versão direcionada no estúdio e salve-a em Versões.</p>
+        </div>
+      )}
+      {!adaptation && result && (
         <div className="rounded-2xl border border-aqua/40 bg-aqua/5 p-5 swap-in">
           <p className="text-[11px] font-semibold uppercase text-aqua-ink">Análise para revisar</p>
           <div className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground">{result}</div>
-          <p className="mt-3 text-[11px] text-muted-foreground">
-            Use estes pontos para ajustar seus capítulos e gerar uma versão direcionada no estúdio.
-          </p>
         </div>
       )}
     </section>

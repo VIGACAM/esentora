@@ -62,3 +62,77 @@ export function findJobEvidence(story: Story, requirements: string[]) {
 export function hasResumeContent(story: Story) {
   return storyToText(story, "").trim().length > 0;
 }
+/* ---------- Job requirement map (deterministic, literal) ---------- */
+export type JobRequirement = { text: string; priority: "essencial" | "desejavel" };
+const DESIRABLE_HEADING = /(desej|diferencia|plus|nice to have|sera um|será um|bonus|b[oô]nus)/i;
+const ESSENTIAL_HEADING = /(requisit|obrigat|exig|necess|qualifica|perfil|o que buscamos|procuramos|responsabilidade|atribui|atividade)/i;
+
+/** Splits a pasted job description into requirement lines, marking "desejável" sections. */
+export function extractJobRequirements(job: string): JobRequirement[] {
+  const out: JobRequirement[] = [];
+  let priority: JobRequirement["priority"] = "essencial";
+  for (const raw of job.split(/\r?\n|;|•|·/)) {
+    const line = raw.replace(/^[\s\-–—*●▪◦\d.)]+/, "").trim();
+    if (!line) continue;
+    const isHeading = line.endsWith(":") || (line.length < 45 && (DESIRABLE_HEADING.test(line) || ESSENTIAL_HEADING.test(line)) && !/[.,]/.test(line));
+    if (isHeading) {
+      priority = DESIRABLE_HEADING.test(line) ? "desejavel" : "essencial";
+      continue;
+    }
+    if (line.length < 4 || line.length > 220) continue;
+    const inline = DESIRABLE_HEADING.test(line) ? "desejavel" : priority;
+    out.push({ text: line.replace(/[.;]$/, ""), priority: inline });
+  }
+  const seen = new Set<string>();
+  return out.filter(r => { const k = normalize(r.text); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 30);
+}
+
+const STOP = new Set("para com sem uma umas uns que dos das nos nas pelo pela pelos pelas como mais seus suas sobre entre experiencia conhecimento conhecimentos capacidade habilidade habilidades area areas atuar atuacao desejavel diferencial necessario obrigatorio perfil vaga empresa trabalho cliente clientes boa bom alto alta nivel completo completa ensino superior".split(" "));
+const terms = (text: string) => [...new Set(normalize(text).split(/[^a-z0-9+#]+/).filter(w => (w.length >= 4 || /^[a-z]{2,3}[+#]*$/.test(w) && /[+#]|^(sql|crm|erp|ux|ui|seo|bi|rh|sap|aws|api)$/.test(w)) && !STOP.has(w)))];
+
+export type RequirementFit = JobRequirement & { status: "comprovado" | "parcial" | "nao-localizado"; source: string | null; matched: string[] };
+
+/** For each requirement: full literal match = comprovado; shared meaningful terms = parcial. Never a probability. */
+export function mapJobFit(story: Story, requirements: JobRequirement[]): RequirementFit[] {
+  const sources = storySources(story).map(s => ({ ...s, norm: normalize(s.text) }));
+  return requirements.map(req => {
+    const full = sources.find(s => s.text.trim() && s.norm.includes(normalize(req.text)));
+    if (full) return { ...req, status: "comprovado" as const, source: full.label, matched: [req.text] };
+    const words = terms(req.text);
+    let best: { label: string; hits: string[] } | null = null;
+    for (const s of sources) {
+      const hits = words.filter(w => new RegExp(`(^|[^a-z0-9])${w.replace(/[+#]/g, "\\$&")}`).test(s.norm));
+      if (hits.length && (!best || hits.length > best.hits.length)) best = { label: s.label, hits };
+    }
+    if (best && words.length && best.hits.length / words.length >= 0.6) return { ...req, status: "comprovado" as const, source: best.label, matched: best.hits };
+    if (best) return { ...req, status: "parcial" as const, source: best.label, matched: best.hits };
+    return { ...req, status: "nao-localizado" as const, source: null, matched: [] };
+  });
+}
+
+function storySources(story: Story) {
+  return [
+    { label: "Apresentação", text: story.summary },
+    ...story.experiences.map(e => ({ label: [e.role, e.company].filter(Boolean).join(" · ") || "Experiência", text: [e.role, e.description, e.challenge, e.action, e.results, e.tools, e.scope].join(" ") })),
+    ...story.skills.filter(s => s.name.trim()).map(s => ({ label: `Competência · ${s.name}`, text: [s.name, s.category].join(" ") })),
+    ...story.education.map(e => ({ label: `Formação · ${e.course}`, text: [e.course, e.level, e.institution, e.notes].join(" ") })),
+    ...story.languages.map(l => ({ label: `Idioma · ${l.name}`, text: `${l.name} ${l.level} ${l.certification}` })),
+    ...story.certifications.filter(c => c.title.trim()).map(c => ({ label: `Certificação · ${c.title}`, text: [c.title, c.issuer, c.notes].join(" ") })),
+    ...story.awards.filter(a => a.title.trim()).map(a => ({ label: `Reconhecimento · ${a.title}`, text: [a.title, a.context].join(" ") })),
+    ...story.publications.filter(p => p.title.trim()).map(p => ({ label: `Publicação · ${p.title}`, text: [p.title, p.contribution].join(" ") })),
+    ...story.projects.map(p => ({ label: `Projeto · ${p.title}`, text: [p.title, p.description, p.tools, p.results].join(" ") })),
+  ];
+}
+
+/** Counts only — explicitly not a hiring chance. */
+export function fitSummary(fits: RequirementFit[]) {
+  const essential = fits.filter(f => f.priority === "essencial");
+  return {
+    total: fits.length,
+    comprovado: fits.filter(f => f.status === "comprovado").length,
+    parcial: fits.filter(f => f.status === "parcial").length,
+    naoLocalizado: fits.filter(f => f.status === "nao-localizado").length,
+    essentialCovered: essential.filter(f => f.status === "comprovado").length,
+    essentialTotal: essential.length,
+  };
+}

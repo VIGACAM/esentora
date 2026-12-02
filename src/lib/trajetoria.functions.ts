@@ -1,3 +1,4 @@
+import { parseAdaptation } from "./trajetoria/job-adaptation";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -143,6 +144,7 @@ export const analyzeJobFit = createServerFn({ method: "POST" })
         jobTitle: z.string().trim().max(200).default(""),
         job: z.string().trim().min(40).max(10000),
         story: storySchema,
+        map: z.string().max(6000).optional(),
       })
       .parse(v),
   )
@@ -157,9 +159,10 @@ export const analyzeJobFit = createServerFn({ method: "POST" })
     const { generateText, GatewayError } = await import("./ai-gateway.server");
     try {
       const text = await generateText(
-        `Você é um consultor de carreira da ESENTORA analisando a aderência entre uma trajetória e uma vaga.\n${TRUTH_RULES}\nNão confunda ausência de informação com ausência de competência: quando um requisito não estiver comprovado, peça esclarecimento.`,
-        `TRAJETÓRIA DA PESSOA:\n${storyToText(data.story, profile?.name ?? "")}\n\nVAGA: ${data.jobTitle || "(sem título)"}\nDESCRIÇÃO:\n${data.job}\n\nFormato da resposta (texto simples, cada título em linha própria terminando com dois-pontos):\nRequisitos atendidos:\n- requisito — trecho da trajetória que comprova\n\nRequisitos parcialmente evidenciados:\n- requisito — o que falta evidenciar\n\nRequisitos não identificados:\n- requisito — pergunta para esclarecer com a pessoa\n\nO que destacar nesta versão do currículo:\n- experiência, competência ou projeto real que merece destaque\n\nPalavras-chave honestas:\n- palavra-chave presente na vaga E sustentada pela trajetória`,
+        `Você é um recrutador e consultor de carreira da ESENTORA. Sua tarefa é adaptar a apresentação da pessoa para uma vaga, valorizando as competências REAIS e úteis que ela já possui.\n${TRUTH_RULES}\nNão confunda ausência de informação com ausência de competência: quando um requisito não estiver comprovado, faça uma pergunta.\nCompetência transferível = algo que a pessoa REGISTROU e que é útil para o requisito, mesmo com outro nome ou em outro contexto (ex.: atendimento em loja → relacionamento com clientes). Sempre cite o trecho registrado que sustenta a conexão.\nResponda SOMENTE com JSON válido (sem markdown) neste formato:\n{"resumo":"2 a 4 frases em 1ª pessoa implícita, só com fatos registrados, conectadas à vaga","comprovados":[{"requisito":"","evidencia":"trecho registrado"}],"transferiveis":[{"requisito":"","competencia":"o que a pessoa registrou","como_apresentar":"frase honesta para o currículo"}],"esclarecer":[{"requisito":"","pergunta":"pergunta objetiva para a pessoa"}],"prioridades":[{"item":"experiência, projeto ou competência registrada","motivo":"por que destacar para esta vaga"}],"reescritas":[{"original":"trecho registrado","sugestao":"versão alinhada à vaga sem novos fatos"}],"competencias_destaque":["competência registrada útil para a vaga"],"palavras_chave":["termo da vaga sustentado pela trajetória"]}`,
+        `TRAJETÓRIA DA PESSOA:\n${storyToText(data.story, profile?.name ?? "")}\n\nVAGA: ${data.jobTitle || "(sem título)"}\nDESCRIÇÃO:\n${data.job}${data.map ? `\n\nMAPA LITERAL JÁ CALCULADO (use como ponto de partida, corrija se necessário):\n${data.map}` : ""}`,
       );
+      const adaptation = parseAdaptation(text);
       await context.supabase.from("story_suggestions").insert({
         user_id: context.userId,
         chapter: "vaga",
@@ -167,7 +170,7 @@ export const analyzeJobFit = createServerFn({ method: "POST" })
         original: data.job.slice(0, 2000),
         suggestion: text.trim(),
       });
-      return { ok: true as const, analysis: text.trim() };
+      return { ok: true as const, analysis: adaptation ? "" : text.trim(), adaptation };
     } catch (error) {
       return {
         ok: false as const,
