@@ -1530,3 +1530,13 @@
 .fit-chips span { border:1px solid var(--border);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--foreground); }
 @keyframes fit-in { from { opacity:0;transform:translateY(4px); } to { opacity:1;transform:none; } }
 @media (prefers-reduced-motion: reduce) { .fit-row { animation:none; } }
+.resume-segment { display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:10px;padding:4px;border:1px solid var(--border);border-radius:999px; }
+.resume-segment > button { border-radius:999px;height:32px;padding:0 14px;font-size:12px;transition:background-color .25s ease,color .25s ease; }
+.resume-segment > button.is-active { background:var(--deep);color:var(--deep-foreground); }
+.resume-layout-tip { display:grid;gap:8px;padding:16px 18px;border:1px solid color-mix(in oklab,var(--aqua-ink) 35%,transparent);border-radius:8px;background:color-mix(in oklab,var(--aqua-ink) 6%,transparent); }
+.resume-layout-tip strong { font-family:var(--font-display);font-size:21px;font-weight:400; }
+.resume-layout-tip ul { display:grid;gap:4px;font-size:12px;color:var(--muted-foreground);padding-left:16px;list-style:disc; }
+.resume-layout-tip > button { justify-self:start; }
+.resume-page-break { position:absolute;left:-12px;right:-12px;height:0;border-top:1px dashed var(--aqua-ink);pointer-events:none;z-index:2; }
+.resume-page-break em { position:absolute;right:12px;top:-20px;font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--aqua-ink);background:var(--background);padding:1px 6px;border-radius:999px; }
+.resume-page-status { font-size:12px;color:var(--muted-foreground);margin-top:10px; }

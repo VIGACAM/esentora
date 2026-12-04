@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { careerLines, experienceScope, professionalSections, type Story } from "./story";
 import type { TemplateId } from "./plans";
 import { parseMonth } from "./recruitment";
+import { trimForOnePage } from "./layout";
 import { ESENTORA_SIGNATURE, positioningTags, resumeHighlights, skillPillars } from "./insights";
 
 /**
@@ -710,7 +711,21 @@ function AtsLinear({ story, name }: TemplateProps) {
   );
 }
 
-export function ResumeDocument(input: TemplateProps & { template: TemplateId }) {
+export function ResumeDocument({ scale = 1, onePage = false, ...rest }: TemplateProps & { template: TemplateId; scale?: number; onePage?: boolean }) {
+  const doc = <ResumeBody {...rest} story={onePage ? trimForOnePage(sortStory(rest.story)) : rest.story} />;
+  if (scale === 1) return doc;
+  return <div style={{ width: A4W, minHeight: onePage ? A4H : undefined, background: "#ffffff", overflow: "hidden" }}><div style={{ zoom: scale, width: A4W / scale }}>{doc}</div></div>;
+}
+
+function sortStory(story: Story): Story {
+  return {
+    ...story,
+    experiences: [...story.experiences].filter(e => e.role.trim() || e.company.trim() || e.description.trim()).sort((a,b) => (b.current ? 999999 : parseMonth(b.start) ?? 0) - (a.current ? 999999 : parseMonth(a.start) ?? 0)),
+    education: [...story.education].filter(e => e.course.trim() || e.institution.trim()).sort((a,b) => (parseMonth(b.end) ?? 0) - (parseMonth(a.end) ?? 0)),
+  };
+}
+
+function ResumeBody(input: TemplateProps & { template: TemplateId }) {
   const props = { ...input, story: {
     ...input.story,
     experiences: [...input.story.experiences].filter(e => e.role.trim() || e.company.trim() || e.description.trim()).sort((a,b) => (b.current ? 999999 : parseMonth(b.start) ?? 0) - (a.current ? 999999 : parseMonth(a.start) ?? 0)),

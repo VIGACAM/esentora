@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Check, Copy, Download, LockKeyhole, Printer, Save, ScanText, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, LockKeyhole, Printer, Save, ScanText, Sparkles, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,8 @@ import { scoreStory } from "@/lib/trajetoria/quality";
 import { hasResumeContent, PRESENTATION_GOALS, type PresentationGoal } from "@/lib/trajetoria/recruitment";
 import { storySchema, storyToText, type Story } from "@/lib/trajetoria/story";
 import { RESUME_PALETTE } from "@/lib/trajetoria/insights";
-import { A4_WIDTH, ResumeDocument } from "@/lib/trajetoria/templates";
+import { DENSITIES, fitScale, MIN_FIT_SCALE, PAGE_MODES, pageCount, recommendLayout, type Density, type PageMode } from "@/lib/trajetoria/layout";
+import { A4_HEIGHT, A4_WIDTH, ResumeDocument } from "@/lib/trajetoria/templates";
 import { cn } from "@/lib/utils";
 
 const ACCENTS = RESUME_PALETTE;
@@ -42,6 +43,14 @@ export function ResumeStudio({ story, name, photoUrl, pro, initialTemplate = "es
   const [jobTitle, setJobTitle] = useState("");
   const [goal, setGoal] = useState<PresentationGoal>("direto");
   const [documentHeight, setDocumentHeight] = useState(1123);
+  const [density, setDensity] = useState<Density>("equilibrado");
+  const [pageMode, setPageMode] = useState<PageMode>("livre");
+  const [fit, setFit] = useState(1);
+  const fitRef = useRef(1);
+  const layoutTip = useMemo(() => recommendLayout(story), [story]);
+  const baseScale = DENSITIES.find(d => d.id === density)?.scale ?? 1;
+  const scale = pageMode === "uma" ? fit : baseScale;
+  const pages = pageCount(documentHeight, A4_HEIGHT);
   const previewRef = useRef<HTMLDivElement>(null);
   const saveVersion = useServerFn(saveResumeVersion);
   const qc = useQueryClient();
@@ -54,10 +63,22 @@ export function ResumeStudio({ story, name, photoUrl, pro, initialTemplate = "es
   useEffect(() => {
     const node = previewRef.current;
     if (!node) return;
-    const observer = new ResizeObserver(() => setDocumentHeight(Math.max(1123, node.offsetHeight)));
+    const observer = new ResizeObserver(() => setDocumentHeight(Math.max(A4_HEIGHT, node.offsetHeight)));
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    const node = previewRef.current;
+    if (!node || pageMode !== "uma") return;
+    // natural (unscaled) height = rendered height / current scale
+    const natural = node.offsetHeight / fitRef.current;
+    const next = fitScale(natural * baseScale, A4_HEIGHT, baseScale);
+    if (Math.abs(next - fitRef.current) > 0.004) { fitRef.current = next; setFit(next); }
+  });
+  function applyRecommendation() {
+    selectTemplate(layoutTip.template); setDensity(layoutTip.density); setPageMode(layoutTip.pages);
+    toast.success(`Diagramação recomendada aplicada: ${TEMPLATES.find(t => t.id === layoutTip.template)?.name}, ${DENSITIES.find(d => d.id === layoutTip.density)?.label.toLowerCase()}, ${PAGE_MODES.find(p => p.id === layoutTip.pages)?.label}.`);
+  }
 
   function selectTemplate(id: string) {
     const valid = TEMPLATE_IDS.find(t => t === id);
@@ -83,7 +104,7 @@ export function ResumeStudio({ story, name, photoUrl, pro, initialTemplate = "es
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"/><style>@page{size:A4;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#fff}</style></head><body>${node.innerHTML}</body></html>`);
     w.document.title = `Currículo — ${name}${jobTitle.trim() ? ` — ${jobTitle.trim()}` : ""}`;
     w.document.close(); w.focus();
-    window.__lovableEvents?.track?.("project.resume_pdf_exported", { template, ats, with_photo: showPhoto && !!photo });
+    window.__lovableEvents?.track?.("project.resume_pdf_exported", { template, ats, density, pages: pageMode, with_photo: showPhoto && !!photo });
     void w.document.fonts.ready.then(() => { setTimeout(() => w.print(), 300); });
     toast.info("Na janela de impressão, escolha Salvar como PDF.");
   }
@@ -114,12 +135,16 @@ export function ResumeStudio({ story, name, photoUrl, pro, initialTemplate = "es
         <section className="resume-proof">
           <header><div><p className="atelier-eyebrow">SEU DOCUMENTO</p><h3>{selected?.name}{ats ? " · ATS" : ""}</h3></div><div className="resume-zoom"><Button size="icon" variant="ghost" aria-label="Reduzir prévia" title="Reduzir prévia" onClick={() => setZoom(z => Math.max(.3, +(z-.1).toFixed(2)))}><ZoomOut className="size-4" /></Button><span>{Math.round(zoom*100)}%</span><Button size="icon" variant="ghost" aria-label="Ampliar prévia" title="Ampliar prévia" onClick={() => setZoom(z => Math.min(1.2, +(z+.1).toFixed(2)))}><ZoomIn className="size-4" /></Button></div></header>
           <div className="resume-paper-stage">
-            <div className="resume-paper-scaled" style={{ width: A4_WIDTH*zoom, height: documentHeight*zoom }}><div ref={previewRef} style={{ transform: `scale(${zoom})`, transformOrigin: "top left", width: A4_WIDTH }}><ResumeDocument template={template} story={story} name={name} photoUrl={photo} accent={accent} ats={ats} showPhoto={showPhoto && !ats} /></div></div>
+            <div className="resume-paper-scaled" style={{ width: A4_WIDTH*zoom, height: documentHeight*zoom }}><div ref={previewRef} style={{ transform: `scale(${zoom})`, transformOrigin: "top left", width: A4_WIDTH }}><ResumeDocument template={template} story={story} name={name} photoUrl={photo} accent={accent} ats={ats} showPhoto={showPhoto && !ats} scale={scale} onePage={pageMode === "uma"} /></div>{pageMode === "livre" && Array.from({ length: pages - 1 }, (_, i) => <span key={i} className="resume-page-break" style={{ top: (i + 1) * A4_HEIGHT * zoom }} aria-hidden="true"><em>Página {i + 2}</em></span>)}</div>
           </div>
+          <p className="resume-page-status" data-testid="resume-page-status">{pageMode === "uma" ? (fit <= MIN_FIT_SCALE + 0.001 && documentHeight > A4_HEIGHT + 4 ? "Ainda passa de 1 página no menor tamanho legível — reduza textos longos ou use 2+ páginas." : "Ajustado para caber em 1 página A4 com os registros mais recentes.") : `${pages} ${pages === 1 ? "página" : "páginas"} A4 · estilo ${DENSITIES.find(d => d.id === density)?.label.toLowerCase()}`}</p>
           {locked && <div className="resume-access"><LockKeyhole className="size-4" /><p>Prévia do modelo {selected?.name}. A exportação deste modelo requer Vita ou Premium.</p></div>}
         </section>
         <aside className="resume-inspector">
           <p className="atelier-eyebrow">FINALIZAR DOCUMENTO</p><h3>Seu estilo, suas escolhas.</h3>
+          <div className="resume-layout-tip" data-testid="layout-recommendation"><p className="atelier-eyebrow">RECOMENDADO PARA VOCÊ · {layoutTip.profile.toUpperCase()}</p><strong>{TEMPLATES.find(t => t.id === layoutTip.template)?.name} · {DENSITIES.find(d => d.id === layoutTip.density)?.label} · {PAGE_MODES.find(p => p.id === layoutTip.pages)?.label}</strong><ul>{layoutTip.reasons.map(r => <li key={r}>{r}</li>)}</ul><Button size="sm" variant="outline" onClick={applyRecommendation}><Sparkles className="size-4" />Aplicar recomendação</Button></div>
+          <fieldset><legend>Extensão</legend><div className="resume-segment">{PAGE_MODES.map(p => <Button key={p.id} size="sm" variant="ghost" aria-pressed={pageMode === p.id} className={cn(pageMode === p.id && "is-active")} onClick={() => setPageMode(p.id)}>{p.label}</Button>)}</div><p className="atelier-caption">{PAGE_MODES.find(p => p.id === pageMode)?.detail}</p></fieldset>
+          <fieldset><legend>Estilo de diagramação</legend><div className="resume-segment">{DENSITIES.map(d => <Button key={d.id} size="sm" variant="ghost" aria-pressed={density === d.id} className={cn(density === d.id && "is-active")} onClick={() => setDensity(d.id)}>{d.label}</Button>)}</div><p className="atelier-caption">{DENSITIES.find(d => d.id === density)?.detail}</p></fieldset>
           <fieldset><legend>Cor de destaque · {ACCENTS.find(c => c.value === accent)?.name}</legend><div className="resume-swatches">{ACCENTS.map(c => <Button key={c.value} variant="ghost" size="icon" className={cn("resume-swatch", accent === c.value && "is-active")} style={{ background: c.value, color: "#fff" }} aria-label={`Usar cor ${c.name}`} title={c.name} aria-pressed={accent === c.value} onClick={() => setAccent(c.value)}>{accent === c.value && <Check className="size-4" />}</Button>)}</div></fieldset>
           <label className="resume-toggle"><span>Preparar para triagem ATS</span><input type="checkbox" checked={ats} onChange={e => setAts(e.target.checked)} /></label>
           <p className="atelier-caption">Texto linear, sem colunas nem fotografia. Os critérios de triagem variam entre empresas.</p>
