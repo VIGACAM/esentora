@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
   BarChart3,
@@ -43,10 +44,9 @@ import { CertificationsEditor, AwardsEditor, PublicationsEditor } from "./creden
 import { TrajetoriaIntro } from "./journey";
 import { ChapterRail, CareerGraph, GlassPanel } from "@/components/ecosystem/workbench";
 import { QualityPanel } from "./quality";
-import { ResumeStudio } from "./studio";
 import { ApplicationsPanel, VersionsPanel } from "./tracker";
 
-type View = "entrada" | ChapterId | "estudio" | "qualidade" | "vaga" | "versoes" | "candidaturas";
+type View = "entrada" | ChapterId | "qualidade" | "vaga" | "versoes" | "candidaturas";
 
 type Props = {
   profile: {
@@ -115,6 +115,8 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
   }, [story]);
 
   const completion = storyCompletion(story);
+  const navigate = useNavigate();
+  const goStudio = () => navigate({ to: "/curriculos" });
   const report = useMemo(() => scoreStory(story), [story]);
 
   function applySuggestion(chapter: ChapterId, text: string) {
@@ -135,9 +137,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
             ? "Sua história começa aqui"
             : isChapter
               ? `Capítulo · ${chapterInfo?.name}`
-              : view === "estudio"
-                ? "Estúdio de currículos"
-                : view === "qualidade"
+              : view === "qualidade"
                   ? "Análise de qualidade"
                   : view === "vaga"
                     ? "Aderência à vaga"
@@ -160,7 +160,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
         </span>
       </div>
 
-      <div className="atelier-document-bar"><p className="text-sm text-muted-foreground">Seu currículo, informação por informação.</p><div className="atelier-document-actions">{isChapter && featureAllowed("aiInterview", pro) && <Button variant="outline" aria-pressed={assistantOpen} onClick={() => setAssistantOpen(!assistantOpen)}>{assistantOpen ? "Fechar assistente" : "Abrir assistente"}</Button>}<Button variant="outline" onClick={() => setView(view === "entrada" ? "apresentacao" : "entrada")}>{view === "entrada" ? "Editar minha trajetória" : "Importar currículo"}</Button><Button onClick={() => setView("estudio")}>Ver currículo e exportar</Button></div></div>
+      <div className="atelier-document-bar"><p className="text-sm text-muted-foreground">Seu currículo, informação por informação.</p><div className="atelier-document-actions">{isChapter && featureAllowed("aiInterview", pro) && <Button variant="outline" aria-pressed={assistantOpen} onClick={() => setAssistantOpen(!assistantOpen)}>{assistantOpen ? "Fechar assistente" : "Abrir assistente"}</Button>}<Button variant="outline" onClick={() => setView(view === "entrada" ? "apresentacao" : "entrada")}>{view === "entrada" ? "Editar minha trajetória" : "Importar currículo"}</Button><Button onClick={() => goStudio()}>Ver currículo e exportar</Button></div></div>
       {view !== "entrada" && <CareerGraph story={story} />}
       {view === "entrada" ? (
         <EntradaView
@@ -178,7 +178,7 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
           <div className="atelier-edit-rail">
             <ChapterRail story={story} active={view} onSelect={(id) => setView(id)} />
             <div className="space-y-1 border-t border-border pt-4">
-              <NavButton icon={LayoutTemplate} label="Estúdio de currículos" active={view === "estudio"} onClick={() => setView("estudio")} />
+              <NavButton icon={LayoutTemplate} label="Abrir em Currículos" active={false} onClick={() => { void goStudio(); }} />
               <NavButton icon={BarChart3} label="Revisar qualidade" active={view === "qualidade"} onClick={() => setView("qualidade")} />
               <NavButton icon={Target} label="Aderência à vaga" active={view === "vaga"} onClick={() => setView("vaga")} locked={!pro} />
               <NavButton icon={History} label="Versões salvas" active={view === "versoes"} onClick={() => setView("versoes")} locked={!pro} />
@@ -196,14 +196,12 @@ export function TrajetoriaPage({ profile, premium, grants, photoUrl }: Props) {
                 <div className="mt-8 flex items-center justify-between border-t border-border pt-5">
                   <ChapterStepper story={story} view={view as ChapterId} onSelect={(id) => setView(id)} />
                   {completion === 100 && (
-                    <Button variant="brand" onClick={() => setView("estudio")}>
+                    <Button variant="brand" onClick={() => goStudio()}>
                       Ver meu currículo
                     </Button>
                   )}
                 </div>
               </GlassPanel>
-            ) : view === "estudio" ? (
-              <ResumeStudio story={story} name={profile.name} photoUrl={photoUrl} pro={pro} />
             ) : view === "qualidade" ? (
               <QualityPanel report={report} story={story} onGo={(id) => setView(id)} />
             ) : view === "vaga" ? (

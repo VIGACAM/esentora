@@ -232,8 +232,8 @@ export function chapterState(story: Story, chapter: ChapterId): ChapterState {
     case "publicacoes":
       return story.publications.some(p => p.title.trim() && p.contribution.trim()) ? "completo" : story.publications.length ? "rascunho" : "vazio";
     case "objetivos":
-      if (story.objective.trim().length >= 60) return "completo";
-      return story.objective.trim() || story.desiredRoles.trim() || Object.values(story.career).some(v => typeof v === "string" && v.trim()) ? "rascunho" : "vazio";
+      if (story.objective.trim() || story.desiredRoles.trim()) return "completo";
+      return story.desiredRoles.trim() || Object.values(story.career).some(v => typeof v === "string" && v.trim()) ? "rascunho" : "vazio";
   }
 }
 

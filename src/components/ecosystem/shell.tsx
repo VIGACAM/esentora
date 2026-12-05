@@ -71,7 +71,7 @@ export function SpaceShell({
     const items: { label: string; run: () => void }[] = [
       ...(admin ? [] : memberTabs.map((t) => ({ label: t.name, run: () => goTab(t.id) }))),
       { label: "Comunidade", run: () => navigate({ to: "/comunidade" }) },
-      { label: "Currículos simples", run: () => navigate({ to: "/curriculos" }) },
+      { label: "Currículos", run: () => navigate({ to: "/curriculos" }) },
       { label: "Site ESENTORA", run: () => navigate({ to: "/" }) },
       ...(admin ? [{ label: "Administração", run: () => navigate({ to: "/admin" }) }] : []),
     ];
@@ -116,7 +116,7 @@ export function SpaceShell({
             <div className="ux-nav-group">
               <NavItem active icon={Users} label="Central de comando" to="/admin" />
               <NavItem icon={Home} label="Meu espaço" to="/membros" />
-              <NavItem icon={FileText} label="Currículos simples" to="/curriculos" />
+              <NavItem icon={FileText} label="Currículos" to="/curriculos" />
             </div>
           ) : groups.map((g) => (
             <div key={g} className="ux-nav-group">
@@ -127,7 +127,7 @@ export function SpaceShell({
               ))}
               {g === "Construir" && <>
                 <NavItem icon={Users} label="Comunidade" to="/comunidade" />
-                <NavItem icon={FileText} label="Currículos simples" to="/curriculos" />
+                <NavItem icon={FileText} label="Currículos" to="/curriculos" />
               </>}
             </div>
           ))}

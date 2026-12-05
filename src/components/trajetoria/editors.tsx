@@ -375,7 +375,9 @@ export function ObjectivesEditor({ story, onChange }: EditorProps) {
         <Field label="Setores de interesse"><Input maxLength={600} className={inputCls} value={story.career.sectors} onChange={e => update({ sectors: e.target.value })} /></Field>
         <Field label="Seu objetivo profissional" hint="Diga qual posição busca e como sua experiência real pode contribuir."><Textarea rows={5} maxLength={6000} className={inputCls} value={story.objective} onChange={e => onChange({ ...story, objective: e.target.value })} /></Field>
       </section>
-      <section className="space-y-5 border-t border-border pt-6">
+      <details className="space-y-5 border-t border-border pt-6">
+        <summary className="cursor-pointer text-sm font-medium text-foreground">Detalhes opcionais (valor, princípios e planos)</summary>
+      <section className="space-y-5 pt-4">
         <h3 className="font-display text-2xl text-foreground">O valor da sua atuação</h3>
         <Field label="Contribuição profissional" hint="Que problemas você sabe resolver? Conecte competências a experiências que sustentem sua resposta."><Textarea rows={4} maxLength={3000} className={inputCls} value={story.career.valueProposition} onChange={e => update({ valueProposition: e.target.value })} /></Field>
         <Field label="Princípios de atuação" hint="Descreva como trabalha, colabora ou lidera. Evite adjetivos sem contexto."><Textarea rows={3} maxLength={2000} className={inputCls} value={story.career.principles} onChange={e => update({ principles: e.target.value })} /></Field>
@@ -388,6 +390,7 @@ export function ObjectivesEditor({ story, onChange }: EditorProps) {
         </div>
         <label className="flex items-center gap-3 text-sm text-foreground"><input type="checkbox" checked={story.career.includePlans} onChange={e => update({ includePlans: e.target.checked })} />Incluir planos de carreira no currículo</label>
       </section>
+      </details>
     </div>
   );
 }
