@@ -39,4 +39,3 @@
 - Administrative settings are validated by domain and versioned through `save_admin_settings`, with public projection limited to project display settings. Why: settings must affect real consumers without exposing operational data.
 - Operational order fulfillment is independent of provider payment status; offline order registration starts pending and cannot confirm payments. Why: financial reports must never confuse delivery activity with received revenue.
 
-- The résumé studio lives only at `/curriculos` and reads `profiles.story`; Minha Trajetória is the single editing place and has no studio view or page-size scaling. Why: one practical flow, no duplicate editors.
