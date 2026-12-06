@@ -97,3 +97,9 @@ Alguns textos compostos e mensagens operacionais continuam definidos em código;
 - [x] Importação de PDF/DOCX/TXT com extração de texto e revisão (.doc antigo: salvar como .docx)
 - [x] Foto de perfil em todos os modelos + analytics de modelo escolhido e PDF exportado
 - [ ] Anexos de certificados e mídia de projetos (galeria/estudo de caso) continuam fora deste ciclo
+
+# Comunidade — ecossistema completo
+- [ ] Perfis profissionais voluntários, descoberta e conexões privadas
+- [ ] Debates com publicações, respostas e denúncias
+- [ ] Moderação administrativa auditada e comunicados existentes integrados
+- [ ] Verificar persistência, privacidade e interface em computador e celular

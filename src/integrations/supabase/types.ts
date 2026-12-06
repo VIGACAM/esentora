@@ -25,6 +25,7 @@ export type Database = {
           revoked_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
@@ -52,16 +53,17 @@ export type Database = {
           action: string
           actor_id: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           reason: string
           subject_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           reason?: string
           subject_id?: string | null
@@ -70,7 +72,7 @@ export type Database = {
           action?: string
           actor_id?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           reason?: string
           subject_id?: string | null
@@ -85,6 +87,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           permissions?: string[]
@@ -115,6 +118,7 @@ export type Database = {
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           event_key: string
           read_at?: string
@@ -129,21 +133,22 @@ export type Database = {
       }
       admin_settings: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           domain: string
           updated_at: string
           updated_by: string
           version: number
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           domain: string
           updated_at?: string
           updated_by: string
           version?: number
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           domain?: string
           updated_at?: string
           updated_by?: string
@@ -157,6 +162,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -184,6 +190,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -224,6 +231,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -252,25 +260,232 @@ export type Database = {
           },
         ]
       }
+      community_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          hidden: boolean
+          id: string
+          topic_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          topic_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          topic_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_comments_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "community_topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_connections: {
+        Row: {
+          created_at: string
+          id: string
+          recipient_id: string
+          sender_id: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          recipient_id: string
+          sender_id: string
+          state?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          sender_id?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_connections_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_connections_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_profiles: {
+        Row: {
+          bio: string
+          display_name: string
+          headline: string
+          interests: string
+          moderated: boolean
+          published: boolean
+          skills: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string
+          display_name?: string
+          headline?: string
+          interests?: string
+          moderated?: boolean
+          published?: boolean
+          skills?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bio?: string
+          display_name?: string
+          headline?: string
+          interests?: string
+          moderated?: boolean
+          published?: boolean
+          skills?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_profiles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_reports: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          reason: string
+          reporter_id: string
+          state: string
+          target_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          reason: string
+          reporter_id: string
+          state?: string
+          target_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          reason?: string
+          reporter_id?: string
+          state?: string
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_topics: {
+        Row: {
+          author_id: string
+          body: string
+          category: string
+          created_at: string
+          hidden: boolean
+          id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          category: string
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          title: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          category?: string
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_topics_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_revisions: {
         Row: {
           author_id: string
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           state: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           state?: string
         }
         Update: {
           author_id?: string
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           state?: string
         }
@@ -285,6 +500,7 @@ export type Database = {
           kind: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -318,6 +534,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company?: string
           created_at?: string
@@ -350,7 +567,7 @@ export type Database = {
       }
       member_materials: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           id: string
           product: string
           status: string
@@ -358,8 +575,9 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          content?: Json
+          content?: NonNullable<Json>
           id?: string
           product: string
           status?: string
@@ -368,7 +586,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           id?: string
           product?: string
           status?: string
@@ -387,6 +605,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -413,14 +632,15 @@ export type Database = {
           name: string
           onboarding_complete: boolean
           photo_path: string | null
-          preferences: Json
+          preferences: NonNullable<Json>
           professional_area: string
           professional_status: string
-          story: Json
+          story: NonNullable<Json>
           suspended: boolean
-          trajectory: Json
+          trajectory: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           goal?: string
@@ -428,12 +648,12 @@ export type Database = {
           name?: string
           onboarding_complete?: boolean
           photo_path?: string | null
-          preferences?: Json
+          preferences?: NonNullable<Json>
           professional_area?: string
           professional_status?: string
-          story?: Json
+          story?: NonNullable<Json>
           suspended?: boolean
-          trajectory?: Json
+          trajectory?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -443,12 +663,12 @@ export type Database = {
           name?: string
           onboarding_complete?: boolean
           photo_path?: string | null
-          preferences?: Json
+          preferences?: NonNullable<Json>
           professional_area?: string
           professional_status?: string
-          story?: Json
+          story?: NonNullable<Json>
           suspended?: boolean
-          trajectory?: Json
+          trajectory?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -476,6 +696,7 @@ export type Database = {
           video_url: string | null
           year: string
         }
+        ComputedFields: never
         Insert: {
           accent?: string
           alt_text?: string
@@ -532,6 +753,7 @@ export type Database = {
           suggestions: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -573,6 +795,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -601,17 +824,18 @@ export type Database = {
       }
       site_content: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
@@ -628,6 +852,7 @@ export type Database = {
           suggestion: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           chapter?: string
           created_at?: string
@@ -659,6 +884,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean
           current_period_end: string
@@ -685,6 +911,7 @@ export type Database = {
           id: string
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -717,6 +944,7 @@ export type Database = {
           id: string
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           body: string
@@ -753,6 +981,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           category?: string
@@ -783,6 +1012,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -804,7 +1034,10 @@ export type Database = {
         Args: { action_name: string; module_name: string }
         Returns: boolean
       }
-      cancel_my_subscription: { Args: never; Returns: undefined }
+      cancel_my_subscription: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       central_member_page: {
         Args: {
           account_state?: string
@@ -817,6 +1050,39 @@ export type Database = {
         Args: { module_id: string; period_from: string; period_to: string }
         Returns: Json
       }
+      community_connect: {
+        Args: { operation: string; target: string }
+        Returns: undefined
+      }
+      community_discussion: {
+        Args: { page_number?: number; topic: string }
+        Returns: Json
+      }
+      community_moderate: {
+        Args: { explanation: string; hide_content: boolean; report_id: string }
+        Returns: undefined
+      }
+      community_moderation_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      community_publish: { Args: { payload: Json }; Returns: string }
+      community_remove: {
+        Args: { kind: string; target: string }
+        Returns: undefined
+      }
+      community_report: {
+        Args: { explanation: string; kind: string; target: string }
+        Returns: undefined
+      }
+      community_snapshot: {
+        Args: {
+          category_filter?: string
+          page_number?: number
+          search_text?: string
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -825,13 +1091,19 @@ export type Database = {
         Returns: boolean
       }
       is_premium: { Args: { _user_id: string }; Returns: boolean }
-      member_account_active: { Args: never; Returns: boolean }
+      member_account_active: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       member_has_product: {
         Args: { member: string; product_code: string }
         Returns: boolean
       }
       mutate_admin_record: { Args: { payload: Json }; Returns: undefined }
-      project_display_config: { Args: never; Returns: Json }
+      project_display_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       publish_admin_content: {
         Args: { document: Json; should_publish: boolean }
         Returns: undefined
@@ -845,7 +1117,8 @@ export type Database = {
         Returns: undefined
       }
       save_community_announcement: { Args: { payload: Json }; Returns: string }
-      support_options: { Args: never; Returns: Json }
+      save_my_community_profile: { Args: { payload: Json }; Returns: undefined }
+      support_options: { Args: Record<PropertyKey, never>; Returns: Json }
       update_support_operation: { Args: { payload: Json }; Returns: undefined }
     }
     Enums: {

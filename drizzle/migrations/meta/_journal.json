@@ -120,6 +120,20 @@
       "when": 1795875429953,
       "tag": "0016_application_followup_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796597831777,
+      "tag": "0017_community_ecosystem",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796597895088,
+      "tag": "0018_community_moderation_queue",
+      "breakpoints": true
     }
   ]
 }
